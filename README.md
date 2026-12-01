@@ -4,7 +4,7 @@
 
 **[Otevřít seznam všech otázek a přímé odkazy na výklad](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/00%20-%20Rozcestn%C3%ADk.md)**
 
-Vyhledej název nebo číslo otázky v rozcestníku a klikni přímo na její sekci. V každém souboru je nahoře obsah s odkazy na jednotlivé otázky a nahoře i dole navigace na sousední soubory. Každý výklad stojí samostatně a končí kontrolní otázkou.
+Vyhledej název nebo číslo otázky v rozcestníku a klikni přímo na její sekci. V každém souboru je nahoře obsah s odkazy na jednotlivé otázky a nahoře i dole navigace na sousední soubory. Každý výklad stojí samostatně, obsahuje rozšířené vysvětlení a praktické souvislosti a končí kontrolní otázkou.
 
 | Otázky v souboru | Přesné otázky v pořadí zadání |
 | --- | --- |
@@ -23,7 +23,7 @@ Vyhledej název nebo číslo otázky v rozcestníku a klikni přímo na její se
 
 ## Podklady
 
-Otázky 1–28 vycházejí z dodaných prezentací a dosavadních poznámek. Senzory, widgety a autentizace (29–34) jsou doplněné z oficiální dokumentace a standardů, na které se příslušné sekce odkazují. Originální prezentace ani původní zadání nejsou součástí repozitáře; čísla a strany PDF označují lokální materiály z předmětu.
+Základem jsou dodané PDF prezentace. U jednotlivých otázek jsou uvedené konkrétní fyzické strany PDF, číslované od 1. Dokumentace slouží k upřesnění pravidel a k doplnění toho, co podklady nerozvádějí: zejména app widgetů, senzorových API, AccountManageru, externího přihlášení a biometrie. U těchto částí je doplňující původ označený. Originální prezentace ani jejich textové přepisy nejsou součástí tohoto repozitáře.
 
 - PDF 1: android_architektura_prednaska
 - PDF 2: Kotlin, podpůrný materiál k jazyku
@@ -35,6 +35,8 @@ Otázky 1–28 vycházejí z dodaných prezentací a dosavadních poznámek. Sen
 - PDF 8: asynchronni-zpracovani-a-korutiny
 - PDF 9: broadcast
 - PDF 10: vymena-dat-REST-Retrofit
+
+Textové přepisy všech 10 PDF jsou ponechané lokálně ve složce `Přepisy PDF` vedle originálních prezentací. Zachovávají hranice stran pro dohledání pasáží; textová extrakce nenahrazuje schémata a obrázky v PDF.
 
 ## Obsidian a GitHub
 

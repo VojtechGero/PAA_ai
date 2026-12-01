@@ -51,9 +51,17 @@ Ukázka vynechává vytvoření kanálu a žádost o oprávnění. Stejné ID no
 
 Na starších systémech má význam priorita konkrétní notifikace. Od API 26 rozhoduje především **importance kanálu**, které ovlivňuje vyrušení, zvuk a další chování. Nastavení může změnit uživatel; aplikace nemůže předpokládat, že každé `notify` skutečně vyvolá zvuk nebo viditelné upozornění.
 
+### Kanál, obsah a opakovaná aktualizace
+
+Kanál odpovídá druhu upozornění, například zprávám nebo dokončeným stahováním. Nevytváříme nový kanál pro každou jednotlivou zprávu. Jeho vytvoření se stejným ID lze opakovat, ale aplikace tím nepřepíše uživatelovu volbu důležitosti nebo zvuku. Proto mají kanály mít stabilní a srozumitelný význam.
+
+U stahování opakovaně posíláme notifikaci se stejným ID a měníme **`setProgress(max, progress, false)`**. `setOnlyAlertOnce(true)` omezí opakované vyrušení při průběžných změnách. Po dokončení lze průběh odstranit a nabídnout otevření souboru. `BigTextStyle`, `BigPictureStyle` nebo `MessagingStyle` určují podobu rozbaleného obsahu.
+
+Kliknutí na celé upozornění a jeho tlačítka mohou mít různé PendingIntenty. Tlačítko Pozastavit například pošle broadcast, zatímco obsah otevře Activity. Pro přímou odpověď může systém potřebovat **mutable** PendingIntent; u běžného otevření detailu je vhodná neměnná varianta. Příznaky proto vybíráme podle skutečné potřebné akce.
+
 **Zkus si odpovědět:** Proč nestačí na novém Androidu zvýšit prioritu builderu, když má kanál nízkou importance?
 
-*Podklady: PDF 7, str. 4–42; původní poznámky k notifikacím.*
+*Hlavní zdroj: PDF 7, str. 35–42.*
 
 [↑ Obsah tohoto souboru](19-21%20-%20Notifikace%2C%20Broadcast%2C%20BroadcastReceiver.md#ot%C3%A1zky-1921)
 
@@ -87,9 +95,17 @@ Od API 26 je u aplikací s odpovídajícím targetem omezena manifestová regist
 
 Broadcast je oznámení, nikoli trvalá fronta úloh. Doručení může systém odložit a receiver má omezený čas na práci. Pro běžnou komunikaci mezi částmi vlastní aplikace může být vhodnější sdílený stav nebo Flow; pro spolehlivě plánovanou práci WorkManager.
 
+### Oznámení události a aktuální stav nejsou totéž
+
+Receiver zaregistrovaný až po určité události nemusí dostat její staré oznámení. Potřebujeme-li vědět, zda je zařízení nyní připojené k síti, je vhodné použít příslušné systémové API a sledování změn, například **ConnectivityManager.NetworkCallback**. Broadcast sám není databáze posledního stavu.
+
+Volba registračního Contextu ovlivňuje dobu platnosti. Registrace navázaná na Activity se má uvolnit, když ji obrazovka nepotřebuje. Registrace přes `applicationContext` může žít po dobu procesu, ale tím vzniká i odpovědnost za její úklid. Registrace za běhu neumí přijmout zprávu, když její proces vůbec neběží.
+
+U ordered broadcastu lze předávat **result code, result data a result extras** a v přípustných situacích další doručování zastavit. Nesmí se zaměňovat tento měnitelný výsledek řetězce s původními extras zprávy. Novější pravidla navíc omezují význam priorit mezi procesy, takže na pořadí cizích aplikací nelze stavět spolehlivý pracovní postup.
+
 **Zkus si odpovědět:** Kdy systém zná receiver bez spuštěné Activity a kdy receiver přestane dostávat události po odregistrování?
 
-*Podklady: PDF 9, str. 3–23; omezení podle [přehledu broadcastů](https://developer.android.com/develop/background-work/background-tasks/broadcasts).*
+*Hlavní zdroj: PDF 9, str. 3–5, 9–12, 15–17. Doplňující upřesnění: [omezení broadcastů](https://developer.android.com/develop/background-work/background-tasks/broadcasts).*
 
 [↑ Obsah tohoto souboru](19-21%20-%20Notifikace%2C%20Broadcast%2C%20BroadcastReceiver.md#ot%C3%A1zky-1921)
 
@@ -135,9 +151,17 @@ Pro komunikaci vlastních podepsaných aplikací může být vhodné vlastní op
 
 Pro delší práci se předá požadavek například WorkManageru. Pouhé spuštění vlákna a návrat z `onReceive` nezajistí, že systém nechá proces dostatečně dlouho běžet.
 
+### Vlastní akce a bezpečná registrace
+
+Vlastní action je vhodné pojmenovat jednoznačně podle balíčku, například `cz.example.notes.DATA_READY`, aby nekolidovala s jinou aplikací. Odesílatel a filtr příjemce musí používat shodný řetězec. `setPackage` omezuje adresáta, ale samo nepotvrzuje původ zprávy přijaté exportovaným receiverem; ten potřebuje odpovídající kontrolu přístupu.
+
+Moderní adaptace může převést receiver na **`callbackFlow`**: při zahájení sběru ho zaregistruje, v `onReceive` použije `trySend` a v `awaitClose` ho odregistruje. Sběr přes `repeatOnLifecycle` potom sváže příjem s viditelností UI. Nevytváří se tím delší časový limit pro samotné zpracování broadcastu.
+
+V Compose lze registraci párovat přes **DisposableEffect** a `onDispose`. V obou přístupech jde o stejný princip: vznik registrace musí mít jasného vlastníka a odpovídající konec. Po převzetí zprávy má receiver provést krátkou reakci nebo předat práci plánovači, ne udržovat vlastní nekonečnou smyčku.
+
 **Zkus si odpovědět:** Kterou stranu omezuje oprávnění v `sendBroadcast` a proč dlouhá práce nepatří do `onReceive`?
 
-*Podklady: PDF 9, str. 3–23; původní poznámky k datům a oprávněním receiveru.*
+*Hlavní zdroj: PDF 9, str. 7–13, 16–22.*
 
 [↑ Obsah tohoto souboru](19-21%20-%20Notifikace%2C%20Broadcast%2C%20BroadcastReceiver.md#ot%C3%A1zky-1921)
 

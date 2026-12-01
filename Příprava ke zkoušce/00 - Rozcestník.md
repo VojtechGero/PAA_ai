@@ -43,8 +43,8 @@ Pro hledání konkrétního pojmu použij Ctrl+F v tomto seznamu. Odkaz na náze
 
 ## Podklady
 
-Otázky 1–28 vycházejí z dodaných prezentací a dosavadních poznámek; označení PDF a strany jsou uvedené u jednotlivých otázek. Otázky 29–34 jsou doplněné z odkazované oficiální dokumentace Androidu a standardů. Nejde o přepis chybějících přednášek.
+Základem výkladu jsou dodané PDF prezentace. U jednotlivých otázek jsou uvedené konkrétní strany; jde o fyzické strany PDF číslované od 1. Otázky 1–28 jsou zpracované především z těchto prezentací. U senzorů a autentizace se využívají také související pasáže PDF 1, 6 a 10, zatímco podrobnosti API a externího přihlášení doplňuje označená dokumentace. App widgety jsou doplněné z oficiální dokumentace, protože v prezentacích nemají vlastní podrobný výklad.
 
 Originální prezentace a původní zadání nejsou součástí tohoto repozitáře. Čísla a strany PDF odkazují na lokální podklady z předmětu.
 
-Každá otázka obsahuje souvislý výklad a kontrolní otázku k opakování. Pro přípravu si zkus nahlas vysvětlit pojmy a projít uvedený příklad.
+Každá otázka obsahuje souvislý výklad, praktické souvislosti a kontrolní otázku k opakování. Pro přípravu si zkus nahlas vysvětlit pojmy a projít uvedený příklad.

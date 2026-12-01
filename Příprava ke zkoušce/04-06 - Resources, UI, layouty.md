@@ -42,9 +42,17 @@ px = dp × dpi / 160
 
 Pevné `px` pro běžné rozměry UI vedou k různě velkým ovládacím prvkům na různých telefonech. **Styl** sdružuje atributy prvku; **téma** určuje společný vzhled a výchozí atributy aplikace či obrazovky.
 
+### Jak resources vybírá systém
+
+Varianty mají **stejný identifikátor**. `values/strings.xml` a `values-cs/strings.xml` mohou obě definovat `hello`; kód stále volá `getString(R.string.hello)` a jazyk vybírá Android. Podobně mohou existovat různá rozvržení `activity_main.xml`. Systém vyhodnocuje kvalifikátory podle daných pravidel, nikoli podle libovolného pořadí složek. Bez výchozí hodnoty může na nepokryté konfiguraci potřebný prostředek chybět.
+
+V `values` mohou být také `bool`, `integer`, `string-array` nebo rozměry `dimen`. Název souboru je organizační; identifikátor určuje typ a atribut `name` dané položky. `R.dimen.spacing` je ID, zatímco `getDimension(...)` vrátí přepočtenou velikost v pixelech.
+
+Pro fotografie se používají bitmapy a jejich hustotní varianty, pro jednoduché ikony se hodí **VectorDrawable**. Androidový vektor není libovolný SVG dokument. **Hustota a velikost okna jsou nezávislé**: velmi jemný malý telefon není automaticky tablet a samotné `drawable-xhdpi` neřeší uspořádání velké obrazovky.
+
 **Zkus si odpovědět:** Proč nestačí připravit jeden layout v pixelech pro všechna zařízení?
 
-*Podklady: PDF 3, str. 58–74; vzorec hustoty podle [dokumentace displejů](https://developer.android.com/training/multiscreen/screendensities).*
+*Hlavní zdroj: PDF 3, str. 58–74. Doplňující upřesnění: [přepočet hustoty displeje](https://developer.android.com/training/multiscreen/screendensities).*
 
 [↑ Obsah tohoto souboru](04-06%20-%20Resources%2C%20UI%2C%20layouty.md#ot%C3%A1zky-46)
 
@@ -83,9 +91,17 @@ Vytvoření / inflace → připojení k oknu
 
 Hned po inflaci nemusí mít View finální šířku a výšku. Připojení či odpojení od okna má callbacky `onAttachedToWindow` a `onDetachedFromWindow`. Život konkrétního View je potřeba odlišovat od života Activity nebo Fragmentu, který ho hostuje; držením starého View lze způsobit únik paměti.
 
+### Odezva a přístupnost jsou součástí návrhu
+
+Na displeji s 60 Hz je na snímek přibližně **16,7 ms**, při 120 Hz asi **8,3 ms**. Do tohoto času se musí vejít související zpracování a vykreslení; i operace příliš krátká pro ANR už může způsobit viditelné trhání. Dlouhý listener proto nepředstavuje jen problém výpočtu, ale zdržuje další dotyky ve frontě hlavního vlákna.
+
+Dotykový cíl má být dostatečně velký, běžně alespoň **48 × 48 dp**, i když samotná ikona je menší. Významová ikona potřebuje popisek pro TalkBack, dekorativní obrázek může mít `contentDescription = null`. Text musí zvládnout zvětšené písmo a UI má dávat odezvu na akci, například indikátorem načítání.
+
+U vlastního View jsou užitečné callbacky `onFinishInflate` pro dokončení inflace, `onSizeChanged` pro reakci na novou velikost a `onDetachedFromWindow` pro úklid. Potřebujeme-li rozměry standardního prvku, počkáme například přes `doOnLayout`; jednorázová nula v `onCreate` nemusí znamenat chybný layout.
+
 **Zkus si odpovědět:** Jaký je rozdíl mezi změnou, která vyžaduje `invalidate`, a změnou, která vyžaduje `requestLayout`?
 
-*Podklady: PDF 4, str. 4–35; PDF 5, str. 12–41.*
+*Hlavní zdroje: PDF 4, str. 4–23; PDF 5, str. 4–9, 37–41.*
 
 [↑ Obsah tohoto souboru](04-06%20-%20Resources%2C%20UI%2C%20layouty.md#ot%C3%A1zky-46)
 
@@ -131,9 +147,17 @@ Volba layoutu určuje také význam jeho `LayoutParams`. Například váhy `Line
 
 Texty a rozměry lze odkazovat přes `@string/...` a `@dimen/...`. Alternativní soubor stejného jména v `layout-land` nebo `layout-sw600dp` umožní jiné rozmístění při zachování stejného `R.layout`. Kód tak nemusí ručně rozpoznávat každý displej.
 
+### Jak číst omezení v ConstraintLayoutu
+
+Prvek potřebuje vyřešenou vodorovnou i svislou polohu. Například horní hrana pole může navazovat na dolní hranu nadpisu a jeho levá i pravá hrana na rodiče. Šířka `0dp` pak dovolí vyplnit prostor mezi bočními omezeními. Při pevné šířce mohou dvě protilehlá omezení prvek centrovat; **bias** mění poměr jeho umístění.
+
+**Guideline** je pomocná linie v pevné vzdálenosti nebo procentech. **Barrier** se posouvá podle rozměrů určených prvků, takže další obsah nepřekryje delší přeložený popisek. **Chain** rozděluje skupinu vzájemně propojených prvků a dimension ratio udržuje například poměr stran obrázku 16:9.
+
+Pro opakované části XML slouží `<include>`, zatímco `<merge>` může odstranit zbytečný obalový kontejner. **ViewStub** odloží vytvoření části UI až na okamžik, kdy je potřebná. Dlouhý formulář lze umístit do ScrollView s jedním obsahovým dítětem; velký dynamický seznam patří do komponenty s recyklací.
+
 **Zkus si odpovědět:** Kdy použiješ `LinearLayout`, kdy `ConstraintLayout` a proč `0dp` nemusí znamenat neviditelný prvek?
 
-*Podklady: PDF 4, str. 4–35; původní poznámky k layoutům.*
+*Hlavní zdroj: PDF 4, str. 25–35.*
 
 [↑ Obsah tohoto souboru](04-06%20-%20Resources%2C%20UI%2C%20layouty.md#ot%C3%A1zky-46)
 

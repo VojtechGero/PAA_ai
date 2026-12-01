@@ -46,9 +46,17 @@ numbers.map { it * 10 }.collect { value -> println(value) }
 
 V UI sbíráme data například přes `repeatOnLifecycle(STARTED)` nebo v Compose přes `collectAsStateWithLifecycle`, aby práce respektovala život obrazovky.
 
+### Studený proud, sdílený stav a operátory
+
+Dva odběratelé běžného `flow { ... }` spustí producenta dvakrát. Jestliže uvnitř volá síť, mohou vzniknout dva požadavky. Potřebujeme-li proud sdílet nebo uchovávat aktuální stav, zvažujeme například `shareIn` a `stateIn` se scope a zvolenou strategií sdílení. Tím zároveň rozhodujeme, jak dlouho producent běží.
+
+U vyhledávání lze `debounce` použít pro omezení rychlých změn a `distinctUntilChanged` pro odfiltrování stejné hodnoty. `combine` skládá aktuální hodnoty více proudů. **`catch` obsluhuje chyby části před sebou**, nikoli výjimku vzniklou až v kódu `collect`; tu lze zachytit okolo sběru.
+
+Ve `repeatOnLifecycle(STARTED)` se sběr při skrytí ukončí a při návratu spustí znovu. Proto záleží, zda znovu připojujeme studený producent, nebo se přihlašujeme ke StateFlow s již existujícím stavem. Scope určuje vlastníka, ale samostatně neříká, při jakém stavu viditelnosti se práce pozastaví nebo znovu vytvoří.
+
 **Zkus si odpovědět:** Co dostaneš z `launch`, co z `async` a kdy se spustí producent studeného Flow?
 
-*Podklady: PDF 8, str. 4–68; původní poznámky ke scope a Flow.*
+*Hlavní zdroje: PDF 8, str. 30–39, 49–50, 58–65; PDF 6, str. 60–62. Doplňující upřesnění: [sdílení Flow přes stateIn](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/state-in.html).*
 
 [↑ Obsah tohoto souboru](25-27%20-%20Scope%20a%20Flow%2C%20Job%2C%20REST.md#ot%C3%A1zky-2527)
 
@@ -92,9 +100,17 @@ viewModelScope.launch {
 
 `async` předá výjimku také při `await`, ale při běžném rodičovství může selhání už předtím zrušit scope. Supervisor změní šíření selhání, sám však chybu neošetří. **CoroutineExceptionHandler** slouží pro nezachycené výjimky tam, kde se uplatní; neobnoví již selhaný výpočet.
 
+### Zrušení má průběh a úklid
+
+`cancel()` neznamená, že už jsou prostředky uvolněné. Job nejprve přejde do **Cancelling**, provede potřebný úklid a skončí jako Cancelled. Proto se používá `cancelAndJoin`, pokud další krok smí začít až po ukončení předchozí práce. Také Completing může znamenat, že tělo už skončilo, ale rodič stále čeká na děti.
+
+`isCancelled` je pravdivé i během rušení, zatímco `isCompleted` až po definitivním skončení, úspěšném i zrušeném. Samotný příznak zrušení proto není potvrzení, že doběhl `finally`.
+
+`withTimeout` omezí dobu bloku a při vypršení vyvolá `TimeoutCancellationException`; `withTimeoutOrNull` místo toho vrátí `null`. Takový limit je kooperativní a není náhradou timeoutu blokujícího síťového klienta. Potřebuje-li krátký úklid ve `finally` sám pozastavující operaci, lze ho uvážlivě obalit `withContext(NonCancellable)`. Tím se má dokončit nezbytný úklid, nikoli obejít zrušení celé dlouhé úlohy.
+
 **Zkus si odpovědět:** Proč nestačí obalit samotné volání `launch` do `try/catch` a proč nepolykat zrušení?
 
-*Podklady: PDF 8, str. 4–68; upřesnění podle [ošetření výjimek korutin](https://kotlinlang.org/docs/exception-handling.html).*
+*Hlavní zdroj: PDF 8, str. 44–45, 51–57. Doplňující upřesnění: [výjimky korutin](https://kotlinlang.org/docs/exception-handling.html).*
 
 [↑ Obsah tohoto souboru](25-27%20-%20Scope%20a%20Flow%2C%20Job%2C%20REST.md#ot%C3%A1zky-2527)
 
@@ -132,9 +148,17 @@ Kódy `200`, `201` a `204` vyjadřují úspěch; `400` chybný požadavek, `401`
 
 **SOAP** používá strukturované XML zprávy, **GraphQL** umožňuje výběr požadovaných dat, **gRPC** vzdálená volání často nad Protobuf a **WebSocket** obousměrnou komunikaci přes otevřené spojení.
 
+### Bezpečnost metody, cache a opakování požadavků
+
+**Bezpečná HTTP metoda** má mít čtecí význam bez požadované změny stavu prostředku; například GET. **Idempotence** říká něco jiného: PUT může stav změnit, ale opakované stejné nahrazení má stejný zamýšlený efekt. Při výpadku po odeslání POST nemusí klient vědět, zda server už záznam vytvořil. Slepé opakování proto může vytvořit duplicitu.
+
+Pro cache server může vrátit **ETag**. Klient při dalším dotazu pošle `If-None-Match`; odpověď `304 Not Modified` dovolí použít uloženou reprezentaci bez opětovného přenosu těla. To šetří data i energii telefonu.
+
+Větší kolekce vyžadují stránkování a chyby mají mít strojově čitelný význam. Kód `429` například znamená omezení četnosti volání a může doprovázet `Retry-After`. Při změnách JSON schématu musí klient rozlišit povinná a nepovinná pole; serializátor může využít výchozí hodnoty nebo tolerovat neznámé položky, pokud to odpovídá kontraktu API.
+
 **Zkus si odpovědět:** Proč REST není synonymum pro JSON a proč lze opakovat DELETE, i když druhá odpověď bude jiná?
 
-*Podklady: PDF 10, str. 4–53; původní poznámky k výměně dat.*
+*Hlavní zdroj: PDF 10, str. 4–32.*
 
 [↑ Obsah tohoto souboru](25-27%20-%20Scope%20a%20Flow%2C%20Job%2C%20REST.md#ot%C3%A1zky-2527)
 

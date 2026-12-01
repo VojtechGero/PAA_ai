@@ -42,9 +42,17 @@ Aplikace běžně běží pod vlastním UID v sandboxu. **Zygote** je předem p�
 
 **APK** je instalační balíček; **AAB** slouží k distribuci, ze které se vytvářejí vhodná APK. `versionCode` je interní číslo vydání, `versionName` označení zobrazované uživateli.
 
+### Co z architektury plyne pro vývoj
+
+Mobil má omezenou baterii, paměť a možnost chlazení. Dlouhodobá maximální zátěž vede k zahřívání a omezení výkonu; síť se může kdykoli přerušit. Proto nestačí ověřit, že aplikace funguje na rychlém emulátoru: potřebujeme zkoušet i slabší zařízení, různé displeje a návrat po ukončení procesu. HAL vývojáři umožňuje používat stejné API nad různým hardwarem, ale nezaručuje přítomnost každého senzoru.
+
+Při vývoji rozlišujeme **chybu programu**, kterou hledáme debuggerem a Logcatem, a **výkonnostní problém**, který měříme profilerem. `adb devices` ověří spojení se zařízením, `adb install app.apk` instaluje balíček a `adb logcat` zobrazí logy.
+
+Vydání aplikace zahrnuje sestavení, **digitální podpis** a distribuci. Podpis umožňuje ověřit původ a návaznost aktualizací. Oproti úpravě webu uživatel získá nový kód až instalací aktualizace; starší klienti proto musí umět rozumně spolupracovat se serverem i po jeho změně.
+
 **Zkus si odpovědět:** Proč aplikace přeložená proti novému SDK nemusí umět použít nové API na starém telefonu?
 
-*Podklady: PDF 1, str. 5–34; původní poznámky k platformě.*
+*Hlavní zdroj: PDF 1, str. 5–34.*
 
 [↑ Obsah tohoto souboru](01-03%20-%20Android%2C%20komponenty%2C%20Activity.md#ot%C3%A1zky-13)
 
@@ -86,9 +94,17 @@ Komponenta není totéž co proces nebo vlákno. Více komponent může běžet 
 
 Postup je ověřit oprávnění, v potřebném kontextu o ně požádat a ošetřit odmítnutí. Samotný řádek v manifestu neznamená, že uživatel přístup udělil. Aplikace má fungovat rozumně i při odmítnutí nebo pozdějším odebrání oprávnění.
 
+### Application a vstup do aplikace
+
+Třída **Application** představuje prostředí celého procesu. Vlastní potomka lze uvést v `android:name` elementu `<application>` a využít ho pro inicializaci loggeru nebo sdílených závislostí. Její životnost není totéž co životnost konkrétní Activity. Data uložená jen v Application přesto zmizí se zánikem procesu; pro databázovou instanci je vhodný dlouhodobý `applicationContext`, který nedrží zaniklou obrazovku.
+
+Ikona aplikace v launcheru běžně míří na Activity s akcí **`MAIN`** a kategorií **`LAUNCHER`** v intent filtru. Nejde ale o jedinou cestu do procesu: systém může vstoupit také přes receiver, službu nebo provider. Android aplikace tedy nemusí mít vlastní spouštěcí obrazovku.
+
+`<uses-feature>` popisuje požadovaný hardware, například kameru. Atribut `required` určuje, zda je funkce pro aplikaci nezbytná. **Požadavek na zařízení a oprávnění k použití jsou různé věci**: přítomná kamera neznamená automatický souhlas uživatele s jejím použitím.
+
 **Zkus si odpovědět:** Jaký je rozdíl mezi deklarací komponenty, intent filtrem a oprávněním?
 
-*Podklady: PDF 3, str. 4–56; [základy komponent](https://developer.android.com/guide/components/fundamentals).*
+*Hlavní zdroj: PDF 3, str. 4–17, 38–56. Doplňující upřesnění: [základy komponent](https://developer.android.com/guide/components/fundamentals).*
 
 [↑ Obsah tohoto souboru](01-03%20-%20Android%2C%20komponenty%2C%20Activity.md#ot%C3%A1zky-13)
 
@@ -134,9 +150,17 @@ override fun onSaveInstanceState(outState: Bundle) {
 
 Při nedostatku paměti může systém ukončit celý proces bez `onDestroy`. Ukládání dat proto nesmí záviset až na tomto callbacku. Ani `onSaveInstanceState` není univerzální potvrzení uložení obchodních dat.
 
+### Rozlišuj návrat do instance a vytvoření nové
+
+Překryje-li Activity jiné okno a původní zůstane pouze v Paused, při návratu pokračuje přes `onResume`. Pokud se dostala až do Stopped, návrat stejné instance vede přes `onRestart → onStart → onResume`. Jestliže ale proces mezitím zanikl, není k čemu zavolat `onRestart`: systém potřebuje novou instanci a začne přes `onCreate`.
+
+Příklad: uživatel rozepsal vyhledávací dotaz a otočí telefon. V `onCreate(savedInstanceState)` nová instance obnoví malý stav a znovu napojí UI na ViewModel. View se stejnými ID mohou využít také automatickou obnovu svého podporovaného stavu. Načtená data nemusíme při každé rotaci bezdůvodně znovu stahovat, pokud je stále drží ViewModel.
+
+Registrace a uvolnění prostředků mají tvořit pár: například sledování potřebné jen při viditelnosti začíná v `onStart` a končí v `onStop`. **Skrytí UI není zničení stromu View**; zkratku na str. 34 prezentace je potřeba chápat jako konec viditelnosti.
+
 **Zkus si odpovědět:** Co se stane s Activity, ViewModelem a neuloženými daty při rotaci a co při ukončení procesu?
 
-*Podklady: PDF 3, str. 4–56; původní poznámky k životnímu cyklu.*
+*Hlavní zdroje: PDF 3, str. 29–36; PDF 4, str. 21–23. Doplňující upřesnění: [životní cyklus Activity](https://developer.android.com/guide/components/activities/activity-lifecycle).*
 
 [↑ Obsah tohoto souboru](01-03%20-%20Android%2C%20komponenty%2C%20Activity.md#ot%C3%A1zky-13)
 

@@ -30,9 +30,17 @@ Rozlišují se **silné biometrické prostředky** (`BIOMETRIC_STRONG`) a **slab
 
 Lokální biometrický dialog sám o sobě nevytváří přihlášení k serverovému účtu. Typicky chrání opětovné otevření aplikace nebo použití lokálního klíče; vzdálená služba má vlastní ověřovací protokol.
 
+### Výsledek dialogu a kryptografická ochrana
+
+Neúspěšně rozpoznaný prst není automaticky konec celé relace: `onAuthenticationFailed` umožňuje zpracovat pokus, zatímco `onAuthenticationError` označuje ukončující problém nebo zrušení. Po chybě proto nesmíme odemknout obsah jen proto, že už se dialog nezobrazuje.
+
+Pro silnější vazbu na chráněnou operaci může aplikace použít klíč v **Android Keystore**, jehož použití vyžaduje ověření, a předat odpovídající **CryptoObject** do BiometricPrompt. Po úspěchu provede právě povolenou kryptografickou operaci, například dešifrování. Pouhé uložení booleanu `authenticated = true` stejnou vazbu na použití klíče nevytváří. Podporované kryptografické objekty a podmínky shrnuje [API CryptoObject](https://developer.android.com/reference/androidx/biometric/BiometricPrompt.CryptoObject).
+
+Konkrétní biometrická modalita musí splňovat požadovanou bezpečnostní třídu; samotné označení „obličej“ nebo „otisk“ neurčuje všechny bezpečnostní vlastnosti. Ověření schopností přes BiometricManager proto předchází nabídce operace a aplikace musí umět vysvětlit, co má uživatel nastavit, pokud požadovaný způsob není dostupný.
+
 **Zkus si odpovědět:** Co aplikace dostane po úspěšném BiometricPrompt a proč to není heslo k serveru?
 
-*Doplňující výklad podle [implementace biometrického dialogu](https://developer.android.com/identity/sign-in/biometric-auth); dodané prezentace tento okruh nepokrývají.*
+*Kontext v prezentacích: PDF 1, str. 10 uvádí biometrické možnosti zařízení. Implementaci a callbacky doplňuje [biometrický dialog](https://developer.android.com/identity/sign-in/biometric-auth) a [CryptoObject](https://developer.android.com/reference/androidx/biometric/BiometricPrompt.CryptoObject); postup implementace v dodaných PDF není rozvedený.*
 
 [↑ Obsah tohoto souboru](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#ot%C3%A1zka-34)
 

@@ -37,9 +37,17 @@ Kotlin korutiny používají pro pozastavení a zrušení převážně **koopera
 
 Asynchronnost navíc přináší sdílený stav, možné závody a nutnost správné synchronizace. Přesun operace z UI vlákna sám o sobě nezaručí správné pořadí dvou současných zápisů.
 
+### Tři důsledky špatně naplánované práce
+
+Prvním projevem dlouhé práce bývá **jank**, tedy zahozené snímky. Delší blokování přinese viditelné zamrznutí a až další hranicí může být ANR. Přesná hranice ANR závisí na typu události a verzi systému, takže cílem není pouze stihnout několikasekundový limit: běžná odezva UI má být mnohem rychlejší.
+
+Rozlišujeme **I/O-bound** úlohu, která hlavně čeká na disk nebo síť, a **CPU-bound** úlohu, která skutečně počítá. Čekání lze často překrýt jinou prací; náročný výpočet potřebuje výpočetní kapacitu a vhodný dispatcher. Vytvoření dalších úloh samo nezrychlí jediný sériový výpočet.
+
+Historicky se používaly Thread, Handler, Executor nebo AsyncTask. Například Executor znovu využívá fond vláken, ale `Future.get()` může volajícího zablokovat. Vedle způsobu spuštění je vždy potřeba řešit návrat výsledku, chybu a zánik vlastníka; jinak výsledek doběhne do obrazovky, kterou uživatel mezitím opustil.
+
 **Zkus si odpovědět:** Může aplikace pracovat asynchronně i bez paralelního běhu na dvou jádrech?
 
-*Podklady: PDF 8, str. 4–68; původní poznámky k asynchronnímu zpracování.*
+*Hlavní zdroj: PDF 8, str. 4–15, 21.*
 
 [↑ Obsah tohoto souboru](22-24%20-%20Asynchronnost%2C%20korutiny%2C%20blokov%C3%A1n%C3%AD.md#ot%C3%A1zky-2224)
 
@@ -80,9 +88,17 @@ Korutiny se mají spouštět ve scope odpovídajícím životnosti práce. Zruš
 
 Korutiny automaticky neřeší souběžné přístupy ke sdíleným proměnným. Dvě korutiny měnící stejnou hodnotu mohou potřebovat `Mutex`, atomickou operaci nebo řízení přístupu jedním vlastníkem stavu.
 
+### Co si korutina pamatuje při pozastavení
+
+Kompilátor může suspend kód převést na **stavový automat**. Uloží potřebné lokální hodnoty a místo, na kterém má výpočet pokračovat. Objekt **Continuation** představuje pokračování; po dokončení čekané operace se korutina obnoví a pokračuje dalším krokem. Není potřeba držet jedno celé zablokované vlákno pro každé čekání.
+
+Sekvenční zápis přesto zůstává sekvenční: `val user = loadUser(); val posts = loadPosts(user.id)` nejprve získá uživatele a až potom načte jeho příspěvky. To je správně, pokud druhá operace závisí na první. **Suspend neznamená automaticky souběh** jednotlivých řádků.
+
+Pro nezávislé operace lze spustit dvě `async` před prvním `await` a výsledky potom spojit. Když ale za každým `async` okamžitě zavoláme `await`, často si souběh zbytečně zrušíme. Přínos korutin tedy spočívá i v řízení závislostí úloh, nikoli jen v menší režii oproti vláknům.
+
 **Zkus si odpovědět:** Proč tisíc čekajících korutin nemusí vyžadovat tisíc vláken?
 
-*Podklady: PDF 8, str. 4–68; upřesnění podle [základů korutin](https://kotlinlang.org/docs/coroutines-basics.html).*
+*Hlavní zdroj: PDF 8, str. 17–27, 43. Doplňující upřesnění: [základy korutin](https://kotlinlang.org/docs/coroutines-basics.html).*
 
 [↑ Obsah tohoto souboru](22-24%20-%20Asynchronnost%2C%20korutiny%2C%20blokov%C3%A1n%C3%AD.md#ot%C3%A1zky-2224)
 
@@ -128,9 +144,17 @@ suspend fun loadText(file: File): String = withContext(Dispatchers.IO) {
 
 `runBlocking` čeká **blokováním vlákna**, proto nepatří do obsluhy Android UI. Používá se zejména na hranici běžného a suspend kódu tam, kde je blokování záměrné.
 
+### Main-safe funkce a místo přepnutí
+
+**Main-safe** suspend funkce se smí zavolat z hlavního vlákna, protože případnou blokující práci přesune sama. Výhodné je zařídit to ve vrstvě, která blokující API zná, například v repository. ViewModel pak nemusí vědět, jestli implementace právě čte soubor nebo používá už asynchronní síťový klient.
+
+Dispatcher lze předat parametrem. V aplikaci použijeme IO pro staré blokující API, při ověřování dosadíme řízený dispatcher. Přesunutí I/O zároveň neznamená, že máme na IO provádět i dlouhé třídění nebo zpracování obrazu; to je výpočetní práce pro Default.
+
+Stejně je potřeba posuzovat **čekání na výsledek**. `Future.get()` a `Thread.join()` blokují volající vlákno, zatímco `Deferred.await()` a `Job.join()` umožňují pozastavení korutiny. Pokud si sice výpočet spustíme na pozadí, ale na main threadu hned zavoláme blokující čekání, problém zamrzlého UI jsme pouze přesunuli na jiný řádek.
+
 **Zkus si odpovědět:** Změní `withContext(IO)` blokující čtení na neblokující implementaci, nebo jen přesune jeho vykonání?
 
-*Podklady: PDF 8, str. 4–68; původní poznámky k blokování a suspend.*
+*Hlavní zdroj: PDF 8, str. 23, 34–36, 46–48.*
 
 [↑ Obsah tohoto souboru](22-24%20-%20Asynchronnost%2C%20korutiny%2C%20blokov%C3%A1n%C3%AD.md#ot%C3%A1zky-2224)
 

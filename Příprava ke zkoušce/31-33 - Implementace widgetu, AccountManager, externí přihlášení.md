@@ -35,9 +35,17 @@ Ukázka předpokládá existující layout, ID a instanci správce. Každá inst
 
 `onEnabled` reaguje na první instanci, `onDeleted` na odstranění konkrétní instance a `onDisabled` na odstranění poslední. Dlouhá práce nepatří do callbacku receiveru.
 
+### Aktualizace a samostatná konfigurace instancí
+
+`onUpdate` může dostat více ID, proto se musí aktualizovat správné instance. V konfiguraci počasí lze pod klíčem odvozeným z `appWidgetId` uložit zvolené město; při odstranění této instance odpovídající nastavení uklidit. Při vytváření PendingIntentu je zároveň potřeba rozlišit akce různých instancí, aby všechny neotevíraly detail posledního nastaveného města.
+
+Periodická aktualizace není přesný časovač. Pro data získávaná ze sítě má receiver zadat práci vhodnému mechanismu, který po získání výsledku předá nové RemoteViews. Úplná aktualizace nahradí předchozí popis, dílčí může měnit například text; před dílčí aktualizací už musí existovat úplný obsah.
+
+Volitelná konfigurační Activity umožní vybrat data při přidání widgetu nebo později. Její stav a návrat k hostu je potřeba svázat s konkrétním ID. Z pohledu implementace je tedy hotový widget kombinací zobrazení, identity instance, uloženého nastavení a správně naplánované obnovy dat.
+
 **Zkus si odpovědět:** Jaké soubory a deklarace musí existovat, aby launcher widget vůbec nabídl?
 
-*Doplňující výklad podle [vytvoření widgetu](https://developer.android.com/develop/ui/views/appwidgets). Pravidelné aktualizace mají [systémová omezení](https://developer.android.com/develop/ui/views/appwidgets/advanced): `updatePeriodMillis` nepodporuje interval kratší než 30 minut, nula pravidelné aktualizace vypne. [Jetpack Glance](https://developer.android.com/develop/ui/compose/glance) nabízí Kotlin API ve stylu Compose pro widgety.*
+*Doplňující výklad podle [vytvoření widgetu](https://developer.android.com/develop/ui/views/appwidgets), [aktualizací](https://developer.android.com/develop/ui/views/appwidgets/advanced) a [konfigurace](https://developer.android.com/develop/ui/views/appwidgets/configuration). `updatePeriodMillis` nepodporuje interval kratší než 30 minut, nula periodické aktualizace vypne. [Jetpack Glance](https://developer.android.com/develop/ui/compose/glance) nabízí Kotlin API ve stylu Compose pro widgety. Dodaná PDF jejich implementaci podrobně nerozebírají.*
 
 [↑ Obsah tohoto souboru](31-33%20-%20Implementace%20widgetu%2C%20AccountManager%2C%20extern%C3%AD%20p%C5%99ihl%C3%A1%C5%A1en%C3%AD.md#ot%C3%A1zky-3133)
 
@@ -64,9 +72,17 @@ AccountManager sjednocuje správu účtů a získávání přístupových údaj�
 
 Pro nové přihlašovací toky Android nabízí **Credential Manager**, který sjednocuje práci s hesly, passkeys a federovaným přihlášením. AccountManager a Credential Manager mají odlišné role: systémový registr účtů oproti výměně přihlašovacích údajů pro aplikaci. Viz [Credential Manager](https://developer.android.com/identity/credential-manager).
 
+### Účet, heslo a platný token
+
+Položka účtu v zařízení sama neznamená, že má aplikace právě platné oprávnění k serveru. Rozlišujeme **existující účet**, **ověření uživatele** a **platnost konkrétního tokenu**. Token může vypršet nebo být odvolán, přestože účet z registru nezmizel. PDF 10 na str. 29 ukazuje rozdíl mezi API klíčem, Basic přihlášením, bearer tokenem a OAuth/OIDC; API klíč přitom nemusí identifikovat konkrétního člověka.
+
+AccountManager zprostředkuje požadavek authenticatoru příslušného typu účtu. Pokud nelze token získat bez dalšího kroku, může být nutné otevřít přihlašovací UI. Volající tedy nemá očekávat, že pro každý účet automaticky získá heslo nebo token bez souhlasu.
+
+Vlastní integrace používá potomka **AbstractAccountAuthenticator** a službu, která jeho rozhraní vystaví systému. To umožní centralizovat přidání účtu a získávání tokenů pro daný typ; detaily ověření proti vzdálené službě zůstávají součástí této implementace. Viz [rozhraní authenticatoru](https://developer.android.com/reference/android/accounts/AbstractAccountAuthenticator).
+
 **Zkus si odpovědět:** Proč úspěšná autentizace ještě neznamená oprávnění smazat libovolný záznam?
 
-*Doplňující výklad z uvedené oficiální dokumentace; dodané prezentace tento okruh nepokrývají.*
+*Podklady k přihlašování do API: PDF 10, str. 29; rozdíly v životnosti a ukládání údajů: PDF 6, str. 6–10. AccountManager, authenticator a Credential Manager doplňuje odkazovaná oficiální dokumentace; v PDF nemají samostatný výklad.*
 
 [↑ Obsah tohoto souboru](31-33%20-%20Implementace%20widgetu%2C%20AccountManager%2C%20extern%C3%AD%20p%C5%99ihl%C3%A1%C5%A1en%C3%AD.md#ot%C3%A1zky-3133)
 
@@ -91,9 +107,17 @@ Externí přihlášení umožňuje využít identitu ověřenou poskytovatelem, 
 
 PKCE brání zneužití zachyceného autorizačního kódu jiným klientem. Nativní aplikace je veřejný klient a nelze v ní bezpečně skrýt univerzální client secret. Doporučený tok a použití externího prohlížeče popisuje [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252).
 
+### Co ověřuje aplikace a co její server
+
+V PDF 10 je bearer token uveden jako způsob autorizace API. **Bearer** znamená, že jeho držení umožňuje odpovídající přístup; token proto neposíláme do logů ani na libovolný server. Bearer token přitom nemusí být JWT. **Base64 u Basic autentizace není šifrování**, proto přenos přihlašovacích údajů vyžaduje HTTPS.
+
+U OIDC nestačí jen dekódovat JSON z ID tokenu. Příslušný ověřovatel kontroluje jeho důvěryhodnost, vydavatele **`iss`**, určeného příjemce **`aud`**, dobu platnosti a podle toku také **`nonce`**. Tyto údaje vážou výsledek ke správnému poskytovateli, klientovi a přihlašovacímu požadavku. Ověření má využívat podporovanou knihovnu a pravidla poskytovatele.
+
+Pokud mobil pošle přihlašovací údaj vlastnímu backendu, backend musí provést vlastní ověření a rozhodnout o přístupu. Zobrazení přihlášeného jména v UI nestačí pro autorizaci serverové operace. Obnovení nebo odhlášení pak musí respektovat platnost tokenů i pravidla externí služby.
+
 **Zkus si odpovědět:** Jakou roli má PKCE a čím se liší access token od ID tokenu?
 
-*Doplňující výklad z uvedených specifikací; dodané prezentace tento okruh nepokrývají.*
+*Hlavní zdroj k metodám ověření API: PDF 10, str. 28–29, 48, 53. Podrobný tok externího přihlášení doplňují [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252) a [OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html).*
 
 [↑ Obsah tohoto souboru](31-33%20-%20Implementace%20widgetu%2C%20AccountManager%2C%20extern%C3%AD%20p%C5%99ihl%C3%A1%C5%A1en%C3%AD.md#ot%C3%A1zky-3133)
 

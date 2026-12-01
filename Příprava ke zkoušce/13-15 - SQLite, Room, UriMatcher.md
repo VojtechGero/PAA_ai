@@ -44,9 +44,17 @@ Hodnoty předáváme parametry přes `?`, nevkládáme uživatelský vstup pří
 
 **Nevýhody přímého API:** ruční psaní SQL, mapování Cursoru na objekty, správa migrací a část chyb zjištěných až za běhu. SQLite sama neřeší cloudovou synchronizaci ani přístup více zařízení k jedné databázi. Abstrakční vrstva Room omezuje část této ruční práce.
 
+### Typy dat a průchod výsledkem
+
+SQLite používá úložné třídy **NULL, INTEGER, REAL, TEXT a BLOB**. Boolean lze ukládat jako 0/1 a čas například jako celé číslo nebo text v dohodnutém formátu. Velký obrázek je obvykle vhodnější v souboru s odkazem z tabulky. Typové afinity SQLite nejsou totožné s přísným typovým systémem Kotlinu.
+
+Cursor po vytvoření stojí **před prvním řádkem**. U seznamu výsledků se běžně používá `while (cursor.moveToNext())`; teprve po úspěšném posunu čteme hodnoty sloupců. `getColumnIndexOrThrow` odhalí nesoulad názvu sloupce a očekávaného výsledku.
+
+Transakce podporují vlastnosti **ACID**: atomický celek, zachování deklarovaných pravidel konzistence, izolaci souběžných operací a trvalost potvrzených změn. V přímém API se používá `beginTransaction`, `setTransactionSuccessful` a vždy `endTransaction` ve `finally`. Hromadný import v jedné transakci chrání konzistenci a může výrazně omezit režii jednotlivých zápisů. Cizí klíče navíc potřebují správnou konfiguraci jejich vynucování.
+
 **Zkus si odpovědět:** Proč použít transakci a jaký problém vznikne při změně tabulky bez migrace?
 
-*Podklady: PDF 6, str. 4–76; původní poznámky k SQLite.*
+*Hlavní zdroj: PDF 6, str. 40–50.*
 
 [↑ Obsah tohoto souboru](13-15%20-%20SQLite%2C%20Room%2C%20UriMatcher.md#ot%C3%A1zky-1315)
 
@@ -96,9 +104,17 @@ Změna schématu vyžaduje zvýšení verze a odpovídající **migraci**, pří
 
 Room zmenšuje množství rutinního kódu, ale návrh tabulek, indexů a migrační strategie zůstává odpovědností vývojáře.
 
+### Co se stane od zápisu až po nové UI
+
+DAO uloží poznámku, SQLite potvrdí změnu a Room zjistí změnu sledované tabulky. **InvalidationTracker** vyvolá nové vyhodnocení souvisejícího Flow dotazu. ViewModel převezme nový seznam a UI ho zobrazí přes `submitList` nebo Compose stav. Změnu tedy může vyvolat i jiná obrazovka nebo synchronizace; aktuální obrazovka nemusí ručně přidávat druhou kopii záznamu.
+
+Je důležité rozlišit `suspend fun findById(...): Note?`, která vrátí jeden výsledek, a `fun observeAll(): Flow<List<Note>>`, která umožní průběžný odběr. Samotné vrácení Flow obvykle nevyžaduje `suspend` na DAO metodě; pozastavující je následný sběr.
+
+Pro vztah **1:N** lze načíst složku s poznámkami pomocí `@Relation`, pro **M:N** slouží spojovací tabulka. Složení více souvisejících dotazů může potřebovat `@Transaction`. Cizí klíč zajišťuje integritu, `@Relation` sestavení výsledných objektů. Při migraci například přidáme nový sloupec s výchozí hodnotou, aby staré řádky zůstaly platné.
+
 **Zkus si odpovědět:** Jak spolu souvisejí Entity, DAO a Database a co přinese návratový typ Flow?
 
-*Podklady: PDF 6, str. 4–76; [přehled Room](https://developer.android.com/training/data-storage/room).*
+*Hlavní zdroj: PDF 6, str. 54–71, 76. Doplňující upřesnění: [dokumentace Room](https://developer.android.com/training/data-storage/room).*
 
 [↑ Obsah tohoto souboru](13-15%20-%20SQLite%2C%20Room%2C%20UriMatcher.md#ot%C3%A1zky-1315)
 
@@ -140,9 +156,17 @@ val matcher = UriMatcher(UriMatcher.NO_MATCH).apply {
 
 Provider musí odmítnout nepodporované URI a hlídat oprávnění. Matcher pouze rozpoznává cestu, neověřuje důvěryhodnost volajícího. `getType(uri)` může vrátit MIME typ odlišující kolekci a jednotlivý záznam.
 
+### Kontrakt je dohoda mezi providerem a klientem
+
+Sdílená kontraktní třída může obsahovat authority, kolekční URI, názvy sloupců a MIME typy. Klient pak místo ručně psaných řetězců používá stejné konstanty jako provider. Příkladem této myšlenky v systému jsou **ContactsContract** a **CalendarContract**.
+
+URI kolekce `content://cz.example.notes/notes` a položky s ID 7 nesmějí být zaměněny: stejná operace `delete` by mohla znamenat odstranění celé kolekce nebo jednoho řádku. Cílové URI bezpečně skládáme například `ContentUris.withAppendedId(collectionUri, 7)` a provider musí pro každý rozpoznaný vzor určit povolené operace.
+
+`getType` používá pro tabulková data tvar **`vnd.android.cursor.dir/...`** pro kolekci a **`vnd.android.cursor.item/...`** pro položku. MIME typ popisuje druh obsahu, zatímco UriMatcher vybírá obslužnou větev. Ani jeden mechanismus sám neříká, zda má volající oprávnění nebo zda záznam s daným ID skutečně existuje.
+
 **Zkus si odpovědět:** Co dělá provider, co resolver a proč `notes/#` neznamená všechny položky?
 
-*Podklady: PDF 7, str. 4–42; původní poznámky k providerům.*
+*Hlavní zdroj: PDF 7, str. 4–12.*
 
 [↑ Obsah tohoto souboru](13-15%20-%20SQLite%2C%20Room%2C%20UriMatcher.md#ot%C3%A1zky-1315)
 

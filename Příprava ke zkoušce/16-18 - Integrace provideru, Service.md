@@ -50,9 +50,17 @@ Po zápisu může provider zavolat `contentResolver.notifyChange(uri, null)`. Kl
 
 Dotazy mohou být pomalé, proto je klient nemá provádět na UI vlákně. Cursor musí po použití zavřít. Provider musí počítat se souběžnými požadavky a nesmí dlouho inicializovat své prostředky na hlavním vlákně.
 
+### Jak přeložit požadavek na databázovou operaci
+
+Při `query` kolekce provider vybere tabulku, povolené sloupce, podmínku a řazení. Při položkovém URI přidá omezení podle ID. **Projection** je seznam vracených sloupců, **selection** podmínka a **selectionArgs** její parametry. Pokud klient potřebuje jen názvy, nemusí provider vracet všechny velké sloupce.
+
+Po úspěšném zápisu vzniká dvojice kroků: uložit změnu a **oznámit změněné URI**. Dotazovaný Cursor může mít nastavené notifikační URI a klientův ContentObserver díky tomu ví, co znovu načíst. Observer však obvykle nepřenáší celý nový seznam; oznámení znamená, že dříve načtený stav může být neaktuální.
+
+Implementace musí zvládat souběžná volání, například dva klienty měnící stejnou kolekci. Nestačí chránit jen obrazovku, ze které zápis vzniká. Systémová komunikace také automaticky neudělá klientovo volání asynchronním: čekání na IPC a disk stále může blokovat volající vlákno. Registraci observeru proto vážeme na životní cyklus a dotaz přesouváme mimo UI.
+
 **Zkus si odpovědět:** Jak se klient dozví, že se data změnila, aniž by znal použitou databázi?
 
-*Podklady: PDF 7, str. 4–42; původní poznámky k integraci providerů.*
+*Hlavní zdroj: PDF 7, str. 13–19.*
 
 [↑ Obsah tohoto souboru](16-18%20-%20Integrace%20provideru%2C%20Service.md#ot%C3%A1zky-1618)
 
@@ -96,9 +104,17 @@ Foreground služba může vyžadovat také odpovídající typ a oprávnění. *
 
 Pro odložitelnou práci, kterou lze naplánovat a která má přežít proces, například synchronizaci při dostupné síti, se často hodí **WorkManager**. Samotné založení služby problém dlouhé práce automaticky nevyřeší.
 
+### Přehrávač jako příklad kombinované služby
+
+Uživatel zahájí přehrávání a služba zůstává **started**, aby hudba pokračovala po zavření obrazovky. Activity se k ní naváže, získá ovládání a zobrazuje stav. Když Activity zmizí, odpojí se, ale přehrávání tím nekončí. Při explicitním zastavení přehrávání se ukončí started činnost; pokud zůstává navázaný klient, je potřeba zohlednit i tuto vazbu.
+
+Foreground režim vyjadřuje, že uživatel o probíhající činnosti ví. Neřeší vlastní vykonávání výpočtu ani automatickou persistenci rozpracovaných dat. Typ služby v manifestu má odpovídat činnosti, například přehrávání nebo poloze; odlišné činnosti mají odlišná oprávnění a systémová omezení.
+
+Pro krátké načtení detailu na obrazovce je obvykle vhodná korutina ve ViewModelu, pro odloženou synchronizaci WorkManager a pro průběžnou uživatelsky patrnou činnost odpovídající služba. **Životnost úlohy, viditelnost pro uživatele a volba vlákna jsou tři samostatná rozhodnutí.**
+
 **Zkus si odpovědět:** Proč síťový požadavek spuštěný přímo v callbacku služby stále může zablokovat UI?
 
-*Podklady: PDF 7, str. 4–42; upřesnění podle [přehledu služeb](https://developer.android.com/develop/background-work/services).*
+*Hlavní zdroj: PDF 7, str. 21–25, 30–33. Doplňující upřesnění: [služby](https://developer.android.com/develop/background-work/services).*
 
 [↑ Obsah tohoto souboru](16-18%20-%20Integrace%20provideru%2C%20Service.md#ot%C3%A1zky-1618)
 
@@ -136,9 +152,17 @@ Activity: unbindService(connection)
 
 Připojení je nutné párovat s odpojením, například podle viditelnosti Activity. `onServiceDisconnected` slouží pro neočekávanou ztrátu spojení, ne jako potvrzení vlastního `unbindService`. Pokud je služba zároveň started, odpojení posledního klienta samo o sobě její started život neukončí.
 
+### Asynchronní připojení a cesta výsledku zpět
+
+Po `bindService` ještě nemusí být služba dostupná. Ovládací prvky klienta mají počkat na **`onServiceConnected`**, případně do té doby zobrazit nepřipravený stav. `BIND_AUTO_CREATE` může vytvořit instanci služby, ale nepředstavuje started požadavek a nevolá místo něj `onStartCommand`.
+
+`onUnbind` oznamuje odpojení všech klientů. Pokud služba dále žije a `onUnbind` vrátí `true`, další připojení může vést do `onRebind`. Běžný lokální Binder předává reference jen v rámci stejného procesu; pro oddělené procesy potřebujeme IPC, například AIDL nebo Messenger.
+
+Zpátky do Activity lze stav předat listenerem nebo StateFlow. Listener je nutné odregistrovat, aby služba nedržela zaniklou Activity. Jinou možností je sdílené repository: služba zapisuje do databáze a obrazovka pozoruje stejné údaje. Ve službě je také nutné spravovat vlastní pracovní scope a při řádném zániku zrušit jeho úlohy.
+
 **Zkus si odpovědět:** Jaký je rozdíl mezi návratem `START_STICKY`, parametrem `flags` a příznakem `BIND_AUTO_CREATE`?
 
-*Podklady: PDF 7, str. 4–42; původní poznámky k řízení služby.*
+*Hlavní zdroj: PDF 7, str. 23–29.*
 
 [↑ Obsah tohoto souboru](16-18%20-%20Integrace%20provideru%2C%20Service.md#ot%C3%A1zky-1618)
 

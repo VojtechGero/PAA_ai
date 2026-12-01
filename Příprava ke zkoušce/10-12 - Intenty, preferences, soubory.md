@@ -50,9 +50,17 @@ Pro služby se používá explicitní určení příjemce. **ContentProvider** s
 
 Výsledky z aktivit se zpracovávají přes **Activity Result API**. Cílová Activity může vrátit data přes `setResult` a ukončit se pomocí `finish`. Předání Intentu jiné aplikaci vyžaduje posoudit, která data jí zpřístupňujeme.
 
+### Získání výsledku není běžný návrat z funkce
+
+Po `startActivity` se nečeká na zavření nové obrazovky jako na návratovou hodnotu obyčejné metody. Volající si předem zaregistruje **ActivityResultLauncher** s kontraktem a callbackem. Potom launcher spustí; výsledek zpracuje, až ho systém doručí.
+
+Kontrakt určuje vstup i podobu výsledku. `StartActivityForResult` poskytne result code a případná data, zatímco hotový kontrakt pro výběr dokumentu může vrátit rovnou URI. Vlastní cílová Activity typicky zavolá `setResult(Activity.RESULT_OK, data)` a `finish()`. Je potřeba počítat také se zrušením a chybějícími daty.
+
+U předávaných extras se musí obě strany shodnout na klíči **i typu**. Název klíče je vhodné mít v konstantě a po obnově číst ID z Intentu, ne z odkazu na původní objekt. U implicitního Intentu se porovnává popis akce, kategorií a dat s filtrem příjemce; extras samy nevybírají aplikaci, která zprávu dostane.
+
 **Zkus si odpovědět:** Jak otevřeš vlastní detail a jak požádáš libovolnou vhodnou aplikaci o otevření webu?
 
-*Podklady: PDF 3, str. 4–56; původní poznámky k intentům.*
+*Hlavní zdroj: PDF 3, str. 10–12, 24–28.*
 
 [↑ Obsah tohoto souboru](10-12%20-%20Intenty%2C%20preferences%2C%20soubory.md#ot%C3%A1zky-1012)
 
@@ -93,9 +101,17 @@ SharedPreferences se nehodí pro velké seznamy a relační dotazy. `MODE_PRIVAT
 
 **DataStore** nabízí asynchronní čtení přes Flow a zápis přes suspend API s transakční aktualizací. Preferences DataStore používá klíče, typovaný DataStore celý datový objekt. Pro složitá data s částečnými aktualizacemi a vztahy je vhodnější databáze.
 
+### Co se skutečně uloží a kdy
+
+SharedPreferences jsou v prezentaci ukázané jako XML soubor a jeho paměťová kopie. Nejde o databázový řádek pro každý klíč: velké množství hodnot nebo velké serializované objekty zvětšuje náklady na načtení a zápis celého obsahu. I první synchronní čtení může čekat na disk.
+
+`apply()` nemá návratovou hodnotu potvrzující zápis na úložiště. Více hodnot lze předat jedním Editorem, ale to ještě neřeší **souběžný cyklus přečti–uprav–zapiš**. Když dvě úlohy přečtou čítač 5 a obě uloží 6, jedna změna se ztratí. DataStore umožňuje takovou aktualizaci provést uvnitř transakčního `edit` nebo `updateData`.
+
+Pro jeden soubor DataStore je potřeba správně sdílet jednu instanci v procesu. Při přechodu ze SharedPreferences lze použít migraci; po přenesení hodnot by obě úložiště neměla nezávisle spravovat totéž nastavení. Jinak například přepínač zapisuje do jednoho zdroje, zatímco jiná obrazovka stále čte starý.
+
 **Zkus si odpovědět:** Co se liší mezi `apply` a `commit` a proč neukládat tabulku tisíců úkolů do preferences?
 
-*Podklady: PDF 6, str. 4–76; původní poznámky k persistenci.*
+*Hlavní zdroj: PDF 6, str. 4–23.*
 
 [↑ Obsah tohoto souboru](10-12%20-%20Intenty%2C%20preferences%2C%20soubory.md#ot%C3%A1zky-1012)
 
@@ -137,9 +153,17 @@ Ukázka pracuje s interním souborem; `use` uzavře stream i při výjimce. Je p
 
 Vlastní soubor jiné aplikaci zpřístupníme přes **FileProvider**, `content://` URI a dočasné oprávnění. Samotné sdělení soukromé cesty příjemci přístup neudělí. U cache musí aplikace vždy počítat s tím, že obsah bude potřeba vytvořit znovu.
 
+### Bezpečný zápis a uživatelem vybraný dokument
+
+Při přímém přepsání důležitého souboru může chyba uprostřed zápisu zanechat neúplný obsah. Běžný postup proto připraví nová data do dočasného souboru a teprve po úspěšném zápisu je nahradí, případně využije **AtomicFile**. Je nutné kontrolovat chyby dokončení; pouhé zavolání přejmenování bez ověření výsledku není potvrzením úspěchu.
+
+**SAF** poskytuje kontrakty například `CreateDocument`, `OpenDocument` a `OpenDocumentTree`. Uživatel zvolí dokument nebo adresář a aplikace dostane URI s odpovídajícím přístupem. Obsah může poskytovat i cloudová služba, proto ho nelze vždy obsloužit přes `File(uri.path)`.
+
+Potřebujeme-li dlouhodobý přístup k dokumentu z `OpenDocument`, můžeme za podporovaných podmínek převzít persistovatelné oprávnění přes `takePersistableUriPermission`. Pro výběr několika fotografií se hodí **Photo Picker**, který dává přístup k vybraným položkám a omezuje potřebu plošných oprávnění. Volba API tedy vychází i z toho, kdo má obsah vlastnit a spravovat.
+
 **Zkus si odpovědět:** Kam uložíš vlastní konfiguraci, veřejnou fotografii a PDF, jehož umístění má vybrat uživatel?
 
-*Podklady: PDF 6, str. 4–76; původní poznámky k souborům a úložištím.*
+*Hlavní zdroj: PDF 6, str. 26–38.*
 
 [↑ Obsah tohoto souboru](10-12%20-%20Intenty%2C%20preferences%2C%20soubory.md#ot%C3%A1zky-1012)
 

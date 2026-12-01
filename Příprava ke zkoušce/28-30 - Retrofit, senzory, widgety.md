@@ -54,9 +54,17 @@ Při návratovém typu přímo `NoteDto` znamená neúspěšný HTTP status typi
 
 **IOException** představuje problém přenosu, například výpadek sítě. Další chyba může vzniknout při převodu nesprávného JSON. Tyto stavy je potřeba odlišit od běžného zrušení korutiny. Přístupový token lze přidávat do hlaviček například řízenou konfigurací OkHttp klienta.
 
+### DTO, konvertor a společný HTTP klient
+
+**DTO** odpovídá přenosovému schématu serveru. Nemusí být totožné s databázovou entitou ani modelem obrazovky: například server přijímá nový záznam bez ID a ID přidělí teprve při vytvoření. Mapování v repository omezuje dopad změny API na zbytek aplikace.
+
+Konvertor musí odpovídat formátu těla a zvolenému modelu. Lze použít například kotlinx.serialization, Moshi nebo Gson; samotný Retrofit nerozpozná vlastní JSON strukturu bez odpovídajícího převodu. Více konvertorů se vybírá podle jejich schopnosti obsloužit daný typ a podle pořadí registrace.
+
+Sdílený **OkHttpClient** nastavuje timeouty, cache a interceptory. Interceptor může upravit požadavek, například přidat Authorization hlavičku, a potom pokračovat přes `chain.proceed`. Retrofit i klient se běžně sdílejí místo vytváření při každém kliknutí. Logování síťových těl a hlaviček musí brát ohled na tokeny a osobní údaje. V UI výsledek překládáme na stav načítání, úspěchu nebo konkrétní chyby.
+
 **Zkus si odpovědět:** Co se změní v ošetření chyby, když metoda vrací `T` oproti `Response<T>`?
 
-*Podklady: PDF 10, str. 4–53; původní poznámky k Retrofitu.*
+*Hlavní zdroj: PDF 10, str. 34–53.*
 
 [↑ Obsah tohoto souboru](28-30%20-%20Retrofit%2C%20senzory%2C%20widgety.md#ot%C3%A1zky-2830)
 
@@ -88,9 +96,17 @@ manager.unregisterListener(listener)
 
 `SensorEvent` nese hodnoty v jednotkách konkrétního senzoru; světelný senzor například poskytuje osvětlení v luxech. `onAccuracyChanged` oznamuje změnu přesnosti. Vzorkovací frekvenci volíme podle potřeby, protože vyšší četnost zvyšuje nároky na zpracování a energii. Dostupnost i vlastnosti senzorů se mezi zařízeními liší.
 
+### Význam měření a souřadnic
+
+Akcelerometr vrací složky zrychlení v **m/s²** a jeho hodnoty zahrnují vliv gravitace. Telefon položený v klidu proto nemusí hlásit nuly ve všech osách. Senzor lineárního zrychlení se snaží gravitační složku oddělit. Gyroskop měří úhlovou rychlost, takže není přímým ekvivalentem natočení v úhlových stupních. Tyto rozdíly vysvětluje [dokumentace pohybových senzorů](https://developer.android.com/develop/sensors-and-location/sensors/sensors_motion).
+
+Hodnoty víceosých senzorů mají význam vůči souřadnicové soustavě zařízení. Pro vlastní zobrazení kompasu je potřeba zohlednit vztah mezi osami senzoru a orientací UI; samotné otočení obrazovky není novým fyzikálním měřením. Viz [polohové senzory](https://developer.android.com/develop/sensors-and-location/sensors/sensors_position).
+
+Praktický návrh navazuje na omezení v PDF 1: nejdřív ověřit dostupný hardware, sbírat jen potřebnou četností a při opuštění obrazovky nepotřebný sběr vypnout. Prohlížení luxmetru například nepotřebuje neustálé zpracování všech dostupných pohybových senzorů.
+
 **Zkus si odpovědět:** Proč je potřeba kontrolovat přítomnost senzoru a odregistrovat listener?
 
-*Doplňující výklad z [oficiálního přehledu senzorů](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview); dodané prezentace tento okruh nepokrývají.*
+*Kontext v prezentacích: PDF 1, str. 10–12. Konkrétní senzorová API doplňuje [oficiální přehled senzorů](https://developer.android.com/develop/sensors-and-location/sensors/sensors_overview) a dokumentace uvedená ve výkladu.*
 
 [↑ Obsah tohoto souboru](28-30%20-%20Retrofit%2C%20senzory%2C%20widgety.md#ot%C3%A1zky-2830)
 
@@ -117,9 +133,17 @@ Widget se vykresluje v jiném procesu než běžná obrazovka aplikace. Klasick�
 
 Jedna aplikace může mít více widgetů a uživatel více instancí stejného widgetu. Aktualizace a akce proto musí rozlišovat jejich ID. Widget má být čitelný v malém prostoru a fungovat také při změně rozměrů.
 
+### Widget jako uložený pohled na data aplikace
+
+Widget zobrazuje poslední obsah předaný hostu. Když se například počasí změní na serveru, text v launcheru se nezmění jen tím, že existuje nová hodnota: aplikace musí připravit aktualizaci. **AppWidgetManager** podporuje úplné i dílčí aktualizace; jejich princip popisuje [dokumentace aktualizací widgetů](https://developer.android.com/develop/ui/views/appwidgets/advanced).
+
+U dvou instancí počasí může první zobrazovat Liberec a druhá Prahu. Každá proto potřebuje vlastní konfiguraci podle ID a kliknutí vedoucí na správné město. Dvě instance stejného typu widgetu tak mohou zobrazovat různá data.
+
+Z hlediska návrhu má widget nabídnout rychle čitelnou podstatnou informaci a několik smysluplných akcí. Detailní nastavení a dlouhé formuláře mohou zůstat v Activity. Uživatel tak rozumí, co zjistí přímo na ploše a kdy se po klepnutí otevře plná aplikace. Konfigurovatelné instance popisuje [nastavení widgetů](https://developer.android.com/develop/ui/views/appwidgets/configuration).
+
 **Zkus si odpovědět:** Čím se widget na ploše liší od tlačítka v Activity a jaký typ je přehled úkolů s možností odškrtnutí?
 
-*Doplňující výklad podle [přehledu app widgetů](https://developer.android.com/develop/ui/views/appwidgets/overview); dodané prezentace tento okruh nepokrývají.*
+*Doplňující výklad podle [přehledu app widgetů](https://developer.android.com/develop/ui/views/appwidgets/overview), [jejich aktualizací](https://developer.android.com/develop/ui/views/appwidgets/advanced) a [konfigurace](https://developer.android.com/develop/ui/views/appwidgets/configuration). Dodaná PDF neobsahují podrobný výklad app widgetů.*
 
 [↑ Obsah tohoto souboru](28-30%20-%20Retrofit%2C%20senzory%2C%20widgety.md#ot%C3%A1zky-2830)
 
