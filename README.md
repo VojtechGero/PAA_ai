@@ -1,43 +1,68 @@
 # Příprava ke zkoušce NTI/PAA
 
-**34 otázek, každá ve vlastní jasně označené sekci.** Soubory obsahují vždy tři otázky v pořadí zadání; poslední obsahuje otázku 34.
+**34 okruhů, 34 samostatných souborů.** Každý z 34 zkouškových okruhů má vlastní soubor s výkladem, příklady, vysvětlením souvislostí a otázkami k procvičení. Pořadí odpovídá zadání. Název okruhu otevře jeho samostatnou odpověď; uvnitř je obsah s odkazy na jednotlivé části.
 
-**[Otevřít seznam všech otázek a přímé odkazy na výklad](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/00%20-%20Rozcestn%C3%ADk.md)**
+**[Otevřít rozcestník](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/00%20-%20Rozcestn%C3%ADk.md)**
 
-Vyhledej název nebo číslo otázky v rozcestníku a klikni přímo na její sekci. V každém souboru je nahoře obsah s odkazy na jednotlivé otázky a nahoře i dole navigace na sousední soubory. Každý výklad stojí samostatně, obsahuje rozšířené vysvětlení a praktické souvislosti a končí kontrolní otázkou.
-
-| Otázky v souboru | Přesné otázky v pořadí zadání |
+| Číslo | Okruh |
 | --- | --- |
-| [1–3](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/01-03%20-%20Android%2C%20komponenty%2C%20Activity.md) | 1. Platforma Android, verze, architektura, nástroje pro vývoj<br>2. Základní komponenty aplikace, manifest, oprávnění<br>3. Aktivita, životní cyklus, důležité metody k překrytí |
-| [4–6](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/04-06%20-%20Resources%2C%20UI%2C%20layouty.md) | 4. Android resources, modifikátory, jednotky a displeje<br>5. UI, principy vývoje, základní komponenty a jejich životní cyklus<br>6. UI layouty, vazba na resources, typy layoutů |
-| [7–9](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/07-09%20-%20ListView%2C%20fragmenty%2C%20SAA%20a%20Compose.md) | 7. UI, ListView, Adapter, ViewHolder<br>8. UI fragmenty, použití, asociace s Activity<br>9. UI, SAA, Jetpack Compose |
-| [10–12](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/10-12%20-%20Intenty%2C%20preferences%2C%20soubory.md) | 10. Intenty, typy, použití s komponentami aplikace<br>11. Persistentní ukládání dat, obecný přehled, SharedPreferences<br>12. Persistentní ukládání dat, práce se soubory, typy úložišť |
-| [13–15](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/13-15%20-%20SQLite%2C%20Room%2C%20UriMatcher.md) | 13. Persistentní ukládání dat, SQLite, klady a zápory<br>14. Persistentní ukládání dat, framework Room<br>15. Content Provider / Resolver, UriMatcher |
-| [16–18](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/16-18%20-%20Integrace%20provideru%2C%20Service.md) | 16. Content Provider / Resolver, integrace s datovými zdroji<br>17. Service, rozdíl oproti ostatním komponentám, životní cyklus, manifest<br>18. Service, metody, spouštění, návratové hodnoty, flags, vazba na Activity |
-| [19–21](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/19-21%20-%20Notifikace%2C%20Broadcast%2C%20BroadcastReceiver.md) | 19. Notifikace, vytvoření, PendingIntent, priority<br>20. Broadcast, vazba na manifest, princip činnosti<br>21. BroadcastReceiver, předávání a zachycení dat, oprávnění |
-| [22–24](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/22-24%20-%20Asynchronnost%2C%20korutiny%2C%20blokov%C3%A1n%C3%AD.md) | 22. Asynchronní zpracování, princip, důvody, preempce<br>23. Asynchronní zpracování, korutiny, srovnání s vlákny<br>24. Asynchronní zpracování, blokující a neblokující operace |
-| [25–27](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/25-27%20-%20Scope%20a%20Flow%2C%20Job%2C%20REST.md) | 25. Asynchronní zpracování, scope, builder, context, Flow<br>26. Asynchronní zpracování, Job, životní cyklus, ošetření výjimek<br>27. Výměna dat, doporučené formáty, REST a další technologie |
-| [28–30](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/28-30%20-%20Retrofit%2C%20senzory%2C%20widgety.md) | 28. Výměna dat, Retrofit<br>29. Senzory, rozdělení, základní operace<br>30. Widgety, význam, základní rozdělení |
-| [31–33](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/31-33%20-%20Implementace%20widgetu%2C%20AccountManager%2C%20extern%C3%AD%20p%C5%99ihl%C3%A1%C5%A1en%C3%AD.md) | 31. Widgety, kroky potřebné pro implementaci<br>32. Autentizace, základní pojmy, AccountManager<br>33. Autentizace, spolupráce s externími systémy |
-| [34](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md) | 34. Autentizace, biometrické ověření, varianty a implementace |
+| 1 | [Platforma Android, verze, architektura, nástroje pro vývoj](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/01%20-%20Platforma%20Android.md) |
+| 2 | [Základní komponenty aplikace, manifest, oprávnění](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md) |
+| 3 | [Aktivita, životní cyklus, důležité metody k překrytí](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md) |
+| 4 | [Android resources, modifikátory, jednotky a displeje](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/04%20-%20Resources%20a%20displeje.md) |
+| 5 | [UI, principy vývoje, základní komponenty a jejich životní cyklus](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md) |
+| 6 | [UI layouty, vazba na resources, typy layoutů](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/06%20-%20Layouty.md) |
+| 7 | [UI, ListView, Adapter, ViewHolder](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/07%20-%20ListView%20Adapter%20a%20ViewHolder.md) |
+| 8 | [UI fragmenty, použití, asociace s Activity](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/08%20-%20Fragmenty.md) |
+| 9 | [UI, SAA, Jetpack Compose](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/09%20-%20SAA%20a%20Jetpack%20Compose.md) |
+| 10 | [Intenty, typy, použití s komponentami aplikace](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/10%20-%20Intenty.md) |
+| 11 | [Persistentní ukládání dat, obecný přehled, SharedPreferences](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/11%20-%20Persistence%20a%20SharedPreferences.md) |
+| 12 | [Persistentní ukládání dat, práce se soubory, typy úložišť](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md) |
+| 13 | [Persistentní ukládání dat, SQLite, klady a zápory](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/13%20-%20SQLite.md) |
+| 14 | [Persistentní ukládání dat, framework Room](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/14%20-%20Room.md) |
+| 15 | [Content Provider / Resolver, UriMatcher](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md) |
+| 16 | [Content Provider / Resolver, integrace s datovými zdroji](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md) |
+| 17 | [Service, rozdíl oproti ostatním komponentám, životní cyklus, manifest](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md) |
+| 18 | [Service, metody, spouštění, návratové hodnoty, flags, vazba na Activity](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md) |
+| 19 | [Notifikace, vytvoření, PendingIntent, priority](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/19%20-%20Notifikace%20a%20PendingIntent.md) |
+| 20 | [Broadcast, vazba na manifest, princip činnosti](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/20%20-%20Broadcast.md) |
+| 21 | [BroadcastReceiver, předávání a zachycení dat, oprávnění](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md) |
+| 22 | [Asynchronní zpracování, princip, důvody, preempce](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md) |
+| 23 | [Asynchronní zpracování, korutiny, srovnání s vlákny](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/23%20-%20Korutiny%20a%20vl%C3%A1kna.md) |
+| 24 | [Asynchronní zpracování, blokující a neblokující operace](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md) |
+| 25 | [Asynchronní zpracování, scope, builder, context, Flow](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/25%20-%20Scope%20builder%20context%20a%20Flow.md) |
+| 26 | [Asynchronní zpracování, Job, životní cyklus, ošetření výjimek](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md) |
+| 27 | [Výměna dat, doporučené formáty, REST a další technologie](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md) |
+| 28 | [Výměna dat, Retrofit](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/28%20-%20Retrofit.md) |
+| 29 | [Senzory, rozdělení, základní operace](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/29%20-%20Senzory.md) |
+| 30 | [Widgety, význam, základní rozdělení](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/30%20-%20Widgety%20a%20jejich%20druhy.md) |
+| 31 | [Widgety, kroky potřebné pro implementaci](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/31%20-%20Implementace%20widgetu.md) |
+| 32 | [Autentizace, základní pojmy, AccountManager](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/32%20-%20Autentizace%20a%20AccountManager.md) |
+| 33 | [Autentizace, spolupráce s externími systémy](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) |
+| 34 | [Autentizace, biometrické ověření, varianty a implementace](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md) |
 
-## Podklady
+## Zdroje a rozsah
 
-Základem jsou dodané PDF prezentace. U jednotlivých otázek jsou uvedené konkrétní fyzické strany PDF, číslované od 1. Dokumentace slouží k upřesnění pravidel a k doplnění toho, co podklady nerozvádějí: zejména app widgetů, senzorových API, AccountManageru, externího přihlášení a biometrie. U těchto částí je doplňující původ označený. Originální prezentace ani jejich textové přepisy nejsou součástí tohoto repozitáře.
+Příprava vychází primárně ze všech 13 dodaných přednáškových PDF. Nově dodané senzory, widgety a autentizace včetně AccountManageru a biometrie jsou zpracované podle prezentací 11–13. Výklad vysvětluje pojmy, vztahy a praktické postupy tak, aby šel číst samostatně při přípravě ke zkoušce.
 
-- PDF 1: android_architektura_prednaska
-- PDF 2: Kotlin, podpůrný materiál k jazyku
-- PDF 3: komponenty-manifest-resource
-- PDF 4: principy UI layouty
-- PDF 5: UI-komponenty-Compose
-- PDF 6: persistence
-- PDF 7: content-provider-service-notifikace
-- PDF 8: asynchronni-zpracovani-a-korutiny
-- PDF 9: broadcast
-- PDF 10: vymena-dat-REST-Retrofit
+U každého okruhu jsou konkrétní fyzické strany PDF číslované od 1. Dokumentace je doplňkem pro upřesnění API a opravu nepřesností; ukázky nejsou kompletní projekty a vynechávají zejména importy a závislosti.
 
-Textové přepisy všech 10 PDF jsou ponechané lokálně ve složce `Přepisy PDF` vedle originálních prezentací. Zachovávají hranice stran pro dohledání pasáží; textová extrakce nenahrazuje schémata a obrázky v PDF.
+- PDF 1: 1- android_architektura_prednaska
+- PDF 2: 2 - Kotlin
+- PDF 3: 3 - komponenty-manifest-resource
+- PDF 4: 4 - principy UI layouty
+- PDF 5: 5-UI-komponenty-Compose
+- PDF 6: 6 - persistence
+- PDF 7: 7 - content-provider-service-notifikace
+- PDF 8: 8 - asynchronni-zpracovani-a-korutiny
+- PDF 9: 9 - broadcast
+- PDF 10: 10 - vymena-dat-REST-Retrofit
+- PDF 11: 11 - senzory
+- PDF 12: 12 - widgety
+- PDF 13: 13 - autentizace-ucty-biometrie
 
-## Obsidian a GitHub
+Originální prezentace a všech 13 TXT přepisů zůstávají lokálně, mimo repozitář. Přepisy jsou ve složce `Přepisy PDF` vedle originálů a mají označené hranice stran; nenahrazují obrázky a schémata.
 
-Repozitář lze otevřít jako Obsidian vault. Navigace používá relativní Markdown odkazy a odkazy na nadpisy. Lokální kopie poznámek vedle původních prezentací používá Obsidian wiki odkazy. Členění i text jednotlivých odpovědí jsou v obou kopiích stejné.
+## Obsidian a procházení
+
+Repozitář může sloužit jako Obsidian vault. Tato kopie používá relativní Markdown odkazy pro GitHub i Obsidian. Lokální kopie vedle PDF používá wiki odkazy; obsah odpovědí a členění jsou stejné. Každý soubor má nahoře i dole předchozí okruh, rozcestník a další okruh, uvnitř vlastní obsah.
