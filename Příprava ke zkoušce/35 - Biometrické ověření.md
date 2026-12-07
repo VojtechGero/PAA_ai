@@ -2,42 +2,58 @@
 
 [← 34 - Autentizace s externími systémy](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md)
 
-**Předtermín:** Tento okruh je podle aktuálního zadání vynechaný (otázky 31–35).
-
-**Biometrie ověřuje uživatele podle fyzických znaků**, například otisku prstu nebo obličeje. V aplikaci typicky umožní znovu otevřít chráněný obsah či použít klíč. Není to automaticky přihlášení k serverovému účtu: lokální rozpoznání a serverová autentizace jsou dvě navazující, ale samostatné věci.
+**Mimo předtermín** - podle zadání se otázky 31–35 na předtermínu nezkouší.
 
 ## Obsah
 
-- [Co vidí aplikace a jaké jsou varianty](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#co-vid%C3%AD-aplikace-a-jak%C3%A9-jsou-varianty)
-- [Kontrola dostupnosti před zobrazením dialogu](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#kontrola-dostupnosti-p%C5%99ed-zobrazen%C3%ADm-dialogu)
-- [BiometricPrompt a callbacky](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#biometricprompt-a-callbacky)
-- [CryptoObject a klíč v Keystore](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#cryptoobject-a-kl%C3%AD%C4%8D-v-keystore)
-- [První aktivace a následné odemknutí](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#prvn%C3%AD-aktivace-a-n%C3%A1sledn%C3%A9-odemknut%C3%AD)
-- [Otázky k procvičení](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Biometrické ověření](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#biometrick%C3%A9-ov%C4%9B%C5%99en%C3%AD)
+- [Co zajišťuje systém](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#co-zaji%C5%A1%C5%A5uje-syst%C3%A9m)
+- [Varianty a síla ověření](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#varianty-a-s%C3%ADla-ov%C4%9B%C5%99en%C3%AD)
+- [Kontrola dostupnosti](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#kontrola-dostupnosti)
+- [BiometricPrompt](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#biometricprompt)
+- [Kompatibilita promptu](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#kompatibilita-promptu)
+- [CryptoObject a Keystore](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#cryptoobject-a-keystore)
+- [První aktivace a další odemknutí](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#prvn%C3%AD-aktivace-a-dal%C5%A1%C3%AD-odemknut%C3%AD)
+- [Zneplatněný klíč a náhradní cesta](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#zneplatn%C4%9Bn%C3%BD-kl%C3%AD%C4%8D-a-n%C3%A1hradn%C3%AD-cesta)
 - [Zdroje](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#zdroje)
 
-## Co vidí aplikace a jaké jsou varianty
+## Biometrické ověření
 
-Systém zajišťuje porovnání s uloženou biometrickou šablonou. Aplikace používající **BiometricPrompt** dostane výsledek, případně prostředek ke kryptografické operaci, nikoli databázi otisků nebo obraz biometrické šablony. Biometrie je pravděpodobnostní metoda: může neoprávněného uživatele přijmout nebo oprávněného odmítnout. Tyto chyby se vyjadřují například mírami FAR a FRR.
+**Ověření podle fyzických znaků**, například otisku prstu nebo obličeje. V aplikaci typicky odemkne obsah nebo umožní použít kryptografický klíč.
 
-Android rozlišuje bezpečnostní třídy. **Class 3 / BIOMETRIC_STRONG** umožňuje silnější scénáře včetně autentizačně vázaných kryptografických operací. **Class 2 / BIOMETRIC_WEAK** může stačit pro jiný rozsah lokálního ověření. Pohodlné systémové odemčení Class 1 není stejnou volbou pro aplikace. Samotné označení „obličej“ nerozhoduje o třídě: dvě různé implementace mohou mít různou odolnost.
+Lokální biometrie a přihlášení k serverovému účtu jsou samostatné kroky. Server stále rozhoduje o platnosti tokenu a přístupu k API.
 
-**DEVICE_CREDENTIAL** znamená ověření zámkem zařízení, například PINem nebo heslem. Není to biometrie, ale může být vhodnou alternativou. Povolené autentikátory musí odpovídat požadované operaci a podpoře konkrétní verze systému.
+## Co zajišťuje systém
 
-## Kontrola dostupnosti před zobrazením dialogu
+Systém porovná měření s uloženou biometrickou šablonou. Aplikace přes **BiometricPrompt** dostane výsledek, případně prostředek ke kryptografické operaci. Nedostává databázi otisků ani biometrickou šablonu.
 
-Přidáme AndroidX Biometric a potřebnou manifestovou deklaraci `USE_BIOMETRIC`. Přes `BiometricManager.canAuthenticate(...)` ověříme právě tu kombinaci autentikátorů, kterou chceme povolit. Ošetříme především:
+Biometrie může chybně přijmout cizího uživatele nebo odmítnout správného. Tyto chyby popisují například FAR (chybné přijetí) a FRR (chybné odmítnutí).
 
-- **Úspěch:** lze nabídnout požadovaný tok ověření.
-- **Žádný hardware nebo dočasně nedostupný hardware:** nabídneme jinou cestu.
-- **Nic není zaregistrované:** zařízení může podporovat biometrii, ale uživatel ji musí nastavit.
-- **Nepodporovaná kombinace či potřebná bezpečnostní aktualizace:** nepředpokládáme, že dialog půjde bezpečně použít.
+## Varianty a síla ověření
 
-Dostupnost se může změnit, proto nejde o kontrolu platnou navždy od první instalace. `ACTION_BIOMETRIC_ENROLL` na podporovaných verzích otevře nastavení registrace.
+- **Class 3 / BIOMETRIC_STRONG** - silnější scénáře, včetně autentizačně vázaných kryptografických operací.
+- **Class 2 / BIOMETRIC_WEAK** - slabší úroveň pro odpovídající lokální použití.
+- **Class 1** - pohodlné systémové odemčení, není stejnou volbou pro aplikace.
+- **DEVICE_CREDENTIAL** - zámek zařízení, například PIN nebo heslo; alternativa k biometrickému ověření.
 
-## BiometricPrompt a callbacky
+„Obličej“ sám neurčuje bezpečnostní třídu. Dvě implementace mohou mít jinou odolnost. Povolené autentikátory musí odpovídat požadované operaci i verzi systému.
 
-Prompt vytváříme s vhodnou Activity či Fragmentem, executorem pro callbacky a `PromptInfo`. Zkrácená varianta požadující silnou biometrii:
+## Kontrola dostupnosti
+
+Přidám AndroidX Biometric a manifestovou deklaraci **USE_BIOMETRIC**. Přes **`canAuthenticate(...)`** ověřím přesně tu kombinaci, kterou chci nabídnout.
+
+Ošetřím:
+
+- Úspěch - požadovaný tok lze použít.
+- Chybějící nebo dočasně nedostupný hardware - jiná cesta.
+- Nic není zaregistrováno - uživatel musí nejprve nastavit biometrii.
+- Nepodporovaná kombinace nebo potřebná aktualizace - nepředpokládám funkční ověření.
+
+Dostupnost se může změnit. **ACTION_BIOMETRIC_ENROLL** na podporovaných verzích otevře registraci v nastavení.
+
+## BiometricPrompt
+
+Prompt potřebuje vhodnou Activity / Fragment, executor callbacků a PromptInfo.
 
 ```kotlin
 val callback = object : BiometricPrompt.AuthenticationCallback() {
@@ -45,7 +61,7 @@ val callback = object : BiometricPrompt.AuthenticationCallback() {
         unlockLocalScreen()
     }
     override fun onAuthenticationFailed() {
-        // Pokus nebyl rozpoznán; dialog může pokračovat.
+        // Nerozpoznaný pokus; dialog může pokračovat.
     }
     override fun onAuthenticationError(code: Int, message: CharSequence) {
         showAlternativeLogin()
@@ -60,33 +76,45 @@ val info = BiometricPrompt.PromptInfo.Builder()
 prompt.authenticate(info)
 ```
 
-Ukázka předpokládá hostitele vhodného pro AndroidX Biometric. **Neúspěšný pokus není totéž co ukončující chyba.** Zrušení uživatelem také není úspěch a nemá vyvolat násilné opakované otevírání promptu. U chyb typu lockout vysvětlíme stav a nabídneme odpovídající alternativu.
+Ukázka předpokládá vhodného hostitele pro AndroidX Biometric.
 
-Pokud `PromptInfo` povolí `DEVICE_CREDENTIAL`, nekombinuje se to současně s vlastním negative button textem. Například `BIOMETRIC_STRONG or DEVICE_CREDENTIAL` také není stejným způsobem podporováno na všech starších verzích. Konfiguraci je nutné přizpůsobit podporovanému rozsahu, ne pouze zkopírovat novou ukázku bez podmínky. Viz [oficiální pravidla promptu](https://developer.android.com/identity/sign-in/biometric-auth).
+- **Succeeded** - úspěšné ověření.
+- **Failed** - jeden nerozpoznaný pokus; nemusí ukončit celý dialog.
+- **Error** - ukončující chyba, například lockout nebo zrušení.
 
-## CryptoObject a klíč v Keystore
+Zrušení není úspěch a nemá vyvolat násilné opakované otevírání promptu. U lockoutu vysvětlím stav a nabídnu odpovídající alternativu.
 
-Pouhé `unlockLocalScreen()` mění aplikační logiku. Pro ochranu samotných šifrovaných dat můžeme mít v **Android Keystore** klíč s požadavkem na ověření uživatele. Připravíme odpovídající `Cipher` a předáme ho jako **BiometricPrompt.CryptoObject**. Po úspěchu použijeme autorizovaný cipher například k dešifrování tokenu.
+## Kompatibilita promptu
 
-Bez platného oprávnění k použití klíče pak nestačí změnit obyčejnou proměnnou `authenticated`. Parametry klíče a povolené autentikátory promptu musí být kompatibilní. Podle politiky se může vyžadovat ověření pro každou operaci nebo v určitém intervalu. Nejde o obecnou záruku bezpečnosti veškerého kódu na kompromitovaném zařízení, ale o konkrétní vazbu přístupu ke klíči na systémové ověření.
+Při povolení DEVICE_CREDENTIAL nekombinuju vlastní negative button text. Některé kombinace autentikátorů také nejsou stejně podporované na starších verzích.
 
-## První aktivace a následné odemknutí
+Nastavení přizpůsobím podporovanému rozsahu systému. Viz [oficiální pravidla promptu](https://developer.android.com/identity/sign-in/biometric-auth).
 
-Při první aktivaci se uživatel přihlásí k serveru běžným způsobem a aplikace získá token. Vytvoří klíč s vhodnými pravidly, po autorizované operaci uloží **šifrovaný token a potřebné parametry, například IV**. Samotný kryptografický klíč zůstane spravovaný Keystore.
+## CryptoObject a Keystore
 
-Při dalším spuštění načte šifrovaný obsah, požádá o ověření, dešifruje potřebný údaj a podle serverového protokolu například obnoví access token. Biometrie tím zpřístupnila lokální prostředek; server stále rozhoduje, zda token platí a co s ním lze provést.
+Obyčejné `unlockLocalScreen()` změní aplikační logiku. Pro ochranu samotných dat použiju **klíč v Android Keystore s požadavkem na ověření uživatele**.
 
-Změna biometrické registrace může podle nastavení klíč zneplatnit. **KeyPermanentlyInvalidatedException** není jen špatně přiložený prst: je potřeba obnovit vazbu po novém oprávněném přihlášení. Obdobně počítáme se ztrátou lokálních dat, chybějícím hardwarem a zrušením. Alternativní cesta nesmí obejít bezpečnost chráněné operace; například má znovu ověřit účet a založit novou lokální konfiguraci.
+1. Připravit odpovídající Cipher.
+2. Předat ho jako BiometricPrompt.CryptoObject.
+3. Po úspěchu použít autorizovaný cipher, například k dešifrování tokenu.
 
-## Otázky k procvičení
+Změna booleanu `authenticated` tím sama nestačí k použití chráněného klíče. Parametry klíče a povolené autentikátory musí být kompatibilní. Ověření lze podle politiky vyžadovat pro operaci nebo v určitém intervalu.
 
-Proč úspěšný prompt sám nepřihlásí uživatele k serveru? Co přidává CryptoObject oproti booleanu? Jak se liší nerozpoznaný pokus, lockout a trvale zneplatněný klíč?
+## První aktivace a další odemknutí
+
+**Poprvé:** běžné přihlášení k účtu → získání tokenu → vytvoření klíče → autorizované šifrování → uložit šifrovaný token a potřebné parametry, například IV. Klíč spravuje Keystore.
+
+**Příště:** načíst šifrovaný obsah → biometrický prompt → dešifrovat → použít token, případně obnovit přístup podle serverového protokolu.
+
+## Zneplatněný klíč a náhradní cesta
+
+Změna biometrické registrace může podle nastavení klíč zneplatnit. **KeyPermanentlyInvalidatedException** znamená problém s platností klíče, ne jen špatně přiložený prst.
+
+Je potřeba nové oprávněné přihlášení a obnovení lokální konfigurace. Náhradní cesta musí znovu ověřit účet; nemá obejít ochranu chráněných dat. Počítám také se ztrátou lokálních dat, chybějícím hardwarem a zrušením uživatelem.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 13, str. 10–11, 39–47. Upřesnění kompatibility promptu: odkazovaná oficiální dokumentace.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#35-autentizace-biometrick%C3%A9-ov%C4%9B%C5%99en%C3%AD-varianty-a-implementace)
 

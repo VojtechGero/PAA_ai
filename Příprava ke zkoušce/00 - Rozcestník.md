@@ -1,6 +1,6 @@
 # Příprava ke zkoušce NTI/PAA
 
-Každý z 35 zkouškových okruhů má vlastní soubor s výkladem, příklady, vysvětlením souvislostí a otázkami k procvičení. Pořadí odpovídá zadání. Název okruhu otevře jeho samostatnou odpověď; uvnitř je obsah s odkazy na jednotlivé části.
+Každá z 35 otázek má vlastní soubor. Uvnitř najdeš pojmy, krátká vysvětlení, postupy a příklady. Nadpisy a obsah pomáhají najít konkrétní část. Pořadí odpovídá zadání.
 
 **Předtermín: otázky 1–30.** Otázky 31–35 podle aktualizovaného zadání na předtermínu nebudou.
 
@@ -44,9 +44,9 @@ Pro nalezení konkrétního pojmu použij Ctrl+F v seznamu nebo hledání ve vau
 | 34 | [Autentizace, spolupráce s externími systémy](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) — mimo předtermín |
 | 35 | [Autentizace, biometrické ověření, varianty a implementace](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md) — mimo předtermín |
 
-## Jak se učit
+## Procházení výpisků
 
-Začni definicí a principem, potom projdi příklad a důsledky pro životní cyklus nebo data. Zkus odpovědět na závěrečné otázky vlastními slovy. U API si vysvětli, kdo ho volá, co vrací a jaká je životnost výsledku.
+Otevři otázku a v jejím obsahu vyber pojem. Nahoře i dole jsou odkazy na předchozí a další otázku. Původní verze před úpravou stylu je ve větvi [archiv/puvodni-vypisky](https://github.com/VojtechGero/PAA_ai/tree/archiv/puvodni-vypisky).
 
 ## Podklady
 

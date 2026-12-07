@@ -2,21 +2,38 @@
 
 [← 04 - Resources a displeje](04%20-%20Resources%20a%20displeje.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [06 - Layouty →](06%20-%20Layouty.md)
 
-Klasické Android UI tvoří strom objektů. **View** je jednotlivý prvek, například tlačítko nebo text. **ViewGroup** je kontejner, který obsahuje a rozmísťuje další prvky. UI lze popsat v XML a při běhu ho **inflací** převést na objekty.
-
 ## Obsah
 
-- [Základní prvky a obsluha událostí](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#z%C3%A1kladn%C3%AD-prvky-a-obsluha-ud%C3%A1lost%C3%AD)
-- [Hlavní vlákno](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#hlavn%C3%AD-vl%C3%A1kno)
-- [Život View a vykreslení](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#%C5%BEivot-view-a-vykreslen%C3%AD)
-- [Odezva a přístupnost jsou součástí návrhu](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#odezva-a-p%C5%99%C3%ADstupnost-jsou-sou%C4%8D%C3%A1st%C3%AD-n%C3%A1vrhu)
-- [Od události k novému stavu formuláře](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#od-ud%C3%A1losti-k-nov%C3%A9mu-stavu-formul%C3%A1%C5%99e)
-- [Otázky k procvičení](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Princip klasického UI](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#princip-klasick%C3%A9ho-ui)
+- [Základní UI prvky](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#z%C3%A1kladn%C3%AD-ui-prvky)
+- [Main thread](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#main-thread)
+- [Měření a vykreslení View](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#m%C4%9B%C5%99en%C3%AD-a-vykreslen%C3%AD-view)
+- [Callbacky View](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#callbacky-view)
+- [Stav obrazovky](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#stav-obrazovky)
+- [Přístupnost a ovládání](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#p%C5%99%C3%ADstupnost-a-ovl%C3%A1d%C3%A1n%C3%AD)
 - [Zdroje](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#zdroje)
 
-## Základní prvky a obsluha událostí
+## Princip klasického UI
 
-`TextView` zobrazuje text, `EditText` přijímá vstup, `Button` spouští akci, `ImageView` zobrazuje obrázek. `CheckBox` a `Switch` reprezentují volbu, `ProgressBar` průběh nebo čekání. Změny sledujeme přes listenery.
+**UI tvoří strom objektů.** Rodič obsahuje děti a určuje jejich rozmístění.
+
+- **View** - jeden prvek, například tlačítko nebo text.
+- **ViewGroup** - kontejner dalších prvků, například LinearLayout.
+- **XML layout** - popis stromu uložený v resources.
+- **Inflace** - převedení XML na skutečné objekty View za běhu.
+
+Prvky lze vytvořit i přímo v Kotlinu a přidat přes `addView`. Pro velký seznam se používá recyklace, jinak by vznikalo příliš mnoho objektů.
+
+## Základní UI prvky
+
+- **TextView** - zobrazení textu.
+- **EditText** - zadávání textu.
+- **Button** - spuštění akce.
+- **ImageView** - obrázek.
+- **CheckBox / Switch** - volba nebo přepnutí stavu.
+- **ProgressBar** - průběh operace nebo čekání.
+
+**Listener** reaguje na událost, například kliknutí nebo změnu textu. **View Binding** vygeneruje typované reference k prvkům layoutu.
 
 ```kotlin
 binding.saveButton.setOnClickListener {
@@ -25,49 +42,65 @@ binding.saveButton.setOnClickListener {
 }
 ```
 
-**View Binding** generuje typované reference k prvkům konkrétního layoutu. Logika ukládání a načítání má být oddělená od samotného zobrazování; UI předává událost a zobrazuje stav. Uživatel má poznat načítání, prázdná data i chybu.
+Listener přečte vstup a předá požadavek logice aplikace. Ukládání do databáze nemá celé probíhat přímo v obsluze tlačítka.
 
-## Hlavní vlákno
+## Main thread
 
-Události a změny View patří na **main thread**. Dlouhé výpočty a blokující I/O na něm brání zpracování dotyků a kreslení. Výsledek práce mimo UI vlákno se musí vrátit do kontextu, ve kterém lze UI bezpečně změnit.
+**Hlavní vlákno obsluhuje události a UI.** Dlouhá operace na něm zablokuje dotyky a kreslení.
 
-## Život View a vykreslení
+- Blokující síť, disk a dlouhé výpočty přesunu mimo main thread.
+- Výsledek zobrazím opět na hlavním vlákně.
+- 60 Hz displej má přibližně 16,7 ms na snímek, 120 Hz asi 8,3 ms.
+- Už kratší zdržení může způsobit trhání, i když ještě nevznikne ANR.
+
+## Měření a vykreslení View
 
 ```text
 Vytvoření / inflace → připojení k oknu
 → measure → layout → draw
-→ případná další překreslení → odpojení
 ```
 
-**Measure** stanoví potřebné rozměry, **layout** polohu prvků a **draw** je vykreslí. `requestLayout()` žádá nové měření a rozmístění, `invalidate()` nové vykreslení. Nejde o jednorázový postup: změna dat, velikosti nebo vzhledu může vyvolat další průchod.
+- **Measure** - určení rozměrů.
+- **Layout** - určení polohy prvků.
+- **Draw** - vykreslení.
+- **`requestLayout()`** - žádost o nové měření a rozmístění, například po změně rozměrů.
+- **`invalidate()`** - žádost o překreslení, například po změně kreslené barvy.
 
-Hned po inflaci nemusí mít View finální šířku a výšku. Připojení či odpojení od okna má callbacky `onAttachedToWindow` a `onDetachedFromWindow`. Život konkrétního View je potřeba odlišovat od života Activity nebo Fragmentu, který ho hostuje; držením starého View lze způsobit únik paměti.
+Průchod se opakuje při změnách. Hned po inflaci nemusí mít View konečnou šířku a výšku; pro práci s rozměry můžu počkat přes `doOnLayout`.
 
-## Odezva a přístupnost jsou součástí návrhu
+## Callbacky View
 
-Na displeji s 60 Hz je na snímek přibližně **16,7 ms**, při 120 Hz asi **8,3 ms**. Do tohoto času se musí vejít související zpracování a vykreslení; i operace příliš krátká pro ANR už může způsobit viditelné trhání. Dlouhý listener proto nepředstavuje jen problém výpočtu, ale zdržuje další dotyky ve frontě hlavního vlákna.
+- **`onFinishInflate`** - dokončení inflace z XML.
+- **`onAttachedToWindow`** - připojení k oknu.
+- **`onSizeChanged`** - změna velikosti.
+- **`onDetachedFromWindow`** - odpojení; úklid práce vázané na View.
 
-Dotykový cíl má být dostatečně velký, běžně alespoň **48 × 48 dp**, i když samotná ikona je menší. Významová ikona potřebuje popisek pro TalkBack, dekorativní obrázek může mít `contentDescription = null`. Text musí zvládnout zvětšené písmo a UI má dávat odezvu na akci, například indikátorem načítání.
+Život View se nemusí shodovat s životem Activity nebo Fragmentu. Staré View nesmím zbytečně držet v dlouhodobých objektech - vznikal by únik paměti.
 
-U vlastního View jsou užitečné callbacky `onFinishInflate` pro dokončení inflace, `onSizeChanged` pro reakci na novou velikost a `onDetachedFromWindow` pro úklid. Potřebujeme-li rozměry standardního prvku, počkáme například přes `doOnLayout`; jednorázová nula v `onCreate` nemusí znamenat chybný layout.
+## Stav obrazovky
 
-## Od události k novému stavu formuláře
+UI by mělo jasně zobrazit: **načítání, data, prázdný výsledek, chybu**.
 
-U registračního formuláře listener přečte text, ověří vstup a předá požadavek ViewModelu. UI potom zobrazí stav: například vypne tlačítko při odesílání, ukáže ProgressBar a při chybě doplní vysvětlení u konkrétního pole. Nejde pouze o změnu jednoho TextView: jeden logický stav často ovlivňuje několik prvků současně.
+Příklad odeslání formuláře:
 
-V imperativním UI musí programátor zajistit, aby všechny tyto vlastnosti odpovídaly stejnému stavu. Pokud při opakovaném načítání zapomene skrýt starou chybovou hlášku, obrazovka může současně tvrdit „načítám“ i „načtení selhalo“. Pomáhá mít společnou metodu typu `render(state)`, která popíše celé zobrazení pro daný stav.
+1. Uživatel klikne na Odeslat.
+2. Ověřím vstup a spustím operaci.
+3. Ukážu ProgressBar a vypnu opakované odeslání.
+4. Po výsledku zobrazím úspěch nebo konkrétní chybu.
 
-UI je také možné vytvářet dynamicky přes konstruktor View a `addView`. Pro několik štítků je to rozumné, pro tisíce databázových položek by vzniklo příliš mnoho objektů. Zde se používá seznam s recyklací. Vykreslovací život View a život dat je přitom potřeba stále oddělovat: nové vytvoření tlačítka neznamená nové založení uživatelského záznamu.
+Pomáhá metoda `render(state)`, která nastaví všechny související prvky. Nezůstane tak například stará chyba při novém načítání.
 
-## Otázky k procvičení
+## Přístupnost a ovládání
 
-Jaký je rozdíl mezi změnou, která vyžaduje `invalidate`, a změnou, která vyžaduje `requestLayout`?
+- Dotykový cíl běžně alespoň **48 × 48 dp**; samotná ikona může být menší.
+- Významová ikona potřebuje textový popis pro TalkBack.
+- Dekorativní obrázek může mít `contentDescription = null`.
+- Layout musí zvládnout větší písmo a delší překlady.
+- Po akci musí uživatel poznat, že aplikace reaguje.
 
 ## Zdroje
 
 Hlavní zdroje: PDF 4, str. 4–23; PDF 5, str. 4–9, 37–41.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#05-ui-principy-v%C3%BDvoje-z%C3%A1kladn%C3%AD-komponenty-a-jejich-%C5%BEivotn%C3%AD-cyklus)
 

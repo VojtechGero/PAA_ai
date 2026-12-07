@@ -2,34 +2,48 @@
 
 [← 22 - Asynchronní zpracování a preempce](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [24 - Blokující a neblokující operace →](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md)
 
-**Vlákno** je prostředek vykonávání kódu plánovaný operačním systémem. **Korutina** je pozastavitelný výpočet, který běží na vlákně, ale při čekání ho může uvolnit pro jinou práci. Mnoho korutin tak může využívat menší počet vláken.
-
 ## Obsah
 
-- [Srovnání](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#srovn%C3%A1n%C3%AD)
-- [Jak vypadá sekvenční asynchronní kód](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#jak-vypad%C3%A1-sekven%C4%8Dn%C3%AD-asynchronn%C3%AD-k%C3%B3d)
-- [Vlastnictví a sdílená data](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#vlastnictv%C3%AD-a-sd%C3%ADlen%C3%A1-data)
-- [Co si korutina pamatuje při pozastavení](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#co-si-korutina-pamatuje-p%C5%99i-pozastaven%C3%AD)
-- [Současné čekání není současný výpočet](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#sou%C4%8Dasn%C3%A9-%C4%8Dek%C3%A1n%C3%AD-nen%C3%AD-sou%C4%8Dasn%C3%BD-v%C3%BDpo%C4%8Det)
-- [Otázky k procvičení](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Vlákno](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#vl%C3%A1kno)
+- [Korutina](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#korutina)
+- [Co se děje při pozastavení](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#co-se-d%C4%9Bje-p%C5%99i-pozastaven%C3%AD)
+- [Sekvenční zápis](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#sekven%C4%8Dn%C3%AD-z%C3%A1pis)
+- [Souběžné nezávislé operace](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#soub%C4%9B%C5%BEn%C3%A9-nez%C3%A1visl%C3%A9-operace)
+- [Životnost a rušení](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#%C5%BEivotnost-a-ru%C5%A1en%C3%AD)
+- [Co korutiny automaticky neřeší](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#co-korutiny-automaticky-ne%C5%99e%C5%A1%C3%AD)
 - [Zdroje](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#zdroje)
 
-## Srovnání
+## Vlákno
 
-| Vlastnost | Vlákno | Korutina |
-| --- | --- | --- |
-| Kdo řídí vykonávání | Plánovač OS. | Knihovna korutin ve spolupráci s dispatchery a vlákny. |
-| Čekání | Blokující operace obsadí vlákno. | Pozastavující operace může vlákno uvolnit. |
-| Náklady na mnoho úloh | Samostatná vlákna bývají nákladnější. | Pozastavené korutiny jsou lehčí. |
-| Zrušení | Záleží na API a reakci na přerušení. | Standardně kooperativní přes Job a body kontroly. |
+**Prostředek vykonávání kódu plánovaný operačním systémem.** Každé vlákno potřebuje vlastní prostředky.
 
-Korutina není proces ani automaticky nové vlákno. Na vícevláknovém dispatcheru může po pozastavení pokračovat na jiném vlákně, zatímco `Dispatchers.Main` ji vrací do UI kontextu.
+- Může běžet paralelně s jinými vlákny podle dostupných jader.
+- Blokující operace ho obsadí až do dokončení.
+- Vytvořit samostatné vlákno pro každé čekání je nákladné.
 
-## Jak vypadá sekvenční asynchronní kód
+## Korutina
+
+**Pozastavitelný výpočet běžící na vlákně.** Při čekání může vlákno uvolnit, aby na něm běžela jiná práce.
+
+- Mnoho čekajících korutin může využít menší počet vláken.
+- Korutina není proces ani automaticky nové vlákno.
+- Kde poběží, určuje dispatcher.
+- Na vícevláknovém dispatcheru může po pozastavení pokračovat na jiném vlákně.
+- Zrušení je obvykle kooperativní.
+
+## Co se děje při pozastavení
+
+Kompilátor může suspend kód převést na **stavový automat**. Uloží místo pokračování a potřebné lokální hodnoty.
+
+**Continuation = pokračování výpočtu.** Po dokončení čekané operace se korutina obnoví a pokračuje dalším krokem. Pro každou čekající korutinu není potřeba držet celé zablokované vlákno.
+
+Korutina ale stále zabírá paměť. Pokud drží velký objekt nebo staré UI, může ho zbytečně udržovat živé.
+
+## Sekvenční zápis
 
 ```kotlin
 viewModelScope.launch {
-    val note = api.getNote(7)  // suspend síťové API
+    val note = api.getNote(7)
     val title = withContext(Dispatchers.Default) {
         expensiveFormat(note)
     }
@@ -37,25 +51,15 @@ viewModelScope.launch {
 }
 ```
 
-Kód se čte shora dolů, ale během pozastavení může hlavní vlákno obsluhovat UI. Přesný způsob vykonání určuje implementace API a dispatcher. Blokující knihovní funkce se nezmění na neblokující jen tím, že ji zavoláme uvnitř `launch`.
+1. Získat poznámku přes main-safe suspend API.
+2. Náročné formátování provést na Default.
+3. Výsledek předat do stavu UI.
 
-## Vlastnictví a sdílená data
+Další řádek této korutiny čeká na předchozí výsledek. Při pozastavení ale hlavní vlákno může zpracovávat jiné události.
 
-Korutiny se mají spouštět ve scope odpovídajícím životnosti práce. Zrušení vlastníka může zrušit i jeho podúlohy. Dlouhá výpočetní smyčka musí sama kontrolovat zrušení, například `ensureActive()`.
+**Suspend samo nespustí jednotlivé řádky souběžně.** Pokud posts potřebují `user.id`, nejprve načtu user a až potom posts.
 
-Korutiny automaticky neřeší souběžné přístupy ke sdíleným proměnným. Dvě korutiny měnící stejnou hodnotu mohou potřebovat `Mutex`, atomickou operaci nebo řízení přístupu jedním vlastníkem stavu.
-
-## Co si korutina pamatuje při pozastavení
-
-Kompilátor může suspend kód převést na **stavový automat**. Uloží potřebné lokální hodnoty a místo, na kterém má výpočet pokračovat. Objekt **Continuation** představuje pokračování; po dokončení čekané operace se korutina obnoví a pokračuje dalším krokem. Není potřeba držet jedno celé zablokované vlákno pro každé čekání.
-
-Sekvenční zápis přesto zůstává sekvenční: `val user = loadUser(); val posts = loadPosts(user.id)` nejprve získá uživatele a až potom načte jeho příspěvky. To je správně, pokud druhá operace závisí na první. **Suspend neznamená automaticky souběh** jednotlivých řádků.
-
-Pro nezávislé operace lze spustit dvě `async` před prvním `await` a výsledky potom spojit. Když ale za každým `async` okamžitě zavoláme `await`, často si souběh zbytečně zrušíme. Přínos korutin tedy spočívá i v řízení závislostí úloh, nikoli jen v menší režii oproti vláknům.
-
-## Současné čekání není současný výpočet
-
-Dvě korutiny s `delay(1000)` mohou na jednom vlákně čekat souběžně a dokončit se přibližně po jedné sekundě. To neznamená, že stejné vlákno ve stejném okamžiku provádí dva výpočty. Pozastavené korutiny jen nepožadují vykonávání. Pro skutečně paralelní CPU práci potřebujeme vhodný vícevláknový dispatcher a dostupná jádra.
+## Souběžné nezávislé operace
 
 ```kotlin
 coroutineScope {
@@ -65,19 +69,34 @@ coroutineScope {
 }
 ```
 
-Ukázka předpokládá main-safe suspend metody a prostředí, ve kterém `show` smí měnit UI. Obě úlohy vzniknou před čekáním na první výsledek. Pokud jedna selže v běžném `coroutineScope`, může být zrušena i druhá; souběh tedy zahrnuje společná pravidla dokončení a chyby.
+Ukázka předpokládá main-safe metody a prostředí vhodné pro `show`.
 
-Korutina současně není „kód bez paměti“. Její lokální hodnoty a pokračování někde existují, a pokud drží referenci na velký objekt nebo staré UI, může ho udržovat v paměti. Nízká režie oproti vláknu neodstraňuje odpovědnost za životnost dat.
+- Obě úlohy vzniknou před prvním `await`.
+- Čekání se může překrývat.
+- Kdybych po každém `async` hned čekal přes `await`, operace by běžely postupně.
+- Dvě `delay(1000)` mohou na jednom vlákně čekat souběžně přibližně jednu sekundu.
+- Dva CPU výpočty se na jednom vlákně současně nevykonají; pro paralelismus jsou potřeba vhodná vlákna a jádra.
 
-## Otázky k procvičení
+## Životnost a rušení
 
-Proč tisíc čekajících korutin nemusí vyžadovat tisíc vláken?
+Korutiny patří do scope odpovídajícího práci. Například `viewModelScope` se zruší s ViewModelem.
+
+- Rodič spravuje své podúlohy.
+- Dlouhá smyčka kontroluje zrušení například přes `ensureActive()`.
+- Běžná chyba dítěte může zrušit sourozence.
+- Supervisor umožní oddělit jejich selhání, ale výjimky stále musím ošetřit.
+
+## Co korutiny automaticky neřeší
+
+- Blokující funkce uvnitř `launch` zůstává blokující.
+- Sdílená proměnná není automaticky bezpečná pro souběžné zápisy.
+- Vlastník musí určit, co má pokračovat po odchodu z obrazovky.
+
+Pro sdílený stav lze použít Mutex, atomické operace nebo jediného vlastníka změn. Nízká režie korutin nenahrazuje správné řízení dat.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 8, str. 17–27, 43. Doplňující upřesnění: [základy korutin](https://kotlinlang.org/docs/coroutines-basics.html).
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#23-asynchronn%C3%AD-zpracov%C3%A1n%C3%AD-korutiny-srovn%C3%A1n%C3%AD-s-vl%C3%A1kny)
 

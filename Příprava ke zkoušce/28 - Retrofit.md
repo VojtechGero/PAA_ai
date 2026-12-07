@@ -2,17 +2,25 @@
 
 [← 27 - Formáty výměny dat a REST](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [29 - Senzory →](29%20-%20Senzory.md)
 
-**Retrofit** je knihovna, která z anotovaného rozhraní vytvoří klienta HTTP API. **OkHttp** zajišťuje přenos, **konvertor** převádí tělo požadavku a odpovědi mezi formátem jako JSON a datovými objekty.
-
 ## Obsah
 
+- [Retrofit](28%20-%20Retrofit.md#retrofit)
 - [Rozhraní API](28%20-%20Retrofit.md#rozhran%C3%AD-api)
-- [Zapojení do aplikace](28%20-%20Retrofit.md#zapojen%C3%AD-do-aplikace)
+- [Vytvoření klienta](28%20-%20Retrofit.md#vytvo%C5%99en%C3%AD-klienta)
+- [Sestavení URL](28%20-%20Retrofit.md#sestaven%C3%AD-url)
+- [Volání z aplikace](28%20-%20Retrofit.md#vol%C3%A1n%C3%AD-z-aplikace)
 - [Ošetření odpovědi](28%20-%20Retrofit.md#o%C5%A1et%C5%99en%C3%AD-odpov%C4%9Bdi)
-- [DTO, konvertor a společný HTTP klient](28%20-%20Retrofit.md#dto-konvertor-a-spole%C4%8Dn%C3%BD-http-klient)
-- [Od parametru metody k URL a doménovému výsledku](28%20-%20Retrofit.md#od-parametru-metody-k-url-a-dom%C3%A9nov%C3%A9mu-v%C3%BDsledku)
-- [Otázky k procvičení](28%20-%20Retrofit.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Konvertor a interceptor](28%20-%20Retrofit.md#konvertor-a-interceptor)
 - [Zdroje](28%20-%20Retrofit.md#zdroje)
+
+## Retrofit
+
+**Knihovna, která z anotovaného rozhraní vytvoří HTTP klienta.** Nemusím ručně sestavovat každý požadavek.
+
+- **Retrofit** - převádí metody rozhraní na HTTP požadavky.
+- **OkHttp** - zajišťuje přenos, timeouty, cache a interceptory.
+- **Konvertor** - převádí JSON nebo jiný formát na objekty a zpět.
+- **DTO** - objekt podle přenosového schématu serveru.
 
 ## Rozhraní API
 
@@ -28,15 +36,23 @@ interface NotesApi {
 }
 ```
 
-`@GET` a `@POST` určují HTTP metodu. `@Path` doplňuje část cesty, `@Query` parametr za `?`, `@Body` tělo a `@Header` hlavičku. `@Multipart` a `@Part` se používají pro vícedílné požadavky, například upload.
+Anotace:
 
-## Zapojení do aplikace
+- **`@GET`, `@POST`** - HTTP metoda.
+- **`@Path`** - dosazení segmentu cesty.
+- **`@Query`** - parametr za `?`, například filtr nebo stránka.
+- **`@Body`** - tělo požadavku.
+- **`@Header`** - hlavička.
+- **`@Multipart` / `@Part`** - vícedílný požadavek, například upload.
 
-1. Deklarovat oprávnění `INTERNET` v manifestu.
-2. Připravit DTO podle dat serveru a API rozhraní.
-3. Vytvořit Retrofit s `baseUrl` končící lomítkem a vhodným konvertorem.
-4. Přes `create(NotesApi::class.java)` získat implementaci.
-5. Volat ji v korutině a předat stav výsledku do UI.
+Název Kotlin parametru nemusí být stejný jako název na serveru. Vazbu určuje anotace.
+
+## Vytvoření klienta
+
+1. Oprávnění INTERNET v manifestu.
+2. DTO podle serveru a API rozhraní.
+3. Base URL zakončená lomítkem a vhodný konvertor.
+4. Vytvoření implementace přes `create`.
 
 ```kotlin
 val api = Retrofit.Builder()
@@ -46,49 +62,44 @@ val api = Retrofit.Builder()
     .create(NotesApi::class.java)
 ```
 
-Jde o zkrácený příklad s Gson konvertorem. Typická cesta je **UI → ViewModel → Repository → Retrofit**. Suspend síťová volání Retrofitu lze spouštět z hlavního dispatcheru, protože čekání na síť řeší knihovna asynchronně.
+Ukázka vynechává závislosti a importy. Retrofit a OkHttpClient běžně sdílím, nevytvářím nové při každém kliknutí.
+
+## Sestavení URL
+
+S base URL `https://api.example.com/`:
+
+- `@GET("notes/{id}")` a `@Path("id") = 7` → `https://api.example.com/notes/7`.
+- `@GET("notes")`, query `folderId = 3`, `page = 2` → `https://api.example.com/notes?folderId=3&page=2`.
+
+Path označuje část cesty, Query parametr dotazu.
+
+## Volání z aplikace
+
+Typická cesta: **UI → ViewModel → Repository → Retrofit**.
+
+Suspend síťové API Retrofitu lze volat z Main - čekání na síť řeší knihovna asynchronně. Vlastní dlouhý výpočet nad odpovědí ale přesunu mimo UI.
+
+Repository převede DTO na model aplikace a výsledek na stav načítání, úspěchu nebo chyby. UI nemusí pracovat s HTTP hlavičkami a ResponseBody.
 
 ## Ošetření odpovědi
 
-Při návratovém typu přímo `NoteDto` znamená neúspěšný HTTP status typicky `HttpException`. Při `Response<NoteDto>` kontrolujeme `isSuccessful`, `code()` a nullable `body()` sami. Ani úspěšný kód nemusí znamenat neprázdné tělo, například u `204`.
+- **Návrat přímo T** - neúspěšný HTTP status typicky vyvolá HttpException.
+- **Návrat Response<T>** - sám kontroluju `isSuccessful`, `code()` a nullable `body()`.
+- **IOException** - chyba přenosu, například výpadek sítě.
+- **Chyba konverze** - odpověď dorazila, ale neodpovídá očekávanému formátu.
+- **CancellationException** - běžné zrušení nechám pokračovat.
 
-**IOException** představuje problém přenosu, například výpadek sítě. Další chyba může vzniknout při převodu nesprávného JSON. Tyto stavy je potřeba odlišit od běžného zrušení korutiny. Přístupový token lze přidávat do hlaviček například řízenou konfigurací OkHttp klienta.
+Úspěšný status neznamená vždy neprázdné tělo, například 204. Opakování GET a opakování vytvoření přes POST také nemají stejný dopad.
 
-## DTO, konvertor a společný HTTP klient
+## Konvertor a interceptor
 
-**DTO** odpovídá přenosovému schématu serveru. Nemusí být totožné s databázovou entitou ani modelem obrazovky: například server přijímá nový záznam bez ID a ID přidělí teprve při vytvoření. Mapování v repository omezuje dopad změny API na zbytek aplikace.
+Konvertor musí odpovídat formátu a DTO; použít lze například Gson, Moshi nebo kotlinx.serialization. Při více konvertorech záleží i na pořadí registrace.
 
-Konvertor musí odpovídat formátu těla a zvolenému modelu. Lze použít například kotlinx.serialization, Moshi nebo Gson; samotný Retrofit nerozpozná vlastní JSON strukturu bez odpovídajícího převodu. Více konvertorů se vybírá podle jejich schopnosti obsloužit daný typ a podle pořadí registrace.
-
-Sdílený **OkHttpClient** nastavuje timeouty, cache a interceptory. Interceptor může upravit požadavek, například přidat Authorization hlavičku, a potom pokračovat přes `chain.proceed`. Retrofit i klient se běžně sdílejí místo vytváření při každém kliknutí. Logování síťových těl a hlaviček musí brát ohled na tokeny a osobní údaje. V UI výsledek překládáme na stav načítání, úspěchu nebo konkrétní chyby.
-
-## Od parametru metody k URL a doménovému výsledku
-
-```kotlin
-interface NotesApi {
-    @GET("notes")
-    suspend fun findNotes(
-        @Query("folderId") folderId: Long,
-        @Query("page") page: Int
-    ): Response<List<NoteDto>>
-}
-```
-
-Při base URL `https://api.example.com/` a argumentech 3 a 2 vznikne požadavek na `notes?folderId=3&page=2`. Anotace určují, které části požadavku se z argumentů vytvoří; běžný název Kotlin parametru nemusí být zároveň jménem parametru serveru. `@Path` se používá pro segment cesty, `@Query` pro filtrování nebo stránkování.
-
-Repository po odpovědi rozhodne, zda je status úspěšný, zda tělo odpovídá očekávání a jak DTO převést na model aplikace. UI potom nemusí rozumět `ResponseBody` ani HTTP hlavičkám. Pro opakování po chybě sítě je potřeba znát význam operace: opakované načtení seznamu a opakované vytvoření poznámky nemají stejné důsledky.
-
-Převod dat také může selhat až po úspěšném přenosu. Připojení k serveru proto není totéž co správně načtená obrazovka: existují transportní, HTTP i obsahové chyby a každá vyžaduje odpovídající reakci.
-
-## Otázky k procvičení
-
-Co se změní v ošetření chyby, když metoda vrací `T` oproti `Response<T>`?
+**Interceptor** může přidat Authorization hlavičku a pokračuje přes `chain.proceed`. Při logování nesmím nechtěně vypisovat tokeny a osobní údaje. DTO nemusí být stejné jako databázová Entity ani UI model.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 10, str. 34–53.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](28%20-%20Retrofit.md#28-v%C3%BDm%C4%9Bna-dat-retrofit)
 

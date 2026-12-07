@@ -2,50 +2,64 @@
 
 [← 29 - Senzory](29%20-%20Senzory.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [31 - Widgety a jejich druhy →](31%20-%20Widgety%20a%20jejich%20druhy.md)
 
-**Sensor Framework je sada Android API pro nalezení senzorů a příjem jejich měření.** Hlavní typy patří do balíčku `android.hardware`. Framework sjednocuje práci různých zařízení, ale aplikace stále musí ošetřit chybějící senzor, význam dat, životnost odběru a případná oprávnění.
-
 ## Obsah
 
-- [SensorManager a Sensor](30%20-%20SensorFramework%20events%20a%20manifest.md#sensormanager-a-sensor)
-- [SensorEvent a jeho význam](30%20-%20SensorFramework%20events%20a%20manifest.md#sensorevent-a-jeho-v%C3%BDznam)
-- [Listener, registrace a úklid](30%20-%20SensorFramework%20events%20a%20manifest.md#listener-registrace-a-%C3%BAklid)
-- [Vzorkování a dávkování událostí](30%20-%20SensorFramework%20events%20a%20manifest.md#vzorkov%C3%A1n%C3%AD-a-d%C3%A1vkov%C3%A1n%C3%AD-ud%C3%A1lost%C3%AD)
-- [Manifest: hardware versus oprávnění](30%20-%20SensorFramework%20events%20a%20manifest.md#manifest-hardware-versus-opr%C3%A1vn%C4%9Bn%C3%AD)
-- [Otázky k procvičení](30%20-%20SensorFramework%20events%20a%20manifest.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Sensor Framework](30%20-%20SensorFramework%20events%20a%20manifest.md#sensor-framework)
+- [Nalezení senzoru](30%20-%20SensorFramework%20events%20a%20manifest.md#nalezen%C3%AD-senzoru)
+- [Vlastnosti Sensor](30%20-%20SensorFramework%20events%20a%20manifest.md#vlastnosti-sensor)
+- [SensorEvent](30%20-%20SensorFramework%20events%20a%20manifest.md#sensorevent)
+- [Listener a životní cyklus](30%20-%20SensorFramework%20events%20a%20manifest.md#listener-a-%C5%BEivotn%C3%AD-cyklus)
+- [Frekvence a batching](30%20-%20SensorFramework%20events%20a%20manifest.md#frekvence-a-batching)
+- [Manifest a oprávnění](30%20-%20SensorFramework%20events%20a%20manifest.md#manifest-a-opr%C3%A1vn%C4%9Bn%C3%AD)
 - [Zdroje](30%20-%20SensorFramework%20events%20a%20manifest.md#zdroje)
 
-## SensorManager a Sensor
+## Sensor Framework
 
-**SensorManager** získáme jako systémovou službu. `getSensorList(TYPE_ALL)` poskytne dostupné senzory, stejná metoda s konkrétním typem jeho varianty a `getDefaultSensor(type)` výchozí senzor nebo `null`.
+**Android API pro nalezení senzorů a příjem měření.** Hlavní typy jsou v `android.hardware`.
+
+- **SensorManager** - správce: seznam senzorů, registrace, pomocné výpočty.
+- **Sensor** - popis konkrétního senzoru.
+- **SensorEvent** - jedno doručené měření.
+- **SensorEventListener** - callbacky pro data a změnu přesnosti.
+
+## Nalezení senzoru
 
 ```kotlin
 val manager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
-val allSensors = manager.getSensorList(Sensor.TYPE_ALL)
+val sensors = manager.getSensorList(Sensor.TYPE_ALL)
 val light: Sensor? = manager.getDefaultSensor(Sensor.TYPE_LIGHT)
 ```
 
-**Sensor** popisuje zdroj měření: `name`, `vendor`, `version`, `maximumRange`, `resolution`, `power` a možnosti vzorkování. Rozsah není totéž co rozlišení: jedno říká, jak velkou veličinu lze měřit, druhé jak malou změnu lze rozlišit. `reportingMode` rozlišuje například průběžná měření a hlášení při změně; jednorázové trigger senzory mají odpovídající odlišný způsob odběru.
+- `getSensorList` - seznam všech nebo vybraného typu.
+- `getDefaultSensor` - výchozí senzor nebo null.
+- Při null vypnu funkci nebo použiju smysluplnou náhradu. Oprávnění chybějící hardware nedoplní.
 
-Chybějící senzor není chyba, kterou odstraní přidání oprávnění. Funkci musíme vypnout nebo nabídnout skutečně použitelnou náhradu. U výběru podle výrobce a verze je také potřeba počítat s tím, že preferovaná implementace nemusí být přítomná.
+## Vlastnosti Sensor
 
-## SensorEvent a jeho význam
+- **Name, vendor, version** - název, výrobce, verze.
+- **MaximumRange** - největší měřitelná hodnota.
+- **Resolution** - rozlišitelná změna.
+- **Power** - spotřeba.
+- **ReportingMode** - například průběžné měření nebo hlášení při změně.
 
-Každý **SensorEvent** obsahuje:
+Jednorázové trigger senzory mají jiný odpovídající odběr. Výběr podle výrobce musí počítat s tím, že preferovaný model v zařízení nemusí být.
 
-| Položka | Význam |
-| --- | --- |
-| `sensor` | Který zdroj měření událost vytvořil. |
-| `values` | Pole hodnot; počet, jednotky i význam závisí na typu senzoru. |
-| `accuracy` | Stav přesnosti či spolehlivosti podle konkrétního senzoru. |
-| `timestamp` | Monotónní čas měření v nanosekundách. |
+## SensorEvent
 
-U světla čteme jednu hodnotu v luxech, u akcelerometru tři složky v osách zařízení. Jeden listener může odebírat více senzorů, proto je nutné rozlišovat `event.sensor.type`. **Pole `values` se znovu používá**: pokud data ukládáme pro pozdější asynchronní zpracování, pořídíme kopii přes `clone` nebo `copyInto`.
+- **`sensor`** - zdroj měření; typ rozliším přes `event.sensor.type`.
+- **`values`** - pole hodnot, význam a jednotky podle senzoru. Světlo má jednu hodnotu, akcelerometr tři osy.
+- **`accuracy`** - stav přesnosti / spolehlivosti.
+- **`timestamp`** - monotónní čas měření v nanosekundách, nikoli datum od Unix epochy.
 
-Pro rozdíl časů měření používáme jejich timestampy: `(t2−t1)/1_000_000_000.0` dá sekundy. Není to běžné datum ani čas od Unix epochy. Výpočet rychlosti či úhlu má vycházet z měření, nikoli z předpokladu, že každý callback přišel přesně ve vyžádaném intervalu.
+Časový rozdíl v sekundách: `(t2−t1)/1_000_000_000.0`. Pro integraci použiju skutečné timestampy, ne předpokládanou periodu callbacků.
 
-## Listener, registrace a úklid
+**Pole values se znovu používá.** Pro pozdější asynchronní zpracování ho zkopíruju přes `clone()` nebo `copyInto`.
 
-**SensorEventListener** implementuje `onSensorChanged` pro nová data a `onAccuracyChanged` pro změnu přesnosti. Nízká přesnost například u kompasu může vyžadovat kalibraci nebo opatrnější interpretaci; není totéž jako chybějící hardware.
+## Listener a životní cyklus
+
+- **`onSensorChanged`** - nová data.
+- **`onAccuracyChanged`** - změna přesnosti, například potřeba kalibrace kompasu.
+- Pro měření během interakce lze registrovat v onResume a odregistrovat v onPause.
 
 ```kotlin
 private val listener = object : SensorEventListener {
@@ -70,15 +84,22 @@ override fun onPause() {
 }
 ```
 
-Ukázka předpokládá připravené vlastnosti `manager` a `light`. Callback nezatěžujeme dlouhým výpočtem nebo synchronním zápisem na disk. Příjem lze navázat i na pracovní Handler nebo data bezpečně předat jiné vrstvě. U `callbackFlow` vzniká registrace při sběru a `awaitClose` zajistí odregistrování; stále je nutné správně řídit životnost sběru.
+Ukázka předpokládá připravené vlastnosti manager a light. Callback nesmí dlouho počítat ani synchronně zapisovat na disk. Při callbackFlow odregistraci zajistí `awaitClose`.
 
-## Vzorkování a dávkování událostí
+## Frekvence a batching
 
-`SENSOR_DELAY_NORMAL`, `UI`, `GAME` a `FASTEST` vyjadřují požadovanou rychlost. Prezentace uvádí orientačně přibližně 200 ms, 60 ms a 20 ms pro první tři varianty. Místo konstanty lze zadat periodu v mikrosekundách; **není to záruka přesných časových rozestupů**.
+Orientační periody z prezentace:
 
-Batching umožní události doručit v dávce, například při periodě 20 000 µs s tolerovaným dávkováním do jedné sekundy. Snižuje četnost probouzení, ale zvyšuje latenci doručení. Pro okamžité ovládání hry a pro dlouhodobý záznam proto nemusí být vhodné stejné parametry.
+- **NORMAL** - 200 ms.
+- **UI** - 60 ms.
+- **GAME** - 20 ms.
+- **FASTEST** - co nejrychleji.
 
-## Manifest: hardware versus oprávnění
+Lze zadat i periodu v µs. Jde o požadavek, ne záruku přesných rozestupů.
+
+**Batching** - doručování v dávkách. Například perioda 20 000 µs, dávkování do 1 s. Méně probouzení procesoru, ale větší zpoždění doručení. Volím nejnižší četnost, která účelu stačí.
+
+## Manifest a oprávnění
 
 ```xml
 <uses-feature android:name="android.hardware.sensor.accelerometer"
@@ -88,19 +109,18 @@ Batching umožní události doručit v dávce, například při periodě 20 000 
 <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
 ```
 
-Deklarace patří pod `<manifest>`. **`uses-feature` popisuje schopnost zařízení**: povinný akcelerometr může při distribuci filtrovat zařízení bez něj. Nepovinný kompas dovolí instalaci i bez podpory a aplikace má jeho dostupnost ověřit za běhu. **`uses-permission` žádá přístup**: příslušné krokoměrové funkce od API 29 vyžadují runtime souhlas s rozpoznáváním aktivity.
+Deklarace jsou pod manifestem:
 
-Pro některé vysokofrekvenční odběry existuje `HIGH_SAMPLING_RATE_SENSORS`; není to univerzální oprávnění ke všem senzorům. Stejně nelze oprávněním k poloze automaticky vyřešit každý senzorový scénář. Běžné senzory jako světlo často nevyžadují samostatný runtime dialog, ale stále platí omezení běhu na pozadí a potřeba ukončit nepotřebný odběr.
+- **Uses-feature** - požadovaná schopnost. Required true může při distribuci vyřadit zařízení bez senzoru; false dovolí instalaci i bez něj.
+- **Uses-permission** - právo přístupu. Krokoměrové funkce od API 29 potřebují runtime souhlas ACTIVITY_RECOGNITION.
+- **HIGH_SAMPLING_RATE_SENSORS** - pro některé vysokofrekvenční odběry.
+- Světlo běžně nepotřebuje samostatný runtime dialog. Odběr na pozadí ale má systémová omezení.
 
-## Otázky k procvičení
-
-Jak se liší SensorManager, Sensor a SensorEvent? Proč kopírovat `values` před uložením? Co vyjadřuje timestamp a proč nelze spoléhat na přesnou periodu callbacků? Jak se liší `uses-feature` a `uses-permission`?
+**Step counter** hlásí kumulativní kroky od restartu při aktivovaném senzoru. Pro počet v intervalu si pamatuju výchozí hodnotu a zohledním restart zařízení.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 11, str. 7, 14–23, 34, 41–42.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](30%20-%20SensorFramework%20events%20a%20manifest.md#30-senzory-sensorframework-events-manifest)
 

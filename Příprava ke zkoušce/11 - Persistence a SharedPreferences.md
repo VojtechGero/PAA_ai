@@ -2,32 +2,39 @@
 
 [← 10 - Intenty](10%20-%20Intenty.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [12 - Soubory a úložiště →](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md)
 
-**Persistence** uchovává data mimo paměť běžícího procesu, aby přežila jeho ukončení. Hodnota v Activity nebo ViewModelu je pouze stav v paměti. Druh úložiště vybíráme podle velikosti, struktury a životnosti dat.
-
 ## Obsah
 
-- [Co kam patří](11%20-%20Persistence%20a%20SharedPreferences.md#co-kam-pat%C5%99%C3%AD)
+- [Persistence](11%20-%20Persistence%20a%20SharedPreferences.md#persistence)
 - [SharedPreferences](11%20-%20Persistence%20a%20SharedPreferences.md#sharedpreferences)
-- [Omezení a DataStore](11%20-%20Persistence%20a%20SharedPreferences.md#omezen%C3%AD-a-datastore)
-- [Co se skutečně uloží a kdy](11%20-%20Persistence%20a%20SharedPreferences.md#co-se-skute%C4%8Dn%C4%9B-ulo%C5%BE%C3%AD-a-kdy)
-- [Trvalá data neznamenají automaticky synchronizovaná data](11%20-%20Persistence%20a%20SharedPreferences.md#trval%C3%A1-data-neznamenaj%C3%AD-automaticky-synchronizovan%C3%A1-data)
-- [Otázky k procvičení](11%20-%20Persistence%20a%20SharedPreferences.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Zápis přes Editor](11%20-%20Persistence%20a%20SharedPreferences.md#z%C3%A1pis-p%C5%99es-editor)
+- [Apply vs commit](11%20-%20Persistence%20a%20SharedPreferences.md#apply-vs-commit)
+- [Omezení SharedPreferences](11%20-%20Persistence%20a%20SharedPreferences.md#omezen%C3%AD-sharedpreferences)
+- [DataStore](11%20-%20Persistence%20a%20SharedPreferences.md#datastore)
+- [Co trvalé uložení nezajistí](11%20-%20Persistence%20a%20SharedPreferences.md#co-trval%C3%A9-ulo%C5%BEen%C3%AD-nezajist%C3%AD)
 - [Zdroje](11%20-%20Persistence%20a%20SharedPreferences.md#zdroje)
 
-## Co kam patří
+## Persistence
 
-| Data | Typické úložiště |
-| --- | --- |
-| Drobné nastavení, například tmavý režim | SharedPreferences nebo DataStore. |
-| Dokument, fotografie, větší binární obsah | Soubor. |
-| Strukturované záznamy, vztahy a dotazy | SQLite, obvykle přes Room. |
-| Data společná pro více zařízení | Server; případně lokální databáze se synchronizací. |
+**Uložení dat mimo paměť procesu, aby přežila jeho ukončení.** Proměnná v Activity nebo ViewModelu sama o sobě persistentní není.
 
-Cache obsahuje obnovitelná data, proto se nesmí stát jediným úložištěm důležitých informací. Zápis na disk nebo do databáze nesmí dlouho blokovat hlavní vlákno.
+Úložiště vybírám podle dat:
+
+- **Malé nastavení** - SharedPreferences nebo DataStore.
+- **Dokument, fotografie, větší obsah** - soubor.
+- **Záznamy, vztahy, filtrování** - SQLite, obvykle přes Room.
+- **Sdílení mezi zařízeními** - server a případná lokální kopie se synchronizací.
+
+**Cache** obsahuje obnovitelná data. Nesmí být jediným místem pro důležitý obsah vytvořený uživatelem.
 
 ## SharedPreferences
 
-SharedPreferences jsou úložiště **klíč–hodnota** pro malé množství jednoduchých dat. Podporují například řetězce, boolean, celá čísla a množinu řetězců. Čtení používá výchozí hodnotu pro dosud neexistující klíč.
+**Malé úložiště klíč–hodnota.** Například `darkMode = true`, jméno nebo příznak prvního spuštění.
+
+- Podporuje jednoduché typy: Boolean, Int, Long, Float, String a množinu řetězců.
+- Na disku typicky XML, za běhu paměťová kopie.
+- Čtení používá výchozí hodnotu, pokud klíč neexistuje.
+- Typ při čtení musí odpovídat uložené hodnotě. Změna typu vyžaduje převod starých dat.
+- `MODE_PRIVATE` omezuje přístup ostatních aplikací. Neznamená automatické šifrování.
 
 ```kotlin
 val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -35,41 +42,61 @@ prefs.edit().putBoolean("darkMode", true).apply()
 val darkMode = prefs.getBoolean("darkMode", false)
 ```
 
-Změny se připravují přes `Editor`. `put...` nastaví hodnotu, `remove` odstraní klíč a `clear` vymaže obsah.
+## Zápis přes Editor
 
-**`apply()`** promítne změnu do paměti ihned a zápis na disk provede asynchronně. Nevrací informaci o úspěchu zápisu. **`commit()`** zapisuje synchronně a vrací `Boolean`, takže může blokovat volající vlákno.
+- **`edit()`** - připraví změny.
+- **`put...()`** - nastaví hodnotu.
+- **`remove(key)`** - smaže jeden klíč.
+- **`clear()`** - vymaže všechny hodnoty.
+- **`apply()` nebo `commit()`** - provede připravené změny.
 
-## Omezení a DataStore
+Více hodnot lze změnit jedním Editorem. Každý jednotlivý `put` nemusí znamenat samostatný zápis.
 
-SharedPreferences se nehodí pro velké seznamy a relační dotazy. `MODE_PRIVATE` omezuje přístup jiných aplikací, samo však neznamená šifrování citlivých údajů.
+## Apply vs commit
 
-**DataStore** nabízí asynchronní čtení přes Flow a zápis přes suspend API s transakční aktualizací. Preferences DataStore používá klíče, typovaný DataStore celý datový objekt. Pro složitá data s částečnými aktualizacemi a vztahy je vhodnější databáze.
+**`apply()`**
 
-## Co se skutečně uloží a kdy
+- Paměťovou hodnotu změní ihned.
+- Zápis na disk provede asynchronně.
+- Nevrací výsledek potvrzující úspěšný zápis na disk.
 
-SharedPreferences jsou v prezentaci ukázané jako XML soubor a jeho paměťová kopie. Nejde o databázový řádek pro každý klíč: velké množství hodnot nebo velké serializované objekty zvětšuje náklady na načtení a zápis celého obsahu. I první synchronní čtení může čekat na disk.
+**`commit()`**
 
-`apply()` nemá návratovou hodnotu potvrzující zápis na úložiště. Více hodnot lze předat jedním Editorem, ale to ještě neřeší **souběžný cyklus přečti–uprav–zapiš**. Když dvě úlohy přečtou čítač 5 a obě uloží 6, jedna změna se ztratí. DataStore umožňuje takovou aktualizaci provést uvnitř transakčního `edit` nebo `updateData`.
+- Zapisuje synchronně, volající vlákno čeká.
+- Vrací Boolean s výsledkem.
+- Může blokovat, proto nepatří do dlouhé práce na hlavním vlákně.
 
-Pro jeden soubor DataStore je potřeba správně sdílet jednu instanci v procesu. Při přechodu ze SharedPreferences lze použít migraci; po přenesení hodnot by obě úložiště neměla nezávisle spravovat totéž nastavení. Jinak například přepínač zapisuje do jednoho zdroje, zatímco jiná obrazovka stále čte starý.
+Ani první synchronní čtení nemusí být zdarma - může čekat na načtení souboru z disku.
 
-## Trvalá data neznamenají automaticky synchronizovaná data
+## Omezení SharedPreferences
 
-Nastavení uložené v DataStore přežije proces, ale tím se samo nepřenese do jiného telefonu ani k dalšímu uživateli. Cloudová synchronizace je další mechanismus. Stejně tak ViewModel může uchovávat rozpracovaný stav při rotaci, ale není potvrzením, že byl tento stav zapsán na disk.
+Nehodí se pro velké seznamy, vztahy a SQL dotazy. Velký serializovaný objekt v jednom klíči zvyšuje práci s celým obsahem.
 
-Praktická aplikace často kombinuje několik zdrojů: motiv v preferences, poznámky v Room a fotografie v souborech. Repository může poskytovat jednotné rozhraní, takže UI nemusí vědět, který z těchto mechanismů jednotlivá hodnota používá. Výběr úložiště je rozhodnutí podle typu dat, nikoli soutěž o jednu knihovnu pro všechno.
+**Souběžné přečti–uprav–zapiš není automaticky bezpečné.** Dvě úlohy mohou přečíst čítač 5 a obě zapsat 6; jedno zvýšení se ztratí.
 
-U SharedPreferences musí odpovídat typ zapisované a čtené hodnoty. Klíč uložený jako Int nelze bez migrace začít číst jako String. Stejně je nutné promyslet výchozí hodnotu: neexistující klíč může znamenat první spuštění, nikoli explicitní uživatelovu volbu. Pro citlivé údaje je samotný soukromý adresář jen část ochrany; běžné preferences a DataStore samy nezajišťují šifrování tokenů.
+## DataStore
 
-## Otázky k procvičení
+Asynchronní alternativa s korutinami a Flow:
 
-Co se liší mezi `apply` a `commit` a proč neukládat tabulku tisíců úkolů do preferences?
+- **Preferences DataStore** - hodnoty podle klíčů.
+- **Typovaný DataStore** - celý datový objekt.
+- Čtení přes Flow, aktualizace přes suspend API.
+- `edit` / `updateData` umožní transakční aktualizaci hodnot.
+- Pro jeden soubor správně sdílím jednu instanci v procesu.
+
+Při migraci ze SharedPreferences převedu hodnoty a používám jeden hlavní zdroj. Jinak by jedna obrazovka zapisovala jinam, než odkud druhá čte.
+
+## Co trvalé uložení nezajistí
+
+- Samo nesynchronizuje data do jiného telefonu.
+- Běžné preferences ani DataStore automaticky nešifrují tokeny.
+- Nenahrazuje databázi pro složité vztahy.
+
+Praktická kombinace: motiv v DataStore, poznámky v Room, fotografie v souborech. Repository může tyto zdroje skrýt za společné rozhraní pro UI.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 6, str. 4–23.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](11%20-%20Persistence%20a%20SharedPreferences.md#11-persistentn%C3%AD-ukl%C3%A1d%C3%A1n%C3%AD-dat-obecn%C3%BD-p%C5%99ehled-sharedpreferences)
 

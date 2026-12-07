@@ -2,43 +2,61 @@
 
 [← 02 - Komponenty manifest a oprávnění](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [04 - Resources a displeje →](04%20-%20Resources%20a%20displeje.md)
 
-**Activity** je komponenta představující vstup do interakce s uživatelem. Typicky hostuje obrazovku nebo více obrazovek aplikace. O jejím životě rozhoduje systém podle toho, zda je viditelná, aktivní a zda potřebuje uvolnit prostředky.
-
 ## Obsah
 
-- [Základní průchody životním cyklem](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#z%C3%A1kladn%C3%AD-pr%C5%AFchody-%C5%BEivotn%C3%ADm-cyklem)
-- [Rotace a obnova stavu](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#rotace-a-obnova-stavu)
-- [Rozlišuj návrat do instance a vytvoření nové](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#rozli%C5%A1uj-n%C3%A1vrat-do-instance-a-vytvo%C5%99en%C3%AD-nov%C3%A9)
-- [Který stav patří do které vrstvy](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#kter%C3%BD-stav-pat%C5%99%C3%AD-do-kter%C3%A9-vrstvy)
-- [Otázky k procvičení](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Activity](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#activity)
+- [Metody životního cyklu](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#metody-%C5%BEivotn%C3%ADho-cyklu)
+- [Typické průchody](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#typick%C3%A9-pr%C5%AFchody)
+- [Rotace a změna konfigurace](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#rotace-a-zm%C4%9Bna-konfigurace)
+- [Uložení a obnova stavu](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#ulo%C5%BEen%C3%AD-a-obnova-stavu)
+- [Ukončení procesu](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#ukon%C4%8Den%C3%AD-procesu)
 - [Zdroje](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#zdroje)
 
-## Základní průchody životním cyklem
+## Activity
+
+**Komponenta pro interakci s uživatelem.** Typicky obsahuje UI jedné obrazovky nebo hostuje více obrazovek přes fragmenty či Compose.
+
+Životní cyklus řídí Android. Podle stavu Activity volá jednotlivé metody - aplikace do nich doplní přípravu, reakci na návrat a úklid.
+
+## Metody životního cyklu
+
+- **`onCreate()`** - vznik instance. Vytvoření UI, připojení listenerů, obnova uloženého stavu.
+- **`onStart()`** - Activity se stává viditelnou.
+- **`onResume()`** - Activity přechází do popředí, uživatel s ní pracuje.
+- **`onPause()`** - ztráta popředí. Rychle pozastavím činnosti vázané na interakci.
+- **`onStop()`** - Activity už není viditelná. Ukončím práci potřebnou jen pro viditelnou obrazovku.
+- **`onRestart()`** - návrat existující instance ze stavu Stopped.
+- **`onDestroy()`** - zánik instance, pokud systém callback zavolá.
+
+Metody přepisuju přes `override` a volám příslušné `super`. Registraci a odregistraci páruju: například `onStart` / `onStop` pro odběr dat potřebný při viditelnosti.
+
+## Typické průchody
 
 ```text
-První otevření: onCreate → onStart → onResume
-Ztráta popředí: onPause
-Úplné skrytí:   onPause → onStop
-Návrat ze Stop: onRestart → onStart → onResume
-Zánik instance: onDestroy, pokud jej systém zavolá
+První otevření:       onCreate → onStart → onResume
+Částečné překrytí:    onPause
+Návrat z Paused:      onResume
+Úplné skrytí:         onPause → onStop
+Návrat stejné instance ze Stopped:
+                     onRestart → onStart → onResume
 ```
 
-| Metoda | Co do ní typicky patří |
-| --- | --- |
-| `onCreate` | Vytvoření UI, nastavení listenerů, obnova uloženého stavu. |
-| `onStart` | Zapojení činností potřebných po dobu viditelnosti. |
-| `onResume` | Obsluha interaktivního popředí. |
-| `onPause` | Rychlé pozastavení činností vázaných na popředí. |
-| `onStop` | Uvolnění prostředků nepotřebných při skrytí. |
-| `onDestroy` | Úklid zanikající instance. |
+**Paused neznamená nutně neviditelná.** Například jiné okno může Activity jen částečně překrýt.
 
-Metody přepisujeme pomocí `override` a respektujeme volání rodiče přes `super`. `onPause` neznamená nutně úplnou neviditelnost: aktivitu může částečně překrývat jiné okno. `onStop` automaticky neznamená zničení instance.
+**Stopped neznamená zničená.** Instance může dál existovat v paměti a při návratu pokračovat.
 
-## Rotace a obnova stavu
+## Rotace a změna konfigurace
 
-Změna konfigurace, například otočení zařízení, běžně zničí starou instanci a vytvoří novou. Proměnná v Activity se tím ztratí. **ViewModel** přežije běžné znovuvytvoření kvůli konfiguraci, ale sám nepřežije ukončení procesu.
+Při běžné změně konfigurace Android zničí starou Activity a vytvoří novou. Nová instance znovu projde `onCreate → onStart → onResume`.
 
-Malý obnovitelný stav UI, například rozepsaný filtr nebo ID otevřené položky, lze uložit přes `onSaveInstanceState` do `Bundle`, případně přes `SavedStateHandle`. Důležitá dlouhodobá data patří do persistentního úložiště.
+- Běžné proměnné staré Activity se ztratí.
+- UI a binding se vytvoří znovu.
+- **ViewModel** běžné znovuvytvoření kvůli konfiguraci přežije. Může dál držet načtená data.
+- Reference na starou Activity nebo její View do ViewModelu nepatří - bránila by jejich uvolnění.
+
+## Uložení a obnova stavu
+
+**Malý stav obrazovky** - filtr, pozice nebo ID otevřené položky. Lze uložit do `Bundle` přes `onSaveInstanceState`, případně použít `SavedStateHandle`.
 
 ```kotlin
 override fun onSaveInstanceState(outState: Bundle) {
@@ -47,33 +65,24 @@ override fun onSaveInstanceState(outState: Bundle) {
 }
 ```
 
-Při nedostatku paměti může systém ukončit celý proces bez `onDestroy`. Ukládání dat proto nesmí záviset až na tomto callbacku. Ani `onSaveInstanceState` není univerzální potvrzení uložení obchodních dat.
+Nová instance stav přečte v `onCreate(savedInstanceState)`. Některá View obnoví podporovaný stav automaticky, pokud mají stabilní ID.
 
-## Rozlišuj návrat do instance a vytvoření nové
+**Trvalá data** - například obsah poznámky. Patří do databáze nebo souboru; velký dokument není vhodné cpát do Bundle.
 
-Překryje-li Activity jiné okno a původní zůstane pouze v Paused, při návratu pokračuje přes `onResume`. Pokud se dostala až do Stopped, návrat stejné instance vede přes `onRestart → onStart → onResume`. Jestliže ale proces mezitím zanikl, není k čemu zavolat `onRestart`: systém potřebuje novou instanci a začne přes `onCreate`.
+## Ukončení procesu
 
-Příklad: uživatel rozepsal vyhledávací dotaz a otočí telefon. V `onCreate(savedInstanceState)` nová instance obnoví malý stav a znovu napojí UI na ViewModel. View se stejnými ID mohou využít také automatickou obnovu svého podporovaného stavu. Načtená data nemusíme při každé rotaci bezdůvodně znovu stahovat, pokud je stále drží ViewModel.
+Android může proces na pozadí ukončit kvůli paměti. Nemusí přitom zavolat `onDestroy()`.
 
-Registrace a uvolnění prostředků mají tvořit pár: například sledování potřebné jen při viditelnosti začíná v `onStart` a končí v `onStop`. **Skrytí UI není zničení stromu View**; zkratku na str. 34 prezentace je potřeba chápat jako konec viditelnosti.
+- Zanikne Activity i její ViewModel.
+- Při návratu vznikne nový proces a nová Activity. Návrat začne přes `onCreate`, nikoli `onRestart` staré instance.
+- Uložený stav pomůže obnovit obrazovku; vlastní data znovu načtu z persistentního úložiště.
+- Důležitá data ukládám průběžně. Spoléhat až na `onDestroy` je pozdě.
 
-## Který stav patří do které vrstvy
-
-U rozepsané poznámky rozlišuj **obsah dokumentu**, **stav obrazovky** a **pomocné objekty UI**. Obsah poznámky má přežít běžné ukončení aplikace, proto patří do databáze nebo souboru. Vybraný filtr a ID otevřené poznámky jsou malé údaje vhodné pro obnovu obrazovky. Binding a reference na tlačítka se znovu vytvářejí s konkrétní instancí UI.
-
-ViewModel je vhodný pro načtená data a logiku obrazovky. Nemá držet starou Activity nebo její View, protože by tím bránil uvolnění zaniklé instance. Uložení ID do `SavedStateHandle` umožní po obnově znovu načíst vlastní obsah z persistentního zdroje; není nutné ukládat celý velký objekt do Bundle.
-
-Rozdíl mezi rotací, návratem z jiné aplikace a definitivním `finish()` lze dobře ověřit logováním callbacků. Neuč se proto jen jednu přímku od `onCreate` k `onDestroy`: nejčastěji se opakují přechody mezi viditelností a popředím, zatímco původní instance zůstává zachována.
-
-## Otázky k procvičení
-
-Co se stane s Activity, ViewModelem a neuloženými daty při rotaci a co při ukončení procesu?
+Příklad s poznámkou: text uložím do databáze, ID poznámky do obnovitelného stavu, data pro aktuální obrazovku drží ViewModel a tlačítka se vytvoří znovu s UI.
 
 ## Zdroje
 
 Hlavní zdroje: PDF 3, str. 29–36; PDF 4, str. 21–23. Doplňující upřesnění: [životní cyklus Activity](https://developer.android.com/guide/components/activities/activity-lifecycle).
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#03-aktivita-%C5%BEivotn%C3%AD-cyklus-d%C5%AFle%C5%BEit%C3%A9-metody-k-p%C5%99ekryt%C3%AD)
 

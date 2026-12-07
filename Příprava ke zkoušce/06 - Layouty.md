@@ -2,79 +2,83 @@
 
 [← 05 - Principy UI a životní cyklus View](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [07 - ListView Adapter a ViewHolder →](07%20-%20ListView%20Adapter%20a%20ViewHolder.md)
 
-**Layout** určuje rozmístění UI. V klasickém Androidu je to obvykle `ViewGroup`, který měří a umísťuje své děti. XML popis uložíme do `res/layout`, například `activity_main.xml`, a načteme přes `setContentView(R.layout.activity_main)` nebo View Binding.
-
 ## Obsah
 
-- [Základní typy](06%20-%20Layouty.md#z%C3%A1kladn%C3%AD-typy)
+- [Layout](06%20-%20Layouty.md#layout)
+- [Typy layoutů](06%20-%20Layouty.md#typy-layout%C5%AF)
 - [Rozměry a odstupy](06%20-%20Layouty.md#rozm%C4%9Bry-a-odstupy)
-- [Vazba na resources](06%20-%20Layouty.md#vazba-na-resources)
-- [Jak číst omezení v ConstraintLayoutu](06%20-%20Layouty.md#jak-%C4%8D%C3%ADst-omezen%C3%AD-v-constraintlayoutu)
-- [Váhy, zarovnání a vztah k rodiči](06%20-%20Layouty.md#v%C3%A1hy-zarovn%C3%A1n%C3%AD-a-vztah-k-rodi%C4%8Di)
-- [Otázky k procvičení](06%20-%20Layouty.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Váhy a zarovnání](06%20-%20Layouty.md#v%C3%A1hy-a-zarovn%C3%A1n%C3%AD)
+- [ConstraintLayout](06%20-%20Layouty.md#constraintlayout)
+- [Resources a opakované části](06%20-%20Layouty.md#resources-a-opakovan%C3%A9-%C4%8D%C3%A1sti)
 - [Zdroje](06%20-%20Layouty.md#zdroje)
 
-## Základní typy
+## Layout
 
-| Layout | Jak rozmísťuje děti |
-| --- | --- |
-| `LinearLayout` | Jedna řada nebo jeden sloupec; `layout_weight` rozděluje dostupné místo. |
-| `FrameLayout` | Prvky vrství nad sebe; hodí se jako jednoduchý kontejner. |
-| `RelativeLayout` | Poloha podle rodiče nebo sourozenců. |
-| `ConstraintLayout` | Vazby hran a os prvků vůči jiným prvkům nebo rodiči. |
-| `GridLayout` | Mřížka buněk. |
-| `TableLayout` | Tabulkové uspořádání pomocí řádků. |
+**Určuje velikost a rozmístění prvků UI.** V klasickém Androidu je to obvykle ViewGroup, který měří a umísťuje své děti.
 
-Volba layoutu určuje také význam jeho `LayoutParams`. Například váhy `LinearLayout` a constraints `ConstraintLayout` představují různé mechanismy. Hluboké zanoření může prodražit měření a zhoršit přehlednost.
+XML uložím do `res/layout/activity_main.xml`. Načtu ho přes `setContentView(R.layout.activity_main)` nebo View Binding. Inflací vznikne skutečný strom View.
+
+## Typy layoutů
+
+- **LinearLayout** - řada nebo sloupec, podle `orientation`. Váhy rozdělují volné místo.
+- **FrameLayout** - prvky nad sebou. Vhodný pro překryv nebo jednoduchý kontejner.
+- **RelativeLayout** - poloha vůči rodiči nebo jinému prvku.
+- **ConstraintLayout** - poloha a rozměry podle vazeb mezi hranami prvků.
+- **GridLayout** - mřížka buněk.
+- **TableLayout** - řádky tabulky.
+
+Příliš hluboké zanoření komplikuje strukturu a může zpomalit měření. ConstraintLayout umožňuje složitější rozmístění s menším počtem obalových kontejnerů.
 
 ## Rozměry a odstupy
 
-`wrap_content` znamená velikost potřebnou pro obsah v mezích rodiče. `match_parent` žádá prostor podle rodiče. Hodnota `0dp` má kontextový význam: v `ConstraintLayout` běžně znamená **match constraints**, v `LinearLayout` s váhou umožní rozdělení místa podle vah.
+- **`wrap_content`** - velikost potřebná pro obsah v mezích rodiče.
+- **`match_parent`** - zabrat prostor podle rodiče.
+- **`0dp` v ConstraintLayoutu** - obvykle rozměr podle constraints, tedy vyplnit prostor mezi vazbami.
+- **`0dp` s váhou v LinearLayoutu** - rozdělit rozměr podle vah.
+- **Padding** - mezera uvnitř prvku, mezi hranou a obsahem.
+- **Margin** - mezera vně prvku.
+- **`INVISIBLE`** - prvek není vidět, místo zůstává.
+- **`GONE`** - prvek při běžném rozmisťování nezabírá místo.
 
-**Padding** je vnitřní odstup obsahu od hran prvku, **margin** vnější odstup mezi prvky. `INVISIBLE` skryje prvek a zachová jeho místo, `GONE` ho při běžném rozmisťování vyřadí.
+Význam `0dp` tedy závisí na rodiči. Bez příslušných vazeb nebo vah nemusí být prvek vidět.
 
-```xml
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/app_name" />
-</LinearLayout>
-```
+## Váhy a zarovnání
 
-## Vazba na resources
+Příklad: tři tlačítka ve vodorovném LinearLayoutu, šířka `0dp`, váhy **1 : 2 : 1**. Místo určené k rozdělení dostanou v poměru **25 % : 50 % : 25 %**.
 
-Texty a rozměry lze odkazovat přes `@string/...` a `@dimen/...`. Alternativní soubor stejného jména v `layout-land` nebo `layout-sw600dp` umožní jiné rozmístění při zachování stejného `R.layout`. Kód tak nemusí ručně rozpoznávat každý displej.
+- V řádku váhou běžně řeším šířku, ve sloupci výšku.
+- **`gravity`** - zarovnání obsahu uvnitř prvku nebo kontejneru.
+- **`layout_gravity`** - umístění samotného dítěte u rodiče, který atribut podporuje.
+- **Start/end** - respektují směr čtení; hodí se místo pevného left/right.
 
-## Jak číst omezení v ConstraintLayoutu
+## ConstraintLayout
 
-Prvek potřebuje vyřešenou vodorovnou i svislou polohu. Například horní hrana pole může navazovat na dolní hranu nadpisu a jeho levá i pravá hrana na rodiče. Šířka `0dp` pak dovolí vyplnit prostor mezi bočními omezeními. Při pevné šířce mohou dvě protilehlá omezení prvek centrovat; **bias** mění poměr jeho umístění.
+**Constraint = vazba**, například „horní hrana pole je pod spodní hranou nadpisu“.
 
-**Guideline** je pomocná linie v pevné vzdálenosti nebo procentech. **Barrier** se posouvá podle rozměrů určených prvků, takže další obsah nepřekryje delší přeložený popisek. **Chain** rozděluje skupinu vzájemně propojených prvků a dimension ratio udržuje například poměr stran obrázku 16:9.
+- Je potřeba určit vodorovnou i svislou polohu.
+- Šířka `0dp` mezi levou a pravou vazbou vyplní dostupnou šířku.
+- Pevná šířka mezi protilehlými vazbami může být vycentrovaná.
+- **Bias** - posun mezi protilehlými vazbami.
+- **Guideline** - pomocná linie v dané vzdálenosti nebo procentech.
+- **Barrier** - hranice podle rozměrů jiných prvků; například další pole umístím až za nejdelší popisek.
+- **Chain** - propojená skupina prvků pro rozdělení místa.
+- **Ratio** - poměr stran, například 16 : 9.
 
-Pro opakované části XML slouží `<include>`, zatímco `<merge>` může odstranit zbytečný obalový kontejner. **ViewStub** odloží vytvoření části UI až na okamžik, kdy je potřebná. Dlouhý formulář lze umístit do ScrollView s jedním obsahovým dítětem; velký dynamický seznam patří do komponenty s recyklací.
+## Resources a opakované části
 
-## Váhy, zarovnání a vztah k rodiči
+- Text přes `@string/...`, odstup přes `@dimen/...`.
+- `layout-land` nebo `layout-sw600dp` může obsahovat jinou variantu stejného layoutu.
+- **`<include>`** - vložení opakované části XML.
+- **`<merge>`** - odstranění zbytečného obalového kontejneru při vložení.
+- **ViewStub** - část UI se vytvoří až při potřebě.
 
-Ve vodorovném LinearLayoutu mohou mít tři tlačítka šířku `0dp` a váhy 1, 2 a 1. Dostupná šířka určená pro rozdělení se rozdělí v poměru **25 %, 50 % a 25 %**. Ve svislém layoutu ovlivňuje stejný princip výšku. Vztah k orientaci je důležitý: nestačí mechanicky zkopírovat `layout_width="0dp"` do svislého formuláře a čekat vyplnění výšky.
+**ScrollView** má jedno přímé obsahové dítě; tím může být layout celého formuláře. Velký seznam položek řeším komponentou s recyklací.
 
-`gravity` určuje zarovnání obsahu v daném kontejneru či prvku, zatímco `layout_gravity` požaduje umístění samotného dítěte u rodiče, který tento atribut podporuje. Podobně margin patří k parametrům rozmístění dítěte, ale padding ovlivňuje jeho vnitřní obsah. Význam atributu tedy není nezávislý na typu rodiče.
-
-Pro směrové vztahy jsou vhodné **start/end**, které respektují směr čtení, místo natvrdo zadaného left/right. Při ladění pomůže Layout Inspector: ukáže skutečný strom a rozměry za běhu. Náhled v editoru totiž může skrýt problém, který se projeví až s delším textem, jiným písmem nebo jinou velikostí okna.
-
-## Otázky k procvičení
-
-Kdy použiješ `LinearLayout`, kdy `ConstraintLayout` a proč `0dp` nemusí znamenat neviditelný prvek?
+Při ladění používám Layout Inspector: ukáže skutečný strom a rozměry za běhu. Náhled v editoru nemusí odhalit problém s dlouhým textem nebo větším písmem.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 4, str. 25–35.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](06%20-%20Layouty.md#06-ui-layouty-vazba-na-resources-typy-layout%C5%AF)
 

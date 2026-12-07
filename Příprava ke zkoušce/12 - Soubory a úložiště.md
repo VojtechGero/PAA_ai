@@ -2,75 +2,91 @@
 
 [← 11 - Persistence a SharedPreferences](11%20-%20Persistence%20a%20SharedPreferences.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [13 - SQLite →](13%20-%20SQLite.md)
 
-Soubor je vhodný pro dokument, obrázek, export nebo větší blok dat. V Androidu rozlišujeme **soubory soukromé pro aplikaci** a **sdílený obsah**, se kterým pracuje uživatel i jiné aplikace. Druh umístění určuje přístupová práva a životnost.
-
 ## Obsah
 
-- [Umístění a přístup](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#um%C3%ADst%C4%9Bn%C3%AD-a-p%C5%99%C3%ADstup)
+- [Soubory](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#soubory)
+- [Soukromé soubory aplikace](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#soukrom%C3%A9-soubory-aplikace)
 - [Čtení a zápis](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#%C4%8Dten%C3%AD-a-z%C3%A1pis)
-- [Sdílení souborů](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#sd%C3%ADlen%C3%AD-soubor%C5%AF)
-- [Bezpečný zápis a uživatelem vybraný dokument](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#bezpe%C4%8Dn%C3%BD-z%C3%A1pis-a-u%C5%BEivatelem-vybran%C3%BD-dokument)
-- [Rozhodování podle vlastníka a životnosti souboru](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#rozhodov%C3%A1n%C3%AD-podle-vlastn%C3%ADka-a-%C5%BEivotnosti-souboru)
-- [Otázky k procvičení](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Sdílená média a scoped storage](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#sd%C3%ADlen%C3%A1-m%C3%A9dia-a-scoped-storage)
+- [Storage Access Framework - SAF](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#storage-access-framework---saf)
+- [Sdílení přes FileProvider](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#sd%C3%ADlen%C3%AD-p%C5%99es-fileprovider)
+- [Bezpečný zápis](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#bezpe%C4%8Dn%C3%BD-z%C3%A1pis)
 - [Zdroje](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#zdroje)
 
-## Umístění a přístup
+## Soubory
 
-| Umístění nebo API | Použití a vlastnosti |
-| --- | --- |
-| `filesDir` | Interní soukromé soubory aplikace; bez obecného storage oprávnění. |
-| `cacheDir` | Interní dočasná data; systém je může odstranit. |
-| `getExternalFilesDir(...)` | Soubory aplikace na externím svazku, který nemusí být vždy dostupný. |
-| `externalCacheDir` | Dočasná data aplikace na externím svazku. |
-| **MediaStore** | Sdílená média, například fotografie a video. |
-| **Storage Access Framework (SAF)** | Otevření nebo vytvoření dokumentu přes systémový výběr uživatele. |
+**Vhodné pro dokumenty, obrázky, exporty nebo větší bloky dat.** Umístění rozhoduje o přístupu a o tom, kdy soubor zanikne.
 
-**Externí úložiště nemusí být fyzická SD karta.** App-specific soubory se při odinstalaci běžně odstraní; sdílené dokumenty a média mohou zůstat. Cesty získáváme přes API, neskládáme natvrdo adresáře pro konkrétní telefon.
+Rozlišuju dvě věci: **interní/externí** říká umístění, **app-specific/sdílené** říká vztah k aplikaci. Externí soubor proto nemusí být veřejný.
+
+## Soukromé soubory aplikace
+
+- **`filesDir`** - interní soubory aplikace. Bez obecného oprávnění k úložišti.
+- **`cacheDir`** - interní dočasná data. Systém je může odstranit.
+- **`getExternalFilesDir(...)`** - vlastní soubory aplikace na externím svazku.
+- **`externalCacheDir`** - dočasná data na externím svazku.
+
+Externí úložiště nemusí být fyzická SD karta a nemusí být vždy dostupné. Cesty získávám přes API, neskládám natvrdo adresáře telefonu.
+
+App-specific soubory se při odinstalaci běžně odstraní. Důležitý koncept nepatří do cache; stažený náhled, který lze obnovit, ano.
 
 ## Čtení a zápis
 
 ```kotlin
 withContext(Dispatchers.IO) {
     context.openFileOutput("note.txt", Context.MODE_PRIVATE)
-        .bufferedWriter().use { writer -> writer.write("Moje poznámka") }
+        .bufferedWriter().use { it.write("Moje poznámka") }
     val text = context.openFileInput("note.txt")
-        .bufferedReader().use { reader -> reader.readText() }
+        .bufferedReader().use { it.readText() }
 }
 ```
 
-Ukázka pracuje s interním souborem; `use` uzavře stream i při výjimce. Je potřeba ošetřit chybějící soubor, nedostatek místa nebo nedostupný svazek. Souborové I/O přesouváme mimo hlavní vlákno.
+- Ukázka používá interní soubor.
+- **`use`** uzavře stream i při výjimce.
+- **Dispatchers.IO** přesune blokující I/O mimo hlavní vlákno.
+- Ošetřím chybějící soubor, nedostatek místa a nedostupný svazek.
+- `readText()` načte celý text do paměti. Velký obsah zpracovávám postupně ze streamu.
 
-## Sdílení souborů
+## Sdílená média a scoped storage
 
-**Scoped storage** omezuje volný přístup k souborům mimo vlastní prostor aplikace. Pro dokument vybraný přes SAF používáme vrácené URI a `ContentResolver.openInputStream` nebo `openOutputStream`; URI nemusí být běžná souborová cesta.
+**MediaStore** - systémové rozhraní pro sdílené fotografie, video a další média.
 
-Vlastní soubor jiné aplikaci zpřístupníme přes **FileProvider**, `content://` URI a dočasné oprávnění. Samotné sdělení soukromé cesty příjemci přístup neudělí. U cache musí aplikace vždy počítat s tím, že obsah bude potřeba vytvořit znovu.
+**Scoped storage** - omezuje volný přístup mimo vlastní prostor aplikace. Nepracuje se automaticky se všemi soubory jako na desktopu.
 
-## Bezpečný zápis a uživatelem vybraný dokument
+**Photo Picker** umožní uživateli vybrat fotografie a poskytne přístup k vybraným položkám. Není nutné kvůli jedné vybrané fotografii automaticky žádat široký přístup ke všem médiím.
 
-Při přímém přepsání důležitého souboru může chyba uprostřed zápisu zanechat neúplný obsah. Běžný postup proto připraví nová data do dočasného souboru a teprve po úspěšném zápisu je nahradí, případně využije **AtomicFile**. Je nutné kontrolovat chyby dokončení; pouhé zavolání přejmenování bez ověření výsledku není potvrzením úspěchu.
+## Storage Access Framework - SAF
 
-**SAF** poskytuje kontrakty například `CreateDocument`, `OpenDocument` a `OpenDocumentTree`. Uživatel zvolí dokument nebo adresář a aplikace dostane URI s odpovídajícím přístupem. Obsah může poskytovat i cloudová služba, proto ho nelze vždy obsloužit přes `File(uri.path)`.
+**Uživatel zvolí dokument nebo adresář v systémovém výběru.** Aplikace dostane URI a odpovídající přístup.
 
-Potřebujeme-li dlouhodobý přístup k dokumentu z `OpenDocument`, můžeme za podporovaných podmínek převzít persistovatelné oprávnění přes `takePersistableUriPermission`. Pro výběr několika fotografií se hodí **Photo Picker**, který dává přístup k vybraným položkám a omezuje potřebu plošných oprávnění. Volba API tedy vychází i z toho, kdo má obsah vlastnit a spravovat.
+- **OpenDocument** - otevření dokumentu.
+- **CreateDocument** - vytvoření dokumentu.
+- **OpenDocumentTree** - výběr adresáře.
+- Obsah čtu přes `ContentResolver.openInputStream(uri)`, zapisuju přes `openOutputStream`.
 
-## Rozhodování podle vlastníka a životnosti souboru
+URI může patřit cloudovému provideru. `File(uri.path)` proto obecně nefunguje. Za podporovaných podmínek lze u OpenDocument převzít dlouhodobý přístup přes `takePersistableUriPermission`.
 
-Náhled fotografie stažený ze serveru lze znovu získat, proto patří do cache. Uživatelem vytvořený koncept, který nikde jinde neexistuje, do cache nepatří. Exportované PDF má naopak často zůstat uživateli i po odinstalaci aplikace; vhodná je uživatelem zvolená destinace přes SAF, nikoli automaticky soukromý adresář aplikace.
+Export pro uživatele, který má zůstat i po odinstalaci, je vhodné uložit do jím vybraného místa přes SAF.
 
-Označení **interní/externí** popisuje umístění, zatímco **app-specific/sdílené** popisuje vztah k aplikaci a přístupu. Z těchto dvou os vznikají různé kombinace. Externí soubor proto automaticky neznamená veřejný soubor a interní soubor automaticky neznamená zálohovaný soubor: zálohování má vlastní pravidla a cache se obvykle nezálohuje.
+## Sdílení přes FileProvider
 
-Při sdílení jedné přílohy poskytneme příjemci konkrétní `content://` URI a potřebný dočasný grant. Není důvod zpřístupňovat celý adresář s dalšími dokumenty. Při čtení většího obsahu je také nutné počítat s pamětí: `readText()` vytvoří celý text najednou, zatímco streamové zpracování umožní pracovat postupně.
+Vlastní soukromý soubor zpřístupním jiné aplikaci přes **FileProvider**, `content://` URI a dočasný grant.
 
-## Otázky k procvičení
+Pouhé předání soukromé cesty přístup nezajistí. Pro jednu přílohu zpřístupním konkrétní soubor, nikoli celý adresář s ostatními dokumenty.
 
-Kam uložíš vlastní konfiguraci, veřejnou fotografii a PDF, jehož umístění má vybrat uživatel?
+## Bezpečný zápis
+
+Přepsání důležitého souboru může při chybě skončit polovinou obsahu. Obvyklý postup:
+
+1. Připravit nový obsah do dočasného souboru.
+2. Dokončit a ověřit zápis.
+3. Teprve pak nahradit původní soubor.
+
+Pomoci může AtomicFile. Kontroluju i dokončení nahrazení; samotný pokus o přejmenování nepotvrzuje úspěch.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 6, str. 26–38.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#12-persistentn%C3%AD-ukl%C3%A1d%C3%A1n%C3%AD-dat-pr%C3%A1ce-se-soubory-typy-%C3%BAlo%C5%BEi%C5%A1%C5%A5)
 

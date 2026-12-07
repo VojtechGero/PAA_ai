@@ -2,25 +2,54 @@
 
 [← 08 - Fragmenty](08%20-%20Fragmenty.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [10 - Intenty →](10%20-%20Intenty.md)
 
-**SAA — Single Activity Application** znamená, že hlavní navigaci aplikace hostuje jedna Activity. Jednotlivé obrazovky uvnitř představují fragmenty nebo Compose destinace. Jedna Activity tedy může zobrazovat přihlášení, seznam i detail.
-
 ## Obsah
 
-- [Navigace v SAA](09%20-%20SAA%20a%20Jetpack%20Compose.md#navigace-v-saa)
-- [Jak funguje Jetpack Compose](09%20-%20SAA%20a%20Jetpack%20Compose.md#jak-funguje-jetpack-compose)
-- [Stav, rozmístění a efekty](09%20-%20SAA%20a%20Jetpack%20Compose.md#stav-rozm%C3%ADst%C4%9Bn%C3%AD-a-efekty)
-- [Navigace a stav na konkrétním příkladu](09%20-%20SAA%20a%20Jetpack%20Compose.md#navigace-a-stav-na-konkr%C3%A9tn%C3%ADm-p%C5%99%C3%ADkladu)
-- [Proč oddělit vlastníka stavu od jeho zobrazení](09%20-%20SAA%20a%20Jetpack%20Compose.md#pro%C4%8D-odd%C4%9Blit-vlastn%C3%ADka-stavu-od-jeho-zobrazen%C3%AD)
-- [Otázky k procvičení](09%20-%20SAA%20a%20Jetpack%20Compose.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [SAA - Single Activity Application](09%20-%20SAA%20a%20Jetpack%20Compose.md#saa---single-activity-application)
+- [Navigation Component](09%20-%20SAA%20a%20Jetpack%20Compose.md#navigation-component)
+- [Jetpack Compose](09%20-%20SAA%20a%20Jetpack%20Compose.md#jetpack-compose)
+- [Stav v Compose](09%20-%20SAA%20a%20Jetpack%20Compose.md#stav-v-compose)
+- [State hoisting](09%20-%20SAA%20a%20Jetpack%20Compose.md#state-hoisting)
+- [Layouty a Modifier](09%20-%20SAA%20a%20Jetpack%20Compose.md#layouty-a-modifier)
+- [Efekty a propojení s ostatním UI](09%20-%20SAA%20a%20Jetpack%20Compose.md#efekty-a-propojen%C3%AD-s-ostatn%C3%ADm-ui)
 - [Zdroje](09%20-%20SAA%20a%20Jetpack%20Compose.md#zdroje)
 
-## Navigace v SAA
+## SAA - Single Activity Application
 
-Navigation Component rozlišuje **graf** destinací a přechodů, **NavHost** pro zobrazení aktuální destinace a **NavController**, který provádí navigaci a spravuje back stack. Výhodou je společná navigace, snazší sdílení stavu a jednotný rámec obrazovek. Je potřeba zabránit tomu, aby jedna Activity obsahovala všechnu aplikační logiku.
+**Jedna hlavní Activity hostuje více obrazovek.** Obrazovky tvoří fragmenty nebo Compose destinace: přihlášení, seznam, detail.
 
-## Jak funguje Jetpack Compose
+Výhody: společná navigace, snazší sdílení stavu, společný vzhled okolí obrazovek. Logiku pořád rozděluju do dalších tříd; všechno nepatří do jedné velké Activity.
 
-Compose je **deklarativní** nástroj pro UI v Kotlinu. Funkce označená `@Composable` popisuje, co se má zobrazit pro aktuální stav: **UI = funkce stavu**. Při změně sledovaného stavu může proběhnout **recomposition**, tedy nové vyhodnocení dotčených částí popisu UI.
+## Navigation Component
+
+- **Destinace** - konkrétní obrazovka.
+- **Navigační graf** - destinace a možné přechody.
+- **NavHost** - místo pro zobrazení aktuální destinace.
+- **NavController** - provádí přechody a spravuje back stack.
+- **Argumenty** - data potřebná pro otevření, například `contactId`.
+
+Příklad: kliknu na kontakt → NavController otevře detail s ID → detail načte kontakt. Není potřeba nová Activity. U fragmentů může Safe Args pomoci s typovanými argumenty; Compose má navigaci přes trasy.
+
+## Jetpack Compose
+
+**Deklarativní UI v Kotlinu.** Popíšu, jak má UI vypadat pro daný stav. Compose se postará o jeho aktualizaci.
+
+```text
+Klasické View: změň text konkrétního TextView
+Compose:       pro aktuální count zobraz Text("Počet: ...")
+```
+
+- **`@Composable`** - označení funkce tvořící UI.
+- **Recomposition** - nové vyhodnocení dotčených částí UI při změně sledovaného stavu.
+- Neznamená restart aplikace ani vytvoření nové Activity.
+- Tělo funkce může proběhnout opakovaně.
+
+## Stav v Compose
+
+- **`mutableStateOf`** - stav, jehož změny Compose sleduje.
+- **`remember`** - uchová hodnotu mezi recomposition.
+- **`rememberSaveable`** - navíc umožní obnovu podporovaného malého stavu po znovuvytvoření.
+- **ViewModel** - stav a logika obrazovky.
+- **Databáze / soubor** - dlouhodobá data.
 
 ```kotlin
 @Composable
@@ -32,41 +61,39 @@ fun Counter() {
 }
 ```
 
-`remember` uchová hodnotu při recomposition. `rememberSaveable` navíc umožní obnovu podporovaného malého stavu při znovuvytvoření. Ani jeden nenahrazuje databázi pro dlouhodobá data.
+Obyčejné `var count = 0` v těle funkce nestačí: při dalším vyhodnocení by se vytvořilo znovu a změna sama není sledovaným stavem.
 
-## Stav, rozmístění a efekty
+## State hoisting
 
-**State hoisting** přesune stav k vlastníkovi, například rodiči nebo ViewModelu. Dítě dostane hodnotu a callback: stav teče dolů, události nahoru. To usnadňuje opakované použití a kontrolu chování.
+**Stav přesunu do rodiče nebo ViewModelu.** Dítě dostane hodnotu a callback pro událost.
 
-`Column`, `Row` a `Box` vytvářejí sloupec, řadu a vrstvení. **Modifier** doplňuje velikost, odstupy, vzhled a chování; jeho pořadí ovlivňuje výsledek. `LazyColumn` zobrazuje dlouhé seznamy.
+Příklad: `Counter(count, onIncrement)`. Counter zobrazí počet a ohlásí kliknutí; vlastník stav změní nebo uloží.
 
-Tělo composable se může vyhodnocovat opakovaně, proto do něj nepatří přímé spuštění síťového požadavku. Pro řízené efekty slouží například `LaunchedEffect`. Stav z Flow lze do UI přebírat přes `collectAsStateWithLifecycle`. Compose lze kombinovat s klasickými View.
+**Stav dolů, události nahoru.** Díky tomu může stejný prvek používat více obrazovek a rodič řídí jejich společná data.
 
-## Navigace a stav na konkrétním příkladu
+## Layouty a Modifier
 
-V seznamu kontaktů uživatel klepne na položku a NavController přejde na detail s argumentem `contactId`. U fragmentové navigace může **Safe Args** generovat typované argumenty a akce, u Compose navigace mohou destinace představovat typované trasy v Kotlinu. Seznam ani detail nemusí spouštět další Activity.
+- **Column** - sloupec.
+- **Row** - řada.
+- **Box** - vrstvení.
+- **LazyColumn** - dlouhý seznam tvořený podle potřeby.
+- **Modifier** - velikost, odstupy, barva, kliknutí a další vlastnosti.
 
-Vyhledávací pole v Compose dostává `value` a callback `onValueChange`. Callback změní stav a nový stav určí zobrazený text. Běžné `var query = ""` přímo v těle funkce nestačí: při dalším vyhodnocení by se vytvořilo znovu. `remember` uchová objekt, ale sledování změn zajišťuje například `mutableStateOf`.
+Pořadí Modifierů ovlivňuje výsledek. `padding` před `background` vytvoří odstup mimo pozadí, po něm uvnitř pozadí.
 
-Pořadí `Modifier` lze číst jako postupné obalování: `padding` před `background` vytvoří odstup mimo pozadí, po něm uvnitř. `@Preview` umožňuje zkontrolovat komponentu například ve světlém režimu, tmavém režimu a s velkým písmem. Pro postupnou migraci slouží **ComposeView** uvnitř View UI a **AndroidView** pro opačný směr.
+## Efekty a propojení s ostatním UI
 
-## Proč oddělit vlastníka stavu od jeho zobrazení
+- Síťový požadavek nebo zápis do databáze nespouštím přímo v těle composable - při recomposition by se mohl opakovat.
+- **`LaunchedEffect`** - spuštění práce řízené životem kompozice a klíčem efektu.
+- **`collectAsStateWithLifecycle`** - převod Flow na stav UI s ohledem na životní cyklus.
+- **`@Preview`** - náhled komponenty, například pro různé motivy a velikosti písma.
+- **ComposeView** vloží Compose do View UI; **AndroidView** vloží klasické View do Compose.
 
-Představ si čítač použitý na více obrazovkách. Pokud si každý jeho prvek sám vytvoří soukromý stav, rodič nemůže jednoduše nastavit hodnotu, synchronizovat ji s databází nebo obnovit při navigaci. Varianta `Counter(count, onIncrement)` naopak pouze zobrazuje předanou hodnotu a oznamuje událost. Vlastník pak rozhodne, zda hodnotu upraví, uloží nebo odmítne změnu.
-
-Recomposition není znovuspuštění celé aplikace ani vytvoření nové Activity. Jde o opakované vyhodnocení části popisu UI. Funkce proto nesmí předpokládat, že její tělo proběhne právě jednou. Kód jako „při každém zavolání funkce vlož řádek do databáze“ by vedl k opakovaným zápisům bez nové uživatelské akce.
-
-Pro práci vázanou na pobyt určité části v kompozici existují efekty; pro dlouhodobý stav obrazovky ViewModel. Při SAA k tomu přistupuje životnost navigační destinace: přechod na jinou obrazovku může odstranit konkrétní composable, zatímco hostitelská Activity pokračuje. Je proto nutné odlišit život Activity, destinace a jejího stavu.
-
-## Otázky k procvičení
-
-Co spustí recomposition a proč SAA neznamená, že celá aplikace má jedinou obrazovku?
+Activity může pokračovat, i když její konkrétní destinace zanikne. Stav a práci proto vážu na správného vlastníka.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 5, str. 53–74.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](09%20-%20SAA%20a%20Jetpack%20Compose.md#09-ui-saa-jetpack-compose)
 

@@ -2,20 +2,30 @@
 
 [← 19 - Notifikace a PendingIntent](19%20-%20Notifikace%20a%20PendingIntent.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [21 - BroadcastReceiver data a oprávnění →](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md)
 
-**Broadcast** oznamuje událost pomocí Intentu. Odesílatel nemusí volat každého příjemce zvlášť: systém doručí zprávu receiverům, které pro ni splňují podmínky. Příkladem je událost startu zařízení nebo změna režimu systému.
-
 ## Obsah
 
-- [Registrace příjemce](20%20-%20Broadcast.md#registrace-p%C5%99%C3%ADjemce)
-- [Doručování a varianty](20%20-%20Broadcast.md#doru%C4%8Dov%C3%A1n%C3%AD-a-varianty)
-- [Oznámení události a aktuální stav nejsou totéž](20%20-%20Broadcast.md#ozn%C3%A1men%C3%AD-ud%C3%A1losti-a-aktu%C3%A1ln%C3%AD-stav-nejsou-tot%C3%A9%C5%BE)
-- [Explicitní adresa a registrace jsou dvě různé podmínky](20%20-%20Broadcast.md#explicitn%C3%AD-adresa-a-registrace-jsou-dv%C4%9B-r%C5%AFzn%C3%A9-podm%C3%ADnky)
-- [Otázky k procvičení](20%20-%20Broadcast.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Broadcast](20%20-%20Broadcast.md#broadcast)
+- [Statická registrace v manifestu](20%20-%20Broadcast.md#statick%C3%A1-registrace-v-manifestu)
+- [Dynamická registrace](20%20-%20Broadcast.md#dynamick%C3%A1-registrace)
+- [Implicitní a explicitní broadcast](20%20-%20Broadcast.md#implicitn%C3%AD-a-explicitn%C3%AD-broadcast)
+- [Běžný a ordered broadcast](20%20-%20Broadcast.md#b%C4%9B%C5%BEn%C3%BD-a-ordered-broadcast)
+- [Událost vs aktuální stav](20%20-%20Broadcast.md#ud%C3%A1lost-vs-aktu%C3%A1ln%C3%AD-stav)
+- [Omezení a volba mechanismu](20%20-%20Broadcast.md#omezen%C3%AD-a-volba-mechanismu)
 - [Zdroje](20%20-%20Broadcast.md#zdroje)
 
-## Registrace příjemce
+## Broadcast
 
-**Statická registrace** je v `AndroidManifest.xml`. Systém zná receiver i bez běžící Activity a pro povolenou událost může spustit jeho proces.
+**Oznámení události pomocí Intentu.** Android ho doručí receiverům splňujícím podmínky.
+
+Příklad: dokončení startu zařízení nebo vlastní oznámení aplikace. Odesílatel nemusí zvlášť volat metodu každého příjemce.
+
+```text
+Odesílatel → broadcast Intent → systém → registrovaní příjemci
+```
+
+## Statická registrace v manifestu
+
+**Systém zná receiver i bez běžící Activity.** U povolené události může vytvořit jeho proces.
 
 ```xml
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -27,41 +37,59 @@
 </receiver>
 ```
 
-**Dynamická registrace** vzniká v kódu pomocí `registerReceiver` nebo `ContextCompat.registerReceiver`. Příjemce žije jen po dobu registrace. Registraci párujeme s `unregisterReceiver`, například v `onStart` a `onStop`, pokud reakci potřebujeme pouze při viditelné obrazovce.
+Intent filtr určuje přijímané akce. Export a oprávnění určují dostupnost a ochranu přístupu.
 
-Od API 26 je u aplikací s odpovídajícím targetem omezena manifestová registrace pro většinu implicitních broadcastů; existují výjimky, například některé systémové události. Nelze tedy očekávat, že libovolný intent-filter bude fungovat na pozadí stejně na všech verzích.
+Od API 26 je u odpovídajícího targetu manifestová registrace pro většinu implicitních broadcastů omezená. Existují výjimky pro některé systémové události. Libovolný filtr tedy nemusí zajistit příjem na pozadí.
 
-## Doručování a varianty
+## Dynamická registrace
 
-`sendBroadcast(intent)` rozesílá běžný broadcast bez garantovaného pořadí zpracování. `sendOrderedBroadcast` doručuje uspořádaný broadcast postupně a umožňuje předávání výsledku. Pro obecnou aplikační logiku není vhodné stavět na pořadí různých aplikací.
+**Receiver zaregistruju za běhu v kódu.** Existuje jen po dobu registrace a běhu procesu.
 
-Broadcast je oznámení, nikoli trvalá fronta úloh. Doručení může systém odložit a receiver má omezený čas na práci. Pro běžnou komunikaci mezi částmi vlastní aplikace může být vhodnější sdílený stav nebo Flow; pro spolehlivě plánovanou práci WorkManager.
+- Registrace přes `registerReceiver` nebo `ContextCompat.registerReceiver`.
+- Ukončení přes `unregisterReceiver`.
+- Pro viditelnou obrazovku lze párovat `onStart` / `onStop`.
+- `applicationContext` umožní jinou životnost než konkrétní Activity, stále ale jen v běžícím procesu.
+- Zapomenutá registrace může držet zaniklou Activity.
 
-## Oznámení události a aktuální stav nejsou totéž
+Po odregistrování příjemce nové události nedostává. Dynamická registrace také nepřijme zprávu v procesu, který vůbec neběží.
 
-Receiver zaregistrovaný až po určité události nemusí dostat její staré oznámení. Potřebujeme-li vědět, zda je zařízení nyní připojené k síti, je vhodné použít příslušné systémové API a sledování změn, například **ConnectivityManager.NetworkCallback**. Broadcast sám není databáze posledního stavu.
+## Implicitní a explicitní broadcast
 
-Volba registračního Contextu ovlivňuje dobu platnosti. Registrace navázaná na Activity se má uvolnit, když ji obrazovka nepotřebuje. Registrace přes `applicationContext` může žít po dobu procesu, ale tím vzniká i odpovědnost za její úklid. Registrace za běhu neumí přijmout zprávu, když její proces vůbec neběží.
+- **Implicitní** - action a další popis; může vyhovovat více receiverům.
+- **Explicitní** - jmenuje konkrétní komponentu.
+- **`setPackage(...)`** - omezí balíček příjemce, ale neurčuje konkrétní třídu.
 
-U ordered broadcastu lze předávat **result code, result data a result extras** a v přípustných situacích další doručování zastavit. Nesmí se zaměňovat tento měnitelný výsledek řetězce s původními extras zprávy. Novější pravidla navíc omezují význam priorit mezi procesy, takže na pořadí cizích aplikací nelze stavět spolehlivý pracovní postup.
+Výběr adresáta a způsob registrace jsou samostatné věci. Výslovné uvedení komponenty samo nenahrazuje potřebná přístupová práva.
 
-## Explicitní adresa a registrace jsou dvě různé podmínky
+## Běžný a ordered broadcast
 
-Implicitní broadcast popisuje akci a potenciálně vyhovuje více receiverům. Explicitní Intent jmenuje konkrétní komponentu. `setPackage` omezuje balíček příjemce, ale stále nejmenuje konkrétní třídu. Tyto varianty je potřeba odlišovat při vysvětlování toho, kdo zprávu dostane a jaká omezení registrace se uplatní.
+- **`sendBroadcast`** - bez garantovaného pořadí zpracování.
+- **`sendOrderedBroadcast`** - postupné doručování s možností předávat výsledek.
+- Výsledek řetězce: **result code, result data, result extras**.
+- V přípustných situacích lze další doručování zastavit.
 
-Při manifestové registraci systém zná deklaraci i bez běžící Activity a může pro povolené doručení vytvořit proces. Dynamická registrace existuje pouze v paměti registrovaného procesu. U obrazovky sledující stav nabíjení proto dává smysl registrovat příjem během jejího použití, zatímco reakce na povolenou startovací událost zařízení potřebuje jinou životnost.
+Result extras jsou výsledek řetězce, původní extras jsou vstup zprávy. Na pořadí různých aplikací nestavím spolehlivý pracovní postup; systémová pravidla ho mohou omezovat.
 
-Odeslání broadcastu neznamená, že odesílatel synchronně zavolal metodu všech příjemců a získal jejich hotové výsledky. Systém doručení řídí. Pokud potřebujeme trvalý pracovní požadavek, výsledek konkrétní služby nebo aktuální sdílený stav, může být vhodnější plánovač práce, Binder rozhraní nebo repository s Flow.
+## Událost vs aktuální stav
 
-## Otázky k procvičení
+**Broadcast oznamuje, že se něco stalo. Není automaticky uloženou historií ani aktuálním stavem.** Receiver připojený později nemusí dostat staré oznámení.
 
-Kdy systém zná receiver bez spuštěné Activity a kdy receiver přestane dostávat události po odregistrování?
+Například pro současné připojení k síti použiju odpovídající API a sledování přes `ConnectivityManager.NetworkCallback`. Samotný příjem oznámení nenahrazuje dotaz na stav.
+
+## Omezení a volba mechanismu
+
+- Receiver má omezený čas a doručení může systém odložit.
+- Odeslání není synchronní volání všech příjemců s hotovými výsledky.
+- Broadcast není trvalá fronta práce.
+- **Stav uvnitř aplikace** - repository, Flow.
+- **Rozhraní služby** - Binder.
+- **Odložitelná plánovaná práce** - WorkManager.
+
+Receiver má krátce reagovat nebo práci předat dál.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 9, str. 3–5, 9–12, 15–17. Doplňující upřesnění: [omezení broadcastů](https://developer.android.com/develop/background-work/background-tasks/broadcasts).
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](20%20-%20Broadcast.md#20-broadcast-vazba-na-manifest-princip-%C4%8Dinnosti)
 

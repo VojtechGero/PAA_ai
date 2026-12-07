@@ -2,34 +2,60 @@
 
 [← 25 - Scope builder context a Flow](25%20-%20Scope%20builder%20context%20a%20Flow.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [27 - Formáty výměny dat a REST →](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md)
 
-**Job** reprezentuje životní cyklus korutiny. Umožňuje zjistit stav, úlohu zrušit nebo počkat na dokončení. Samotný Job nenese běžný návratový výsledek; ten nabízí **Deferred**, které zároveň implementuje Job.
-
 ## Obsah
 
-- [Stavy a řízení](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#stavy-a-%C5%99%C3%ADzen%C3%AD)
+- [Job](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#job)
+- [Stavy Jobu](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#stavy-jobu)
+- [Structured concurrency](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#structured-concurrency)
 - [Kooperativní zrušení](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#kooperativn%C3%AD-zru%C5%A1en%C3%AD)
-- [Výjimky](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#v%C3%BDjimky)
-- [Zrušení má průběh a úklid](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#zru%C5%A1en%C3%AD-m%C3%A1-pr%C5%AFb%C4%9Bh-a-%C3%BAklid)
-- [Hranice chyby a hranice zrušení](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#hranice-chyby-a-hranice-zru%C5%A1en%C3%AD)
-- [Otázky k procvičení](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Ošetření výjimek](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#o%C5%A1et%C5%99en%C3%AD-v%C3%BDjimek)
+- [Async a CoroutineExceptionHandler](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#async-a-coroutineexceptionhandler)
+- [Timeout](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#timeout)
 - [Zdroje](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#zdroje)
 
-## Stavy a řízení
+## Job
+
+**Objekt řídící životní cyklus korutiny.** Umožňuje ověřit stav, požádat o zrušení a počkat na konec.
+
+- **`launch`** vrací Job.
+- **Deferred** je také Job a navíc nese výsledek pro `await()`.
+- **`cancel()`** - žádost o zrušení.
+- **`join()`** - pozastavení volající korutiny do konce úlohy; nevrací její běžný výsledek.
+- **`cancelAndJoin()`** - zrušit a počkat na skutečné dokončení.
+
+## Stavy Jobu
 
 ```text
-New (při lazy startu) → Active → Completing → Completed
+New (lazy start) → Active → Completing → Completed
 Zrušení / selhání → Cancelling → Cancelled
 ```
 
-`cancel()` žádá o zrušení, `join()` pozastaví volající korutinu do dokončení a `cancelAndJoin()` obě operace spojí. Kontrolovat lze například `isActive`, `isCompleted` a `isCancelled`.
+- **Active** - práce běží.
+- **Completing** - tělo může být hotové, ale čeká se na děti.
+- **Cancelling** - probíhá rušení a úklid.
+- **Completed / Cancelled** - definitivní konec.
 
-**Structured concurrency** váže děti k rodiči: rodič čeká na jejich dokončení a jeho zrušení se šíří k potomkům. Běžné selhání dítěte může zrušit rodiče a další děti. `SupervisorJob` nebo `supervisorScope` umožní oddělit selhání sourozenců.
+`isCancelled` může být true už během rušení. `isCompleted` je true až po skončení, úspěšném i zrušeném. Samotné `cancel()` tedy nepotvrzuje, že už doběhl úklid.
+
+## Structured concurrency
+
+**Děti mají rodiče a společná pravidla životnosti.** Rodič čeká na dokončení dětí, jeho zrušení se šíří k potomkům.
+
+- Běžné selhání dítěte může zrušit rodiče a sourozence.
+- **SupervisorJob / supervisorScope** oddělí selhání sourozenců.
+- Supervisor sám výjimku neopraví ani nepromění výsledek na úspěch.
+
+Příklad: dvě povinné části jedné odpovědi mohou selhat společně. Dva nezávislé panely mohou potřebovat, aby chyba jednoho nezrušila druhý.
 
 ## Kooperativní zrušení
 
-Suspend funkce knihovny korutin obvykle zrušení kontrolují. Dlouhá CPU smyčka musí spolupracovat přes `ensureActive()`, `isActive` nebo vhodný bod pozastavení. Prostředky uvolňujeme ve `finally` nebo přes `use`.
+Korutina musí na zrušení reagovat. Běžné suspend operace knihovny ho kontrolují; dlouhá výpočetní smyčka potřebuje například `ensureActive()` nebo kontrolu `isActive`.
 
-## Výjimky
+- Prostředky uvolním přes `finally` nebo `use`.
+- Krátký nezbytný suspend úklid může potřebovat `withContext(NonCancellable)`.
+- NonCancellable nemá sloužit k pokračování celé už zrušené dlouhé úlohy.
+
+## Ošetření výjimek
 
 ```kotlin
 viewModelScope.launch {
@@ -44,35 +70,27 @@ viewModelScope.launch {
 }
 ```
 
-`try/catch` musí obklopovat skutečně vykonávaný suspend kód. Pouhý `try { launch { ... } }` nezachytí chybu, která vznikne později uvnitř spuštěné korutiny. **CancellationException** nepohlcujeme, jinak narušíme zrušení.
+**Try/catch musí být kolem skutečně vykonávané práce.** Pouhé `try { launch { ... } }` nezachytí chybu vzniklou později uvnitř korutiny.
 
-`async` předá výjimku také při `await`, ale při běžném rodičovství může selhání už předtím zrušit scope. Supervisor změní šíření selhání, sám však chybu neošetří. **CoroutineExceptionHandler** slouží pro nezachycené výjimky tam, kde se uplatní; neobnoví již selhaný výpočet.
+**CancellationException nechám pokračovat.** Obecný catch ji nesmí omylem změnit na síťovou chybu a znovu rozběhnout už nepotřebnou práci.
 
-## Zrušení má průběh a úklid
+## Async a CoroutineExceptionHandler
 
-`cancel()` neznamená, že už jsou prostředky uvolněné. Job nejprve přejde do **Cancelling**, provede potřebný úklid a skončí jako Cancelled. Proto se používá `cancelAndJoin`, pokud další krok smí začít až po ukončení předchozí práce. Také Completing může znamenat, že tělo už skončilo, ale rodič stále čeká na děti.
+- **Async** předá chybu také při await. V běžném rodičovství ale může selhání zrušit scope už dříve.
+- **CoroutineExceptionHandler** obsluhuje nezachycené výjimky tam, kde se uplatní. Neobnoví už selhanou korutinu.
+- Supervisor mění šíření chyby, nikoli potřebu ji zpracovat.
 
-`isCancelled` je pravdivé i během rušení, zatímco `isCompleted` až po definitivním skončení, úspěšném i zrušeném. Samotný příznak zrušení proto není potvrzení, že doběhl `finally`.
+## Timeout
 
-`withTimeout` omezí dobu bloku a při vypršení vyvolá `TimeoutCancellationException`; `withTimeoutOrNull` místo toho vrátí `null`. Takový limit je kooperativní a není náhradou timeoutu blokujícího síťového klienta. Potřebuje-li krátký úklid ve `finally` sám pozastavující operaci, lze ho uvážlivě obalit `withContext(NonCancellable)`. Tím se má dokončit nezbytný úklid, nikoli obejít zrušení celé dlouhé úlohy.
+- **`withTimeout`** - při vypršení vyvolá TimeoutCancellationException.
+- **`withTimeoutOrNull`** - při vlastním timeoutu vrátí null.
+- Timeout je kooperativní. Nenahrazuje automaticky timeout starého blokujícího síťového API.
 
-## Hranice chyby a hranice zrušení
-
-U dvou povinných částí jedné obrazovky může být správné, aby chyba jedné zrušila společný výsledek. U dvou nezávislých panelů naopak může dávat smysl zobrazit jeden úspěšný a druhý chybový. Tím se vysvětluje volba mezi běžným rodičovstvím a supervisorem: nejde o „lepší“ obecnou variantu, ale o vztah výsledků.
-
-Supervisor nepromění selhanou úlohu na úspěšnou. Její výjimku stále někdo musí zpracovat a převést do příslušného stavu. Podobně `join()` čeká na konec Jobu, ale nenahrazuje `await()` pro získání hodnoty Deferred. Výsledek, konec práce a propagace chyby jsou související, přesto odlišné věci.
-
-Při obecném `catch (Exception)` je potřeba neztratit `CancellationException`. Jinak může uživatel odejít z obrazovky, scope požádá o zrušení a kód ho omylem převede na „síťovou chybu“ nebo pokračuje v práci. Úklid má proběhnout, ale už nepotřebný výpočet se nemá pod záminkou ošetření chyby znovu rozbíhat bez jasného pravidla.
-
-## Otázky k procvičení
-
-Proč nestačí obalit samotné volání `launch` do `try/catch` a proč nepolykat zrušení?
+Při nahrazení starého hledání novým může být potřeba `cancelAndJoin`: novou práci spustím až po konci předchozí, včetně jejího úklidu.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 8, str. 44–45, 51–57. Doplňující upřesnění: [výjimky korutin](https://kotlinlang.org/docs/exception-handling.html).
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#26-asynchronn%C3%AD-zpracov%C3%A1n%C3%AD-job-%C5%BEivotn%C3%AD-cyklus-o%C5%A1et%C5%99en%C3%AD-v%C3%BDjimek)
 

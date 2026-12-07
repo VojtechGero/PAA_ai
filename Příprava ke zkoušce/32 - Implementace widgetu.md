@@ -2,31 +2,38 @@
 
 [← 31 - Widgety a jejich druhy](31%20-%20Widgety%20a%20jejich%20druhy.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [33 - Autentizace a AccountManager →](33%20-%20Autentizace%20a%20AccountManager.md)
 
-**Předtermín:** Tento okruh je podle aktuálního zadání vynechaný (otázky 31–35).
-
-Implementace klasického app widgetu propojuje **layout, metadata, receiver, aktualizaci a akce**. Nestačí vytvořit XML vzhled: systém musí znát provider, host musí dostat použitelný obsah a každá instance potřebuje správné údaje i chování.
+**Mimo předtermín** - podle zadání se otázky 31–35 na předtermínu nezkouší.
 
 ## Obsah
 
-- [1. Připravit vzhled podporovaný RemoteViews](32%20-%20Implementace%20widgetu.md#1-p%C5%99ipravit-vzhled-podporovan%C3%BD-remoteviews)
-- [2. Definovat AppWidgetProviderInfo](32%20-%20Implementace%20widgetu.md#2-definovat-appwidgetproviderinfo)
-- [3. Implementovat provider a aktualizaci všech požadovaných ID](32%20-%20Implementace%20widgetu.md#3-implementovat-provider-a-aktualizaci-v%C5%A1ech-po%C5%BEadovan%C3%BDch-id)
-- [4. Propojit provider a metadata v manifestu](32%20-%20Implementace%20widgetu.md#4-propojit-provider-a-metadata-v-manifestu)
-- [5. Zpracovat životní cyklus a konfiguraci](32%20-%20Implementace%20widgetu.md#5-zpracovat-%C5%BEivotn%C3%AD-cyklus-a-konfiguraci)
-- [6. Naplánovat obnovu a vyřešit interakce](32%20-%20Implementace%20widgetu.md#6-napl%C3%A1novat-obnovu-a-vy%C5%99e%C5%A1it-interakce)
-- [Glance a ověření výsledku](32%20-%20Implementace%20widgetu.md#glance-a-ov%C4%9B%C5%99en%C3%AD-v%C3%BDsledku)
-- [Otázky k procvičení](32%20-%20Implementace%20widgetu.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Co je potřeba propojit](32%20-%20Implementace%20widgetu.md#co-je-pot%C5%99eba-propojit)
+- [1. Layout v res/layout](32%20-%20Implementace%20widgetu.md#1-layout-v-reslayout)
+- [2. AppWidgetProviderInfo v res/xml](32%20-%20Implementace%20widgetu.md#2-appwidgetproviderinfo-v-resxml)
+- [3. AppWidgetProvider](32%20-%20Implementace%20widgetu.md#3-appwidgetprovider)
+- [4. Manifest](32%20-%20Implementace%20widgetu.md#4-manifest)
+- [5. Životní cyklus](32%20-%20Implementace%20widgetu.md#5-%C5%BEivotn%C3%AD-cyklus)
+- [6. Konfigurační Activity](32%20-%20Implementace%20widgetu.md#6-konfigura%C4%8Dn%C3%AD-activity)
+- [7. Obnova a interakce](32%20-%20Implementace%20widgetu.md#7-obnova-a-interakce)
+- [Glance a kontrola](32%20-%20Implementace%20widgetu.md#glance-a-kontrola)
 - [Zdroje](32%20-%20Implementace%20widgetu.md#zdroje)
 
-## 1. Připravit vzhled podporovaný RemoteViews
+## Co je potřeba propojit
 
-Do `res/layout/widget_note.xml` vložíme pouze podporované prvky. Například LinearLayout s TextView a tlačítkem Obnovit. ID prvků slouží jako cíle operací RemoteViews. Výchozí vzhled musí dávat smysl i před dokončením načítání.
+**Layout → metadata → provider v manifestu → aktualizace → akce.** Každá instance navíc potřebuje vlastní nastavení podle appWidgetId.
 
-RemoteViews nemá běžnou referenci na TextView. Použijeme například `setTextViewText(R.id.title, text)`, `setViewVisibility` nebo `setOnClickPendingIntent`. Nepodporovaný custom View či ConstraintLayout může vést k chybě načtení widgetu v launcheru.
+## 1. Layout v res/layout
 
-## 2. Definovat AppWidgetProviderInfo
+Vytvořím například `widget_note.xml` s podporovanými prvky RemoteViews. Výchozí stav má dávat smysl i před načtením dat.
 
-Soubor v `res/xml`, například `widget_note_info.xml`, určí počáteční layout, velikost, náhled, resize a obnovu. Zkrácený příklad:
+- ID prvků slouží jako cíle změn.
+- **`setTextViewText`** - nastavení textu.
+- **`setViewVisibility`** - viditelnost.
+- **`setOnClickPendingIntent`** - akce kliknutí.
+- Nepodporovaný custom View nebo ConstraintLayout může způsobit chybu načtení.
+
+## 2. AppWidgetProviderInfo v res/xml
+
+Metadata popisují layout, velikost, resize, náhled a periodickou obnovu.
 
 ```xml
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
@@ -40,9 +47,13 @@ Soubor v `res/xml`, například `widget_note_info.xml`, určí počáteční lay
     android:widgetCategory="home_screen" />
 ```
 
-Buňkové rozměry pomáhají novějším launcherům, starší používají rozměry v dp. Nula v `updatePeriodMillis` vypne tuto periodickou obnovu; neznamená zákaz aktualizace z aplikace. Její nejkratší podporovaný interval je **30 minut**, navíc s možným odkladem.
+- Buňky pomáhají novějším launcherům; starší používají rozměry v dp.
+- **UpdatePeriodMillis = 0** vypne tuto periodickou obnovu. Aplikace pořád může obsah aktualizovat sama.
+- Nejkratší podporovaný interval této obnovy je **30 minut**, s možným odkladem.
 
-## 3. Implementovat provider a aktualizaci všech požadovaných ID
+## 3. AppWidgetProvider
+
+Provider dědí z BroadcastReceiveru. Callbacky proto musí být krátké; dlouhou síť nebo disk předám pracovnímu mechanismu.
 
 ```kotlin
 class NoteWidgetProvider : AppWidgetProvider() {
@@ -67,9 +78,11 @@ class NoteWidgetProvider : AppWidgetProvider() {
 }
 ```
 
-Ukázka předpokládá existující layout a Activity. Request kód zde rozlišuje instance PendingIntentu. Dlouhé načítání databáze nebo sítě do callbacku nepatří: provider dědí z BroadcastReceiveru a jeho obsluha má rychle skončit.
+Projdu všechna požadovaná ID. Request kód zde odlišuje PendingIntenty jednotlivých instancí. Ukázka předpokládá existující layout a Activity.
 
-## 4. Propojit provider a metadata v manifestu
+## 4. Manifest
+
+Uvnitř application propojím receiver s metadaty:
 
 ```xml
 <receiver android:name=".NoteWidgetProvider" android:exported="false">
@@ -81,35 +94,48 @@ Ukázka předpokládá existující layout a Activity. Request kód zde rozlišu
 </receiver>
 ```
 
-Zápis patří do `<application>`. Metadata mají přesné systémové jméno; bez propojení systém nezná konfiguraci widgetu. **Upřesnění prezentace:** u příslušných komponent s intent filtrem je nutná explicitní hodnota `exported`, nikoli vždy hodnota `true`. Systémové widgetové broadcasty mohou být doručeny i neexportovanému provideru. Viz [oficiální deklarace widgetového receiveru](https://developer.android.com/develop/ui/compose/glance/create-app-widget).
+Názvy systémové akce a metadata musí sedět. Explicitní exported neznamená povinně true; systémové widgetové broadcasty mohou dostat i neexportované providery. Viz [oficiální deklarace](https://developer.android.com/develop/ui/compose/glance/create-app-widget).
 
-## 5. Zpracovat životní cyklus a konfiguraci
+## 5. Životní cyklus
 
-`onEnabled` přichází při první instanci, `onUpdate` pro aktualizované instance, `onDeleted` pro odstraněná ID a `onDisabled` po odstranění poslední instance. `onAppWidgetOptionsChanged` oznamuje změny options včetně velikosti. `onReceive` v AppWidgetProvideru tyto akce rozděluje do callbacků; při vlastní obsluze necháváme proběhnout `super.onReceive`.
+- **`onEnabled`** - přidána první instance.
+- **`onUpdate`** - aktualizace předaných ID.
+- **`onDeleted`** - odstraněná ID; smažu jejich nastavení.
+- **`onDisabled`** - odstraněna poslední instance; mohu zrušit společnou obnovu.
+- **`onAppWidgetOptionsChanged`** - změny options včetně velikosti.
 
-Nastavení například zvoleného seznamu ukládáme podle **appWidgetId** a při smazání ho uklidíme. Volitelná konfigurační Activity dostane ID v Intentu. Začne s výsledkem `RESULT_CANCELED`, po potvrzení uloží volby, **sama provede první aktualizaci**, vrátí `RESULT_OK` s ID a skončí. U běžné povinné počáteční konfigurace se nelze spoléhat na úvodní `onUpdate` místo tohoto kroku.
+`onReceive` rozděluje systémové události do callbacků. Při vlastní obsluze nechám proběhnout `super.onReceive`.
 
-## 6. Naplánovat obnovu a vyřešit interakce
+## 6. Konfigurační Activity
 
-Kliknutí může otevřít Activity nebo přes explicitní broadcast zadat vlastní akci. Příjemce ověří action a ID. Pro aktualizaci po změně dat lze vytvořit RemoteViews přímo z odpovídající pracovní vrstvy. Pravidelné stahování je vhodné zadat **WorkManageru**, jehož periodická práce má minimální interval 15 minut a může být odložena. Unikátní plán zamezí založení stejné periodické práce pro každou instanci; po zániku poslední instance ho lze zrušit.
+1. Získat appWidgetId z Intentu.
+2. Výchozí výsledek nastavit na RESULT_CANCELED.
+3. Uživatel zvolí například město nebo seznam.
+4. Uložit nastavení podle ID.
+5. **Provést první aktualizaci.** U běžné povinné počáteční konfigurace ji nelze nechat na úvodním onUpdate.
+6. Vrátit RESULT_OK s ID a dokončit Activity.
 
-U kolekčního widgetu klasický přístup používá **RemoteViewsService a RemoteViewsFactory**. Host získává řádky přes `getViewAt`; klikání může kombinovat PendingIntent template a fill-in data položky. Existují i novější mechanismy kolekcí. Důležité je oddělit data jednotlivých instancí a nezaměnit identitu Intentů pouze s jejich extras.
+Nastavení musí být persistentní - instance receiveru a její proměnné nemusí přežít proces.
 
-## Glance a ověření výsledku
+## 7. Obnova a interakce
 
-V Glance tvoří obsah `GlanceAppWidget`, systémové události zpracuje `GlanceAppWidgetReceiver` a stav lze uchovat pomocí jeho stavového API. Po změně dat se vyvolá `update` nebo `updateAll`; nejde o automaticky trvale živou Compose obrazovku.
+- Kliknutí může otevřít Activity nebo poslat explicitní broadcast.
+- Příjemce ověří action a ID instance.
+- Po změně dat vytvořím nové RemoteViews a předám je manageru.
+- **WorkManager** může řešit pravidelnou síťovou obnovu; periodická práce má minimum 15 minut a může být odložená.
+- Unikátní plán zabrání založení stejné obnovy pro každou instanci.
 
-Ověříme přidání dvou různě nastavených instancí, resize, odstranění a návrat po zániku procesu. Pro diagnostiku pomůže `adb shell dumpsys appwidget` a Logcat. Pokud se zobrazuje chyba načtení, kontrolujeme podporované třídy layoutu, resources, manifest a metadata. Obnova z persistentních dat je důležitější než spoléhání na proměnné poslední instance receiveru.
+U kolekcí klasický přístup používá **RemoteViewsService / RemoteViewsFactory**, řádky přes `getViewAt`, klikání přes PendingIntent template a fill-in data.
 
-## Otázky k procvičení
+## Glance a kontrola
 
-Jaké soubory a deklarace musí být propojené? Kdo provede první update po konfiguraci? Proč není WorkManager přesný patnáctiminutový časovač?
+GlanceAppWidget popisuje obsah, GlanceAppWidgetReceiver přijímá události. Po změně dat volám update nebo updateAll.
+
+Ověřím dvě různě nastavené instance, resize, smazání a návrat po zániku procesu. Diagnostika: Logcat a `adb shell dumpsys appwidget`. Chybu načtení hledám v podporovaných třídách layoutu, resources, manifestu a metadatech.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 12, str. 9–28, 30–44. Upřesnění exportu receiveru: odkazovaná oficiální dokumentace.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](32%20-%20Implementace%20widgetu.md#32-widgety-kroky-pot%C5%99ebn%C3%A9-pro-implementaci)
 

@@ -2,70 +2,89 @@
 
 [← 17 - Service princip a životní cyklus](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [19 - Notifikace a PendingIntent →](19%20-%20Notifikace%20a%20PendingIntent.md)
 
-Službu lze **spustit požadavkem** nebo se k ní **připojit jako klient**. Started služba přijímá Intenty v `onStartCommand`; bound služba vystavuje rozhraní v `onBind`. Jeden objekt služby může současně obsluhovat oba způsoby.
-
 ## Obsah
 
-- [Start a důležité metody](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#start-a-d%C5%AFle%C5%BEit%C3%A9-metody)
-- [Vazba na Activity](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#vazba-na-activity)
-- [Asynchronní připojení a cesta výsledku zpět](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#asynchronn%C3%AD-p%C5%99ipojen%C3%AD-a-cesta-v%C3%BDsledku-zp%C4%9Bt)
-- [StartId, flags a návrat popisují různé věci](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#startid-flags-a-n%C3%A1vrat-popisuj%C3%AD-r%C5%AFzn%C3%A9-v%C4%9Bci)
-- [Otázky k procvičení](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Spuštění a ukončení](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#spu%C5%A1t%C4%9Bn%C3%AD-a-ukon%C4%8Den%C3%AD)
+- [onCreate a onStartCommand](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#oncreate-a-onstartcommand)
+- [Návratové hodnoty onStartCommand](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#n%C3%A1vratov%C3%A9-hodnoty-onstartcommand)
+- [Flags a startId](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#flags-a-startid)
+- [Připojení Activity](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#p%C5%99ipojen%C3%AD-activity)
+- [onUnbind a onRebind](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#onunbind-a-onrebind)
+- [Binder a předání výsledků](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#binder-a-p%C5%99ed%C3%A1n%C3%AD-v%C3%BDsledk%C5%AF)
 - [Zdroje](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#zdroje)
 
-## Start a důležité metody
+## Spuštění a ukončení
 
-`startService(explicitIntent)` požádá o start tam, kde to systém dovolí. Pro foreground službu existuje `startForegroundService`; služba pak musí v systémovém limitu zavolat `startForeground` s notifikací.
+- **`startService(intent)`** - požadavek na start služby tam, kde to systém dovolí.
+- **`startForegroundService(intent)`** - start s očekáváním foreground režimu. Služba musí v systémovém limitu zavolat `startForeground` s notifikací.
+- **`stopService(intent)`** - zastavení z klienta.
+- **`stopSelf()`** - služba ukončí svou started činnost sama.
 
-`onCreate` připraví novou instanci. **`onStartCommand(intent, flags, startId)`** dostává jednotlivé požadavky a vrací způsob případné obnovy po ukončení procesu systémem.
+Službu oslovuju explicitním Intentem. Stejná instance může přijmout více startů.
 
-| Návratová konstanta | Smysl |
-| --- | --- |
-| `START_NOT_STICKY` | Bez dalších požadavků službu běžně znovu nevytvářet. |
-| `START_STICKY` | Pokusit se službu obnovit; při obnově může být Intent `null`. |
-| `START_REDELIVER_INTENT` | Pokusit se o obnovu a znovudoručení nedokončeného Intentu. |
+## onCreate a onStartCommand
 
-Tyto hodnoty nejsou záruka dokončení. Vstupní **`flags`** popisují okolnosti doručení: `START_FLAG_REDELIVERY` znovudoručení a `START_FLAG_RETRY` opakovaný pokus. **`startId`** identifikuje požadavek. `stopSelf(startId)` pomáhá zabránit zastavení služby kvůli dokončení staršího požadavku, když už přišel novější.
+- **`onCreate()`** - příprava nové instance, jednou pro její vznik.
+- **`onStartCommand(intent, flags, startId)`** - každý startovací požadavek.
+- **Intent** - co se má provést a s jakými daty.
+- **Flags** - okolnosti doručení požadavku.
+- **StartId** - identifikátor startovacího požadavku.
+- **Návratová konstanta** - jak se systém má pokusit službu obnovit po ukončení procesu.
 
-## Vazba na Activity
+## Návratové hodnoty onStartCommand
+
+- **`START_NOT_STICKY`** - bez dalších požadavků službu běžně znovu nevytvářet.
+- **`START_STICKY`** - pokusit se službu obnovit; při obnově může být Intent `null`.
+- **`START_REDELIVER_INTENT`** - pokusit se o obnovu a znovudoručení nedokončeného Intentu.
+
+Nejde o záruku dokončení úlohy. Znovudoručená operace se může provést opakovaně.
+
+Příklad: „nastav hlasitost na 30 %“ lze opakovat bez dalšího zvýšení. „Přičti jednu objednávku“ by při opakování mohlo vytvořit duplicitu; potřebuji identitu operace a kontrolu výsledku.
+
+## Flags a startId
+
+- **`START_FLAG_REDELIVERY`** - znovudoručení Intentu.
+- **`START_FLAG_RETRY`** - opakovaný pokus.
+- **`stopSelf(startId)`** - zastaví službu jen při odpovídajícím nejnovějším startu. Dokončení staršího požadavku tak nemusí zastavit novější práci.
+
+`START_STICKY` je návrat z callbacku, `START_FLAG_RETRY` vstupní okolnost a `BIND_AUTO_CREATE` příznak připojení. Každý patří do jiné části API.
+
+## Připojení Activity
+
+**Bound služba poskytuje rozhraní přes IBinder.** Klient používá ServiceConnection.
 
 ```text
 Activity: bindService(intent, connection, BIND_AUTO_CREATE)
 Service:  onBind(intent) → IBinder
 Activity: onServiceConnected(name, binder)
-          ... volání rozhraní služby ...
+          používání rozhraní
 Activity: unbindService(connection)
 ```
 
-**ServiceConnection** informuje klienta o spojení. Pro lokální službu může vlastní Binder zpřístupnit její metody; mezi procesy je potřeba odpovídající IPC rozhraní. Samotné volání lokální metody přes Binder z něj neudělá asynchronní práci.
+- Připojení je asynchronní. Službu používám až po `onServiceConnected`.
+- **`BIND_AUTO_CREATE`** - umožní vytvoření služby pro vazbu. Nenahrazuje started požadavek a samo nevolá `onStartCommand`.
+- **`onServiceDisconnected`** - neočekávaná ztráta spojení; ne potvrzení běžného unbind.
+- Bind a unbind páruju podle potřebné životnosti klienta.
 
-Připojení je nutné párovat s odpojením, například podle viditelnosti Activity. `onServiceDisconnected` slouží pro neočekávanou ztrátu spojení, ne jako potvrzení vlastního `unbindService`. Pokud je služba zároveň started, odpojení posledního klienta samo o sobě její started život neukončí.
+## onUnbind a onRebind
 
-## Asynchronní připojení a cesta výsledku zpět
+`onUnbind` přijde po odpojení všech klientů. Pokud služba dál žije a metoda vrátí `true`, další připojení může vyvolat `onRebind`.
 
-Po `bindService` ještě nemusí být služba dostupná. Ovládací prvky klienta mají počkat na **`onServiceConnected`**, případně do té doby zobrazit nepřipravený stav. `BIND_AUTO_CREATE` může vytvořit instanci služby, ale nepředstavuje started požadavek a nevolá místo něj `onStartCommand`.
+Started služba může pokračovat bez klienta. Naopak odpojení posledního klienta u čistě bound služby běžně vede k jejímu zániku.
 
-`onUnbind` oznamuje odpojení všech klientů. Pokud služba dále žije a `onUnbind` vrátí `true`, další připojení může vést do `onRebind`. Běžný lokální Binder předává reference jen v rámci stejného procesu; pro oddělené procesy potřebujeme IPC, například AIDL nebo Messenger.
+## Binder a předání výsledků
 
-Zpátky do Activity lze stav předat listenerem nebo StateFlow. Listener je nutné odregistrovat, aby služba nedržela zaniklou Activity. Jinou možností je sdílené repository: služba zapisuje do databáze a obrazovka pozoruje stejné údaje. Ve službě je také nutné spravovat vlastní pracovní scope a při řádném zániku zrušit jeho úlohy.
+- **Lokální Binder** - zpřístupní metody ve stejném procesu. Volání samo o sobě není asynchronní.
+- **Mezi procesy** - potřebuju IPC, například AIDL nebo Messenger.
+- **Stav zpět do UI** - listener, StateFlow nebo sdílená databáze pozorovaná obrazovkou.
+- Listener odregistruju, aby služba nedržela starou Activity.
+- Pracovní scope služby zruším při řádném ukončení.
 
-## StartId, flags a návrat popisují různé věci
-
-`startId` identifikuje konkrétní startovací požadavek. `flags` říká, za jakých okolností byl požadavek doručen. Návratová konstanta z `onStartCommand` dává systému instrukci pro případnou obnovu. Zaměnit tyto tři role znamená například očekávat, že `START_STICKY` je příznak předávaný do `bindService`, přestože jde o úplně jinou část API.
-
-Při znovudoručení může být stejná operace provedena znovu. U akce „nastav hlasitost na 30 %“ je opakování přirozeně jiné než u „zvyš počet objednávek o jedna“. Pokud znovudoručení nesmí vytvořit duplicitu, musí návrh znát identitu operace a uložený výsledek. Restart režim sám tuto aplikační logiku nezařídí.
-
-Také Binder připojení není vlastnictví started části služby. Klient může ukončit spojení a služba dál běží; naopak pouhé navázání nemusí spustit činnost očekávanou v `onStartCommand`. Při návrhu se proto zvlášť popisuje spuštění práce, vystavení rozhraní, odběr stavu a podmínka definitivního ukončení.
-
-## Otázky k procvičení
-
-Jaký je rozdíl mezi návratem `START_STICKY`, parametrem `flags` a příznakem `BIND_AUTO_CREATE`?
+Samostatně řeším start práce, připojení klienta, odběr výsledků a podmínku ukončení.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 7, str. 23–29.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#18-service-metody-spou%C5%A1t%C4%9Bn%C3%AD-n%C3%A1vratov%C3%A9-hodnoty-flags-vazba-na-activity)
 

@@ -2,24 +2,30 @@
 
 [← 18 - Service metody spouštění a vazba na Activity](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [20 - Broadcast →](20%20-%20Broadcast.md)
 
-**Notifikace** sděluje informaci mimo vlastní obrazovku aplikace, například dokončené stažení nebo novou zprávu. Spravuje ji systém a uživatel může její zobrazování omezit. Notifikace může obsahovat akci, která otevře konkrétní detail aplikace.
-
 ## Obsah
 
+- [Notifikace](19%20-%20Notifikace%20a%20PendingIntent.md#notifikace)
 - [Postup vytvoření](19%20-%20Notifikace%20a%20PendingIntent.md#postup-vytvo%C5%99en%C3%AD)
-- [Co je PendingIntent](19%20-%20Notifikace%20a%20PendingIntent.md#co-je-pendingintent)
+- [NotificationChannel](19%20-%20Notifikace%20a%20PendingIntent.md#notificationchannel)
 - [Priorita a importance](19%20-%20Notifikace%20a%20PendingIntent.md#priorita-a-importance)
-- [Kanál, obsah a opakovaná aktualizace](19%20-%20Notifikace%20a%20PendingIntent.md#kan%C3%A1l-obsah-a-opakovan%C3%A1-aktualizace)
-- [Proč se dva různé detaily mohou otevřít stejně](19%20-%20Notifikace%20a%20PendingIntent.md#pro%C4%8D-se-dva-r%C5%AFzn%C3%A9-detaily-mohou-otev%C5%99%C3%ADt-stejn%C4%9B)
-- [Otázky k procvičení](19%20-%20Notifikace%20a%20PendingIntent.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [PendingIntent](19%20-%20Notifikace%20a%20PendingIntent.md#pendingintent)
+- [Identita PendingIntentu](19%20-%20Notifikace%20a%20PendingIntent.md#identita-pendingintentu)
+- [Průběh a podoba obsahu](19%20-%20Notifikace%20a%20PendingIntent.md#pr%C5%AFb%C4%9Bh-a-podoba-obsahu)
 - [Zdroje](19%20-%20Notifikace%20a%20PendingIntent.md#zdroje)
+
+## Notifikace
+
+**Informace zobrazená systémem mimo vlastní obrazovku aplikace.** Například nová zpráva, průběh stahování nebo probíhající přehrávání.
+
+Může mít text, obrázek, průběh a akce. Uživatel její zobrazování nebo zvuk může omezit.
 
 ## Postup vytvoření
 
-1. Od API 26 vytvořit **NotificationChannel** se stabilním ID a významem pro uživatele.
-2. Tam, kde je vyžadováno, získat runtime oprávnění `POST_NOTIFICATIONS` zavedené v API 33.
-3. Připravit obsah, malou ikonu a případný PendingIntent.
-4. Sestavit notifikaci a předat ji správci přes `notify(id, notification)`.
+1. Od API 26 vytvořit **NotificationChannel**.
+2. Kde je potřeba, získat runtime souhlas **POST_NOTIFICATIONS** zavedený v API 33.
+3. Připravit malou ikonu, obsah a případné akce.
+4. Sestavit notifikaci builderem.
+5. Zobrazit ji přes `notify(id, notification)`.
 
 ```kotlin
 val openDetail = Intent(context, DetailActivity::class.java)
@@ -31,51 +37,65 @@ val pending = PendingIntent.getActivity(
 val notification = NotificationCompat.Builder(context, "messages")
     .setSmallIcon(R.drawable.ic_notification)
     .setContentTitle("Nová poznámka")
-    .setContentText("Klepnutím otevřeš detail.")
+    .setContentText("Otevřít detail")
     .setContentIntent(pending)
     .setAutoCancel(true)
     .build()
-// Po vytvoření kanálu a ověření oprávnění:
 NotificationManagerCompat.from(context).notify(7, notification)
 ```
 
-Ukázka vynechává vytvoření kanálu a žádost o oprávnění. Stejné ID notifikaci aktualizuje, jiné ID vytvoří další. `cancel(id)` ji odstraní.
+Ukázka předpokládá existující kanál `messages` a potřebné oprávnění. Stejné ID notifikaci aktualizuje, jiné ID vytvoří další. `cancel(id)` ji odstraní.
 
-## Co je PendingIntent
+## NotificationChannel
 
-**PendingIntent** je systémem spravovaný token pro pozdější provedení připravené akce s oprávněními svého tvůrce. Systém ho může spustit po kliknutí, i když původní proces aplikace už neběží. `getActivity`, `getService` a `getBroadcast` určují typ akce.
+**Kanál = druh upozornění**, například zprávy nebo dokončená stahování.
 
-`FLAG_IMMUTABLE` omezuje úpravy jiným příjemcem tokenu. `FLAG_UPDATE_CURRENT` umožní tvůrci aktualizovat extras existujícího tokenu. Samotná odlišná extras obecně nevytvářejí jinou identitu PendingIntentu; rozlišit ho lze například request kódem nebo datovým URI.
+- Má stabilní ID a název pro uživatele.
+- Nevytvářím nový kanál pro každou zprávu.
+- Uživatel může upravit důležitost, zvuk nebo kanál vypnout.
+- Opětovné vytvoření stejného kanálu nepřepíše uživatelovu volbu.
 
 ## Priorita a importance
 
-Na starších systémech má význam priorita konkrétní notifikace. Od API 26 rozhoduje především **importance kanálu**, které ovlivňuje vyrušení, zvuk a další chování. Nastavení může změnit uživatel; aplikace nemůže předpokládat, že každé `notify` skutečně vyvolá zvuk nebo viditelné upozornění.
+- **Starší systémy** - důležitá je priorita konkrétní notifikace.
+- **Od API 26** - způsob vyrušení určuje hlavně **importance kanálu**.
+- Zvýšení priority builderu neobejde nízkou importance nebo uživatelovo vypnutí upozornění.
+- Správný obsah builderu nenahradí chybějící kanál ani oprávnění.
 
-## Kanál, obsah a opakovaná aktualizace
+Volání `notify` proto nezaručuje zvuk nebo viditelné vyrušení za každých okolností.
 
-Kanál odpovídá druhu upozornění, například zprávám nebo dokončeným stahováním. Nevytváříme nový kanál pro každou jednotlivou zprávu. Jeho vytvoření se stejným ID lze opakovat, ale aplikace tím nepřepíše uživatelovu volbu důležitosti nebo zvuku. Proto mají kanály mít stabilní a srozumitelný význam.
+## PendingIntent
 
-U stahování opakovaně posíláme notifikaci se stejným ID a měníme **`setProgress(max, progress, false)`**. `setOnlyAlertOnce(true)` omezí opakované vyrušení při průběžných změnách. Po dokončení lze průběh odstranit a nabídnout otevření souboru. `BigTextStyle`, `BigPictureStyle` nebo `MessagingStyle` určují podobu rozbaleného obsahu.
+**Systémový token pro pozdější provedení připravené akce s oprávněními tvůrce.** Například systém po kliknutí otevře detail i tehdy, když původní proces už neběží.
 
-Kliknutí na celé upozornění a jeho tlačítka mohou mít různé PendingIntenty. Tlačítko Pozastavit například pošle broadcast, zatímco obsah otevře Activity. Pro přímou odpověď může systém potřebovat **mutable** PendingIntent; u běžného otevření detailu je vhodná neměnná varianta. Příznaky proto vybíráme podle skutečné potřebné akce.
+- **`getActivity`** - otevření Activity.
+- **`getService`** - požadavek službě.
+- **`getBroadcast`** - broadcast receiveru.
+- **`FLAG_IMMUTABLE`** - příjemce tokenu nemůže běžně upravovat připravenou akci.
+- **`FLAG_UPDATE_CURRENT`** - tvůrce může aktualizovat extras existujícího tokenu.
 
-## Proč se dva různé detaily mohou otevřít stejně
+Pro některé akce, například přímou odpověď, může být potřeba mutable varianta.
 
-Představ si dvě notifikace, každá pro jinou poznámku. Pokud jejich PendingIntenty mají shodnou identitu a liší se jen extras, systém je může chápat jako stejný token. `FLAG_UPDATE_CURRENT` pak přepíše extras a obě upozornění mohou otevřít poslední poznámku. Řešením je rozlišit identitu akce například request kódem nebo vhodným datovým URI.
+## Identita PendingIntentu
 
-**ID notifikace a identita PendingIntentu jsou odlišné mechanismy.** Různá ID zobrazí dvě upozornění, ale sama ještě nezaručují dvě nezávislé cílové akce. Obráceně lze jednou notifikací zobrazovat průběh a postupně aktualizovat její obsah se stejným ID.
+**Různá extras sama obecně nevytvoří jiný token.** Identitu odliším například request kódem nebo datovým URI.
 
-Vytvoření kanálu, získání oprávnění a sestavení obsahu představují další samostatné kroky. Správný builder neopraví neexistující kanál a zvýšení priority neobejde uživatelovo vypnutí upozornění. Kliknutí také není jediný způsob odstranění: uživatel může upozornění odsunout a aplikace ho může zrušit programově. Důležitá data proto nesmějí existovat jen uvnitř právě zobrazené notifikace.
+Příklad chyby: dvě notifikace pro různé poznámky mají stejný token, liší se jen extra `noteId`. Aktualizace tokenu přepíše ID a obě pak otevřou poslední poznámku.
 
-## Otázky k procvičení
+**ID notifikace** určuje, které upozornění se aktualizuje. **Identita PendingIntentu** určuje připravenou akci. Různá ID upozornění sama různé akce nezaručují.
 
-Proč nestačí na novém Androidu zvýšit prioritu builderu, když má kanál nízkou importance?
+## Průběh a podoba obsahu
+
+- `setProgress(...)` - stav stahování.
+- `setOnlyAlertOnce(true)` - omezí opakované vyrušení při aktualizaci.
+- `BigTextStyle`, `BigPictureStyle`, `MessagingStyle` - rozbalený obsah.
+- Kliknutí na obsah a akční tlačítko mohou mít různé PendingIntenty.
+
+Uživatel může notifikaci odstranit. Důležitá data proto uchovávám i v aplikaci, ne pouze v upozornění.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 7, str. 35–42.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](19%20-%20Notifikace%20a%20PendingIntent.md#19-notifikace-vytvo%C5%99en%C3%AD-pendingintent-priority)
 

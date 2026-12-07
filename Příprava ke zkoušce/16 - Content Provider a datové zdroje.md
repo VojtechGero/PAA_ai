@@ -2,38 +2,65 @@
 
 [← 15 - Content Provider Resolver a UriMatcher](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [17 - Service princip a životní cyklus →](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md)
 
-ContentProvider odděluje **veřejné rozhraní dat** od jejich vnitřního uložení. Klient používá content URI a operace resolveru, zatímco provider může uvnitř pracovat se SQLite, Room, soubory nebo jiným zdrojem.
-
 ## Obsah
 
-- [Cesta požadavku](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#cesta-po%C5%BEadavku)
-- [Manifest a ochrana přístupu](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#manifest-a-ochrana-p%C5%99%C3%ADstupu)
-- [Oznámení změn](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#ozn%C3%A1men%C3%AD-zm%C4%9Bn)
-- [Jak přeložit požadavek na databázovou operaci](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#jak-p%C5%99elo%C5%BEit-po%C5%BEadavek-na-datab%C3%A1zovou-operaci)
-- [Klientský dotaz na konkrétním příkladu](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#klientsk%C3%BD-dotaz-na-konkr%C3%A9tn%C3%ADm-p%C5%99%C3%ADkladu)
-- [Otázky k procvičení](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Provider jako rozhraní ke zdroji](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#provider-jako-rozhran%C3%AD-ke-zdroji)
+- [Metody ContentProvideru](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#metody-contentprovideru)
+- [Parametry dotazu](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#parametry-dotazu)
+- [Klientský dotaz](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#klientsk%C3%BD-dotaz)
+- [Deklarace a ochrana přístupu](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#deklarace-a-ochrana-p%C5%99%C3%ADstupu)
+- [Oznámení změny](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#ozn%C3%A1men%C3%AD-zm%C4%9Bny)
+- [Souběžné požadavky](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#soub%C4%9B%C5%BEn%C3%A9-po%C5%BEadavky)
 - [Zdroje](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#zdroje)
 
-## Cesta požadavku
+## Provider jako rozhraní ke zdroji
+
+**Klient zná URI a operace, provider zná skutečné uložení.** Uvnitř může být SQLite, Room, soubory nebo jiný zdroj.
 
 ```text
-Klient → ContentResolver → ContentProvider → konkrétní úložiště
-Klient ← Cursor / URI / počet změněných řádků ← Provider
+Klient → ContentResolver → ContentProvider → úložiště
+Klient ← Cursor / URI / počet změněných řádků
 ```
 
-Provider dědí z `ContentProvider` a implementuje základní metody:
+Změna interní databáze nemusí změnit veřejné rozhraní provideru. Klient se dál řídí stejným kontraktem.
 
-| Metoda | Úloha a výsledek |
-| --- | --- |
-| `onCreate` | Inicializace provideru. |
-| `query` | Výběr dat; vrací Cursor. |
-| `insert` | Vložení; při úspěchu vrací URI nového záznamu. |
-| `update`, `delete` | Změna nebo odstranění; vrací počet ovlivněných řádků. |
-| `getType` | MIME typ dat adresovaných URI. |
+## Metody ContentProvideru
 
-`query` může přijmout **projection** pro výběr sloupců, podmínku s argumenty a řazení. Například položkové URI přeloží provider na dotaz s podmínkou podle ID. Pokud uvnitř používá Room, musí jeho objekty či dotazy přizpůsobit rozhraní provideru; klient stále očekává Cursor.
+- **`onCreate`** - inicializace; nemá dlouho blokovat hlavní vlákno.
+- **`query`** - čtení, vrací Cursor.
+- **`insert`** - vložení, při úspěchu vrací URI nové položky.
+- **`update` / `delete`** - vrací počet změněných nebo smazaných řádků.
+- **`getType`** - MIME typ adresovaných dat.
 
-## Manifest a ochrana přístupu
+Nula změněných řádků nemusí znamenat technickou chybu. Položka už například neexistuje.
+
+## Parametry dotazu
+
+- **URI** - kolekce nebo konkrétní položka.
+- **Projection** - které sloupce chci vrátit.
+- **Selection** - podmínka, například `title = ?`.
+- **SelectionArgs** - hodnoty parametrů podmínky.
+- **Sort order** - řazení výsledku.
+
+Provider rozpozná URI, vybere zdroj a sestaví operaci. U položkového URI přidá omezení podle ID. Zapisované hodnoty přebírá přes ContentValues a mapuje je na povolené sloupce.
+
+Pokud uvnitř používá Room, musí výsledek přizpůsobit rozhraní provideru - klient očekává Cursor, nikoli libovolný Kotlin objekt.
+
+## Klientský dotaz
+
+Pro seznam názvů stačí v projection sloupce `_id` a `title`. Není potřeba přenášet všechny velké sloupce.
+
+Postup:
+
+1. Získat ContentResolver a provést query mimo UI vlákno.
+2. Ověřit výsledek a projít Cursor přes `moveToNext`.
+3. Převést hodnoty na objekty pro další vrstvy.
+4. Cursor uzavřít, například přes `use`.
+5. Předat data do ViewModelu a zobrazit.
+
+Meziprocesová komunikace sama neudělá volání asynchronním. Čekání na provider nebo disk může blokovat volající vlákno.
+
+## Deklarace a ochrana přístupu
 
 ```xml
 <provider
@@ -42,39 +69,31 @@ Provider dědí z `ContentProvider` a implementuje základní metody:
     android:exported="false" />
 ```
 
-Zpřístupnění jiným aplikacím vyžaduje vědomě nastavit export, oprávnění nebo dočasné granty pro URI. Provider ověřuje i vstupní data, sloupce a povolené operace. Kdo smí číst, nemusí automaticky smět zapisovat.
+- Authority musí odpovídat URI.
+- Přístup jiných aplikací řeším exportem, oprávněními a případně dočasnými URI granty.
+- Právo číst nemusí znamenat právo zapisovat.
+- Provider ověřuje URI, sloupce, hodnoty a povolené operace.
+- Kontrola pouze v tlačítku vlastní Activity neochrání veřejné rozhraní.
 
-## Oznámení změn
+## Oznámení změny
 
-Po zápisu může provider zavolat `contentResolver.notifyChange(uri, null)`. Klient si přes **ContentObserver** zaregistruje zájem o změny a data znovu načte. U Cursoru lze nastavit notifikační URI, aby sledování odpovídalo konkrétním datům.
+Po úspěšném zápisu zavolá provider **`contentResolver.notifyChange(uri, null)`**.
 
-Dotazy mohou být pomalé, proto je klient nemá provádět na UI vlákně. Cursor musí po použití zavřít. Provider musí počítat se souběžnými požadavky a nesmí dlouho inicializovat své prostředky na hlavním vlákně.
+- Klient sleduje URI přes **ContentObserver**.
+- Cursor může mít nastavené notifikační URI.
+- Oznámení říká „data se mohla změnit“. Obvykle neposílá celý nový seznam.
+- Klient proto znovu provede dotaz.
+- Observer odregistruju, když už sledování nepotřebuju.
 
-## Jak přeložit požadavek na databázovou operaci
+Příklad: jiná aplikace přidá kontakt → provider oznámí změnu → naše aplikace znovu načte kontakty. Není potřeba znát, jaká databáze je uvnitř.
 
-Při `query` kolekce provider vybere tabulku, povolené sloupce, podmínku a řazení. Při položkovém URI přidá omezení podle ID. **Projection** je seznam vracených sloupců, **selection** podmínka a **selectionArgs** její parametry. Pokud klient potřebuje jen názvy, nemusí provider vracet všechny velké sloupce.
+## Souběžné požadavky
 
-Po úspěšném zápisu vzniká dvojice kroků: uložit změnu a **oznámit změněné URI**. Dotazovaný Cursor může mít nastavené notifikační URI a klientův ContentObserver díky tomu ví, co znovu načíst. Observer však obvykle nepřenáší celý nový seznam; oznámení znamená, že dříve načtený stav může být neaktuální.
-
-Implementace musí zvládat souběžná volání, například dva klienty měnící stejnou kolekci. Nestačí chránit jen obrazovku, ze které zápis vzniká. Systémová komunikace také automaticky neudělá klientovo volání asynchronním: čekání na IPC a disk stále může blokovat volající vlákno. Registraci observeru proto vážeme na životní cyklus a dotaz přesouváme mimo UI.
-
-## Klientský dotaz na konkrétním příkladu
-
-Klient pro seznam potřebuje třeba jen sloupce `_id` a `title`, proto je uvede v projection. Při procházení Cursoru ověří, že dotaz vrátil výsledek, posouvá se pomocí `moveToNext` a zdroje zavře přes `use`. Hodnoty může převést na vlastní datové objekty a ty předat ViewModelu. UI tak nemusí držet otevřený Cursor po celou dobu své existence.
-
-Při zápisu se `ContentValues` mapují na konkrétní sloupce zdroje. `insert` vrací URI nové položky, nikoli hotový objekt všech jejích dat. `update` a `delete` vracejí počet ovlivněných záznamů; nula nemusí být technické selhání, může znamenat, že daná položka už neexistovala.
-
-Přístupová práva a validace musí být u provideru, protože se mohou ozvat různí klienti. Kontrola pouze v tlačítku vlastní Activity nechrání veřejné datové rozhraní. Stejně je potřeba počítat se změnou dat mimo právě otevřenou obrazovku: jiný klient provede zápis, provider oznámí změnu a observer vyvolá nové načtení.
-
-## Otázky k procvičení
-
-Jak se klient dozví, že se data změnila, aniž by znal použitou databázi?
+Provider může obsluhovat více klientů současně. Datové operace a transakce proto řeším u zdroje, nikoli jen v jedné obrazovce. U více souvisejících změn musí návrh zabránit tomu, aby klient viděl neúplný výsledek.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 7, str. 13–19.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#16-content-provider--resolver-integrace-s-datov%C3%BDmi-zdroji)
 

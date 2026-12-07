@@ -2,75 +2,90 @@
 
 [← 01 - Platforma Android](01%20-%20Platforma%20Android.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [03 - Activity a životní cyklus →](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md)
 
-Android aplikaci netvoří jen jedna funkce `main`. Systém podle potřeby vytváří a spouští její **komponenty**. Může například otevřít obrazovku, doručit událost nebo zpřístupnit data jiné aplikaci.
-
 ## Obsah
 
-- [Čtyři základní komponenty](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#%C4%8Dty%C5%99i-z%C3%A1kladn%C3%AD-komponenty)
-- [K čemu slouží manifest](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#k-%C4%8Demu-slou%C5%BE%C3%AD-manifest)
+- [Základní komponenty](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#z%C3%A1kladn%C3%AD-komponenty)
+- [Komponenta, proces, vlákno, task](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#komponenta-proces-vl%C3%A1kno-task)
+- [AndroidManifest.xml](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#androidmanifestxml)
+- [Intent filtry a exported](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#intent-filtry-a-exported)
 - [Oprávnění](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#opr%C3%A1vn%C4%9Bn%C3%AD)
-- [Application a vstup do aplikace](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#application-a-vstup-do-aplikace)
-- [Jak spolu části spolupracují](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#jak-spolu-%C4%8D%C3%A1sti-spolupracuj%C3%AD)
-- [Otázky k procvičení](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Application a Context](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#application-a-context)
 - [Zdroje](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#zdroje)
 
-## Čtyři základní komponenty
+## Základní komponenty
 
-| Komponenta | Úloha a příklad |
-| --- | --- |
-| **Activity** | Vstupní bod pro interakci s uživatelem, například obrazovka detailu. |
-| **Service** | Činnost bez vlastního UI, například přehrávání hudby. |
-| **BroadcastReceiver** | Krátká reakce na oznámenou událost, například dokončení startu zařízení. |
-| **ContentProvider** | Poskytování dat přes jednotné rozhraní a URI, například kontakty. |
+**Komponenta = část aplikace, kterou umí Android samostatně vytvořit a spustit.** Aplikace proto nemá jen jeden vstup přes `main()`.
 
-Komponenta není totéž co proces nebo vlákno. Více komponent může běžet ve stejném procesu. Service si automaticky nevytvoří pracovní vlákno. **Task** je uživatelská posloupnost aktivit a jejich **back stack** umožňuje návrat tlačítkem Zpět.
+- **Activity** - obrazovka nebo kontejner obrazovek. Řeší interakci s uživatelem.
+- **Service** - činnost bez vlastního UI, například přehrávání hudby.
+- **BroadcastReceiver** - krátká reakce na událost, například oznámení od systému.
+- **ContentProvider** - zpřístupnění dat přes jednotné rozhraní a URI, například kontaktů.
 
-## K čemu slouží manifest
+Aplikace nemusí používat všechny čtyři. Pro databázi, kterou používá pouze vlastní aplikace, nemusím vytvářet ContentProvider.
 
-`AndroidManifest.xml` popisuje aplikaci pro systém. Obsahuje deklarace komponent, oprávnění, požadované funkce zařízení a metadata. Activity, Service a ContentProvider se deklarují v manifestu; receiver lze registrovat také za běhu.
+## Komponenta, proces, vlákno, task
+
+- **Komponenta** - co aplikace dělá a jak ji systém spouští.
+- **Proces** - běžící instance programu s vlastní pamětí. Více komponent může běžet ve stejném procesu.
+- **Vlákno** - vykonává kód uvnitř procesu. Service automaticky nevytvoří pracovní vlákno.
+- **Task** - posloupnost aktivit, mezi kterými uživatel prochází.
+- **Back stack** - zásobník aktivit v tasku. Tlačítko Zpět se běžně vrací k předchozí aktivitě.
+
+## AndroidManifest.xml
+
+**Popis aplikace pro Android.** Systém z něj zjistí, které komponenty existují a co aplikace potřebuje.
+
+Obsahuje hlavně:
+
+- Deklarace Activity, Service, ContentProvider a případně receiverů.
+- Požadovaná oprávnění.
+- Požadovaný hardware a další schopnosti zařízení.
+- Intent filtry, metadata a nastavení aplikace.
 
 ```xml
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application>
-        <activity android:name=".DetailActivity" android:exported="false" />
+        <activity android:name=".DetailActivity"
+            android:exported="false" />
     </application>
 </manifest>
 ```
 
-`<intent-filter>` popisuje akce, na které komponenta umí reagovat. `android:exported` určuje její vnější dostupnost. Filtr sám o sobě nepředstavuje zabezpečení přístupu.
+Deklarace pouze řekne systému, že komponenta existuje. Konkrétní činnost implementuju v Kotlinu; samotný zápis Service do manifestu ji nespustí.
+
+## Intent filtry a exported
+
+- **`<intent-filter>`** - na jaké požadavky komponenta reaguje, například otevření určitého typu odkazu.
+- **`android:exported`** - zda je komponenta dostupná ostatním aplikacím.
+- Filtr slouží k nalezení vhodné komponenty. Přístup chráním nastavením dostupnosti a oprávněními.
+- Spouštěcí Activity má typicky akci **`MAIN`** a kategorii **`LAUNCHER`**.
+
+Proces lze spustit také přes receiver, službu nebo provider. Ikona v launcheru tedy není jediný vstup do aplikace.
 
 ## Oprávnění
 
-`<uses-permission>` žádá použití oprávnění; `<permission>` definuje vlastní oprávnění. **Běžná oprávnění**, například `INTERNET`, nevyžadují runtime dialog. **Nebezpečná oprávnění**, například přístup ke kameře, vyžadují u odpovídajících verzí systému také souhlas za běhu.
+- **`<uses-permission>`** - aplikace chce použít oprávnění.
+- **`<permission>`** - aplikace definuje vlastní oprávnění pro ochranu svého rozhraní.
+- **Běžná oprávnění** - například `INTERNET`; bez potvrzovacího dialogu za běhu.
+- **Nebezpečná oprávnění** - například kamera; u příslušných verzí Androidu také runtime souhlas uživatele.
 
-Postup je ověřit oprávnění, v potřebném kontextu o ně požádat a ošetřit odmítnutí. Samotný řádek v manifestu neznamená, že uživatel přístup udělil. Aplikace má fungovat rozumně i při odmítnutí nebo pozdějším odebrání oprávnění.
+Postup: ověřit souhlas → požádat při použití funkce → ošetřit odmítnutí. Řádek v manifestu sám o sobě runtime souhlas nezajistí. Uživatel může oprávnění později odebrat.
 
-## Application a vstup do aplikace
+**`<uses-feature>`** říká, jaký hardware aplikace potřebuje. `required="false"` označuje volitelnou funkci. Dostupná kamera a oprávnění ji použít jsou dvě samostatné podmínky.
 
-Třída **Application** představuje prostředí celého procesu. Vlastní potomka lze uvést v `android:name` elementu `<application>` a využít ho pro inicializaci loggeru nebo sdílených závislostí. Její životnost není totéž co životnost konkrétní Activity. Data uložená jen v Application přesto zmizí se zánikem procesu; pro databázovou instanci je vhodný dlouhodobý `applicationContext`, který nedrží zaniklou obrazovku.
+## Application a Context
 
-Ikona aplikace v launcheru běžně míří na Activity s akcí **`MAIN`** a kategorií **`LAUNCHER`** v intent filtru. Nejde ale o jedinou cestu do procesu: systém může vstoupit také přes receiver, službu nebo provider. Android aplikace tedy nemusí mít vlastní spouštěcí obrazovku.
+**Application** - objekt společný pro běžící proces aplikace. Hodí se pro inicializaci závislostí nebo loggeru.
 
-`<uses-feature>` popisuje požadovaný hardware, například kameru. Atribut `required` určuje, zda je funkce pro aplikaci nezbytná. **Požadavek na zařízení a oprávnění k použití jsou různé věci**: přítomná kamera neznamená automatický souhlas uživatele s jejím použitím.
-
-## Jak spolu části spolupracují
-
-Například aplikace pro poznámky může mít Activity pro seznam, Service pro uživatelsky spuštěnou kontinuální činnost, receiver pro povolenou systémovou událost a provider pro zpřístupnění vybraných dat jiným aplikacím. Aplikace ovšem nemusí používat všechny čtyři typy. Pro soukromou databázi, ke které přistupuje jen vlastní UI, není potřeba vytvářet ContentProvider pouze proto, že ukládáme data.
-
-Manifest obsahuje **deklarace**, zatímco Kotlin implementuje **chování**. Deklarovaná služba se sama nerozběhne a položka oprávnění sama neprovede chráněnou operaci. Systém potřebuje vědět, kterou třídu může vytvořit, ale teprve konkrétní událost nebo požadavek vyvolá její callbacky.
-
-U žádosti o oprávnění nejprve posoudíme, zda lze funkci splnit jiným systémovým tokem. Výběr jednoho dokumentu může například proběhnout přes uživatelský výběr bez širokého přístupu k úložišti. Pokud přístup potřebujeme, požádáme o něj v okamžiku použití funkce a odmítnutí převedeme na srozumitelný stav UI. Oprávnění může být později odebráno, proto se dřívější souhlas nesmí považovat za trvalou konstantu.
-
-## Otázky k procvičení
-
-Jaký je rozdíl mezi deklarací komponenty, intent filtrem a oprávněním?
+- Žije déle než konkrétní Activity, ale zanikne s procesem.
+- Hodnoty v něm nejsou trvale uložená data.
+- **Context** umožňuje přístup k resources a systémovým službám.
+- Pro dlouhodobý objekt, například databázi, se hodí `applicationContext`. Reference na starou Activity by ji mohla zbytečně držet v paměti.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 3, str. 4–17, 38–56. Doplňující upřesnění: [základy komponent](https://developer.android.com/guide/components/fundamentals).
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#02-z%C3%A1kladn%C3%AD-komponenty-aplikace-manifest-opr%C3%A1vn%C4%9Bn%C3%AD)
 

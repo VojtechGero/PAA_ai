@@ -2,71 +2,95 @@
 
 [← 26 - Job životní cyklus a výjimky](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [28 - Retrofit →](28%20-%20Retrofit.md)
 
-Při výměně dat se klient a server domlouvají na **významu zpráv, formátu a přenosu**. Serializace převádí objekt na přenositelnou podobu a deserializace ho sestavuje zpět. Volba JSON sama o sobě ještě neurčuje architekturu API.
-
 ## Obsah
 
-- [Formáty](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#form%C3%A1ty)
-- [HTTP a REST](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#http-a-rest)
+- [Výměna dat](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#v%C3%BDm%C4%9Bna-dat)
+- [Datové formáty](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#datov%C3%A9-form%C3%A1ty)
+- [HTTP a HTTPS](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#http-a-https)
+- [REST](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#rest)
+- [HTTP metody](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#http-metody)
+- [Stavové kódy](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#stavov%C3%A9-k%C3%B3dy)
+- [Cache a větší kolekce](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#cache-a-v%C4%9Bt%C5%A1%C3%AD-kolekce)
 - [Další technologie](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#dal%C5%A1%C3%AD-technologie)
-- [Bezpečnost metody, cache a opakování požadavků](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#bezpe%C4%8Dnost-metody-cache-a-opakov%C3%A1n%C3%AD-po%C5%BEadavk%C5%AF)
-- [Význam dat je součástí dohody](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#v%C3%BDznam-dat-je-sou%C4%8D%C3%A1st%C3%AD-dohody)
-- [Otázky k procvičení](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#zdroje)
 
-## Formáty
+## Výměna dat
 
-**JSON** je běžný pro mobilní API: používá objekty, pole a jednoduché hodnoty. Datum potřebuje dohodnutou reprezentaci, například řetězec. **XML** používá elementy a atributy, podporuje jmenné prostory a schémata. **CSV** se hodí pro tabulkové exporty; **Protocol Buffers** nabízí binární formát se schématem.
+Klient a server se musí shodnout na **formátu, významu dat a způsobu přenosu**.
 
-Objekty na JSON mapují například kotlinx.serialization, Moshi nebo Gson. XML lze zpracovat jako celý strom přes **DOM**, událostmi přes **SAX** nebo postupným čtením přes **XmlPullParser**. Formát vybíráme podle protistrany, velikosti dat a potřebného schématu.
+- **Serializace** - objekt převedu na přenositelný zápis, například JSON.
+- **Deserializace** - z přijatého zápisu vytvořím objekt.
+- **Kontrakt API** - názvy polí, datové typy, povinné hodnoty a význam operací.
 
-## HTTP a REST
+JSON určuje zápis dat; REST určuje způsob návrhu rozhraní. Nejde o stejnou věc.
 
-HTTP používá požadavek a odpověď: metodu, URI, hlavičky, stavový kód a případné tělo. HTTPS přidává ochranu přenosu. **REST** je architektonický styl s prostředky identifikovanými URI, například `/notes/7`.
+## Datové formáty
 
-Principy REST zahrnují klient–server, bezstavovost požadavků, cacheovatelnost, jednotné rozhraní a vrstvy; doručování kódu je volitelné. Bezstavovost neznamená, že server nemá databázi, ale že požadavek nemá potřebovat zapamatovaný kontext předchozího požadavku.
+- **JSON** - objekty, pole a jednoduché hodnoty. Běžný pro mobilní API; datum potřebuje dohodnutý zápis.
+- **XML** - elementy, atributy, jmenné prostory a možnost schématu.
+- **CSV** - tabulkový export.
+- **Protocol Buffers** - binární formát se schématem.
 
-| Metoda | Typický význam |
-| --- | --- |
-| GET | Načtení prostředku. |
-| POST | Vytvoření nebo spuštění akce. |
-| PUT | Nahrazení reprezentace prostředku. |
-| PATCH | Částečná změna. |
-| DELETE | Odstranění. |
+JSON převádí například kotlinx.serialization, Moshi nebo Gson. XML lze číst přes DOM (celý strom v paměti), SAX (události) nebo XmlPullParser (postupné čtení).
 
-**Idempotentní** operace má při opakování stejný zamýšlený efekt: například PUT a DELETE; odpověď přitom nemusí být pokaždé stejná. POST obecně idempotentní není.
+`7`, `"7"`, `false` a `"false"` nejsou stejné typy. Chybějící pole, null a prázdný řetězec také mohou znamenat různé věci. Model musí odpovídat kontraktu.
 
-Kódy `200`, `201` a `204` vyjadřují úspěch; `400` chybný požadavek, `401` chybějící či neplatnou autentizaci, `403` odmítnutý přístup, `404` nenalezený prostředek a `5xx` chybu serveru. `Content-Type` popisuje tělo, `Accept` požadovaný formát odpovědi.
+## HTTP a HTTPS
+
+**HTTP = požadavek a odpověď.** Metoda, URI, hlavičky, případné tělo; odpověď navíc obsahuje stavový kód. HTTPS chrání přenos.
+
+- **Content-Type** - formát posílaného těla.
+- **Accept** - požadovaný formát odpovědi.
+- `204` může správně znamenat úspěch bez těla; klient nemůže vždy očekávat JSON.
+
+## REST
+
+**Architektonický styl s prostředky identifikovanými URI.** Například `/notes/7` označuje konkrétní poznámku.
+
+Principy: klient–server, bezstavové požadavky, cacheovatelnost, jednotné rozhraní, vrstvy; doručování kódu je volitelné.
+
+**Bezstavovost** - požadavek obsahuje potřebný kontext, nemá záviset na zapamatovaném předchozím požadavku. Server přesto může mít databázi.
+
+## HTTP metody
+
+- **GET** - načíst prostředek.
+- **POST** - vytvořit prostředek nebo spustit akci.
+- **PUT** - nahradit reprezentaci prostředku.
+- **PATCH** - částečná změna.
+- **DELETE** - odstranit prostředek.
+
+**Bezpečná metoda** má čtecí význam, například GET. **Idempotentní metoda** má při opakování stejný zamýšlený efekt, například PUT nebo DELETE.
+
+Opakované DELETE už podruhé nemusí vrátit stejný status; cílový stav je ale stále „prostředek odstraněn“. POST obecně idempotentní není - opakování po výpadku může vytvořit duplicitu.
+
+## Stavové kódy
+
+- **200** - úspěch; **201** - vytvořeno; **204** - úspěch bez těla.
+- **400** - chybný požadavek.
+- **401** - chybějící nebo neplatná autentizace.
+- **403** - přístup odmítnut.
+- **404** - nenalezeno.
+- **429** - příliš mnoho požadavků, případně Retry-After.
+- **5xx** - chyba serveru.
+
+## Cache a větší kolekce
+
+**ETag** označuje verzi reprezentace. Klient pošle `If-None-Match`; při `304 Not Modified` použije uložená data bez nového těla.
+
+Velký seznam rozdělím stránkováním. U změn schématu řeším povinná a nepovinná pole, výchozí hodnoty a chování při neznámých polích.
 
 ## Další technologie
 
-**SOAP** používá strukturované XML zprávy, **GraphQL** umožňuje výběr požadovaných dat, **gRPC** vzdálená volání často nad Protobuf a **WebSocket** obousměrnou komunikaci přes otevřené spojení.
+- **SOAP** - strukturované XML zprávy.
+- **GraphQL** - klient vybírá požadovaná data.
+- **gRPC** - vzdálená volání, často s Protobuf.
+- **WebSocket** - otevřené obousměrné spojení pro průběžnou komunikaci.
 
-## Bezpečnost metody, cache a opakování požadavků
-
-**Bezpečná HTTP metoda** má mít čtecí význam bez požadované změny stavu prostředku; například GET. **Idempotence** říká něco jiného: PUT může stav změnit, ale opakované stejné nahrazení má stejný zamýšlený efekt. Při výpadku po odeslání POST nemusí klient vědět, zda server už záznam vytvořil. Slepé opakování proto může vytvořit duplicitu.
-
-Pro cache server může vrátit **ETag**. Klient při dalším dotazu pošle `If-None-Match`; odpověď `304 Not Modified` dovolí použít uloženou reprezentaci bez opětovného přenosu těla. To šetří data i energii telefonu.
-
-Větší kolekce vyžadují stránkování a chyby mají mít strojově čitelný význam. Kód `429` například znamená omezení četnosti volání a může doprovázet `Retry-After`. Při změnách JSON schématu musí klient rozlišit povinná a nepovinná pole; serializátor může využít výchozí hodnoty nebo tolerovat neznámé položky, pokud to odpovídá kontraktu API.
-
-## Význam dat je součástí dohody
-
-JSON `{ "id": 7, "done": false }` obsahuje číslo a boolean. Řetězce `"7"` a `"false"` jsou jiné typy, i když vypadají podobně. Také chybějící pole, hodnota `null` a prázdný řetězec nemusejí znamenat totéž. Datová třída a serializátor proto musí odpovídat skutečnému kontraktu API včetně nepovinných hodnot.
-
-XML rozlišuje elementy, atributy a text. Dobře utvořený dokument musí správně uzavírat značky a mít platnou strukturu; teprve další validace vůči schématu určí, zda obsahuje požadované prvky a typy. DOM sestaví celý strom, zatímco SAX či Pull umožní průběžné zpracování s menší paměťovou stopou.
-
-REST k tomu přidává význam prostředků a operací, nikoli vlastní datové typy. Stejný prostředek může mít JSON i XML reprezentaci. Z požadavku proto čteme dohromady metodu, URI, hlavičky a tělo. Odpověď `204` bez těla může být naprosto správná, i když klient očekávající vždy JSON by ji chybně označil za vadnou serializaci.
-
-## Otázky k procvičení
-
-Proč REST není synonymum pro JSON a proč lze opakovat DELETE, i když druhá odpověď bude jiná?
+Volba závisí na protistraně a účelu. Jeden REST prostředek může mít JSON i XML reprezentaci.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 10, str. 4–32.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#27-v%C3%BDm%C4%9Bna-dat-doporu%C4%8Den%C3%A9-form%C3%A1ty-rest-a-dal%C5%A1%C3%AD-technologie)
 

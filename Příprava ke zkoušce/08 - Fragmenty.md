@@ -2,24 +2,35 @@
 
 [← 07 - ListView Adapter a ViewHolder](07%20-%20ListView%20Adapter%20a%20ViewHolder.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [09 - SAA a Jetpack Compose →](09%20-%20SAA%20a%20Jetpack%20Compose.md)
 
-**Fragment** je znovupoužitelná část UI a jeho chování, hostovaná v Activity. Umožňuje skládat obrazovku z částí a používat různé kombinace na telefonu a tabletu. Například seznam a detail jsou na telefonu dvě postupné obrazovky, na větším displeji mohou být vedle sebe.
-
 ## Obsah
 
-- [Vztah k Activity a správa fragmentů](08%20-%20Fragmenty.md#vztah-k-activity-a-spr%C3%A1va-fragment%C5%AF)
-- [Dva životní cykly](08%20-%20Fragmenty.md#dva-%C5%BEivotn%C3%AD-cykly)
-- [Obnova a transakce v praxi](08%20-%20Fragmenty.md#obnova-a-transakce-v-praxi)
-- [Jeden scénář se seznamem a detailem](08%20-%20Fragmenty.md#jeden-sc%C3%A9n%C3%A1%C5%99-se-seznamem-a-detailem)
-- [Otázky k procvičení](08%20-%20Fragmenty.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Fragment](08%20-%20Fragmenty.md#fragment)
+- [Vložení a FragmentManager](08%20-%20Fragmenty.md#vlo%C5%BEen%C3%AD-a-fragmentmanager)
+- [Životní cyklus](08%20-%20Fragmenty.md#%C5%BEivotn%C3%AD-cyklus)
+- [Fragment a jeho View mají jinou životnost](08%20-%20Fragmenty.md#fragment-a-jeho-view-maj%C3%AD-jinou-%C5%BEivotnost)
+- [Argumenty a komunikace](08%20-%20Fragmenty.md#argumenty-a-komunikace)
+- [Příklad seznam → detail → zpět](08%20-%20Fragmenty.md#p%C5%99%C3%ADklad-seznam--detail--zp%C4%9Bt)
 - [Zdroje](08%20-%20Fragmenty.md#zdroje)
 
-## Vztah k Activity a správa fragmentů
+## Fragment
 
-Fragment není samostatná systémová komponenta jako Activity a neotevírá se přímo přes `startActivity`. Hostitelská Activity poskytuje prostředí a kontejner, například `FragmentContainerView`. **FragmentManager** řídí transakce `add`, `replace` a `remove`. `addToBackStack` umožní transakci později vrátit tlačítkem Zpět.
+**Část UI a jeho chování vložená do Activity.** Umožňuje skládat obrazovky z menších částí a používat je v různém uspořádání.
 
-Parametry se předávají přes **arguments / Bundle**, aby je systém uměl obnovit. Konstruktor s vlastními povinnými argumenty by standardní obnovu komplikoval. Sdílený stav lze řešit ViewModelem hostitelské Activity, jednorázový výsledek přes Fragment Result API.
+Příklad: na telefonu je seznam a detail postupně za sebou, na tabletu mohou být vedle sebe.
 
-## Dva životní cykly
+Fragment potřebuje hostitele. Není samostatná systémová komponenta jako Activity a neotevírá se přes `startActivity()`.
+
+## Vložení a FragmentManager
+
+- **Activity** poskytne prostředí a kontejner, například `FragmentContainerView`.
+- **FragmentManager** spravuje fragmenty a provádí transakce.
+- **`add`** - přidání, **`replace`** - nahrazení, **`remove`** - odstranění.
+- **`addToBackStack`** - uloží transakci, aby ji šlo vrátit tlačítkem Zpět.
+- **`commit()`** - provedení naplánuje. Nové View nemusí existovat hned v následujícím řádku kódu.
+
+Při prvním vložení v `Activity.onCreate` kontroluju `savedInstanceState == null`. Po rotaci už fragmenty obnovuje správce; bez kontroly bych mohl přidat další kopii.
+
+## Životní cyklus
 
 ```text
 onAttach → onCreate → onCreateView → onViewCreated
@@ -27,7 +38,21 @@ onAttach → onCreate → onCreateView → onViewCreated
 → onPause → onStop → onDestroyView → onDestroy → onDetach
 ```
 
-Rozlišujeme život **objektu fragmentu** a jeho **View**. Fragment ponechaný na back stacku může existovat i po `onDestroyView`. Při návratu se jeho UI vytvoří znovu.
+- **`onAttach`** - připojení k hostiteli.
+- **`onCreate`** - příprava fragmentu.
+- **`onCreateView`** - vytvoření jeho UI.
+- **`onViewCreated`** - UI už existuje; nastavím binding, listenery a odběr dat pro obrazovku.
+- **`onDestroyView`** - zánik UI fragmentu.
+- **`onDestroy` / `onDetach`** - zánik objektu a odpojení.
+
+## Fragment a jeho View mají jinou životnost
+
+**Objekt fragmentu může existovat i po zničení svého View.** Například zůstane na back stacku a při návratu vytvoří nové UI.
+
+- Binding drží reference na konkrétní View.
+- V `onDestroyView` ho uvolním.
+- Pozorování dat pro UI navážu na **`viewLifecycleOwner`** - skončí se zánikem tohoto View.
+- Jinak by aktualizace mohla měnit neexistující obrazovku nebo držet staré prvky v paměti.
 
 ```kotlin
 override fun onDestroyView() {
@@ -36,35 +61,27 @@ override fun onDestroyView() {
 }
 ```
 
-Binding uložený ve fragmentu je nutné uvolnit se zánikem View. Pozorování dat, které mění UI, vážeme na `viewLifecycleOwner`, například `liveData.observe(viewLifecycleOwner)`. Jinak může aktualizace mířit do již zaniklé obrazovky a držet její prvky v paměti.
+## Argumenty a komunikace
 
-Fragment je vhodný pro modulární obrazovky a navigaci v klasickém UI. Samotné rozdělení do fragmentů však neřeší oddělení datové logiky: databáze nebo síť se stále typicky obsluhují přes další vrstvy.
+- **Arguments / Bundle** - vstupní hodnoty, které lze obnovit. Detail dostane například `noteId` a podle něj načte data.
+- Vlastní povinné parametry konstruktoru komplikují standardní obnovu fragmentu.
+- **Sdílený ViewModel Activity** - společný stav pro více fragmentů. Musí získat stejnou instanci.
+- **Fragment Result API** - jednorázový výsledek, například zvolená barva.
+- Přímé reference na jiné fragmenty jsou křehké: po obnově může existovat jiná instance.
 
-## Obnova a transakce v praxi
+## Příklad seznam → detail → zpět
 
-Při dynamickém vložení počátečního fragmentu v `Activity.onCreate` se často kontroluje **`savedInstanceState == null`**. Po rotaci totiž původní fragment obnovuje FragmentManager. Bez této podmínky bychom k obnovenému fragmentu přidali další a překryli je.
+1. Activity zobrazí fragment seznamu.
+2. Kliknutí předá ID položky do detailu.
+3. Správce nahradí seznam detailem a uloží transakci na back stack.
+4. View seznamu může zaniknout, jeho data zůstávají ve ViewModelu.
+5. Zpět vrátí transakci; seznam vytvoří nové View a znovu připojí odběr dat.
 
-Back stack fragmentů uchovává **transakce**, které lze obrátit. `replace` s `addToBackStack` například nahradí seznam detailem a návrat transakci vrátí. `commit()` provedení naplánuje, takže bezprostředně po jeho zavolání nemusí být nové View připravené. Nastavování UI proto patří do odpovídajícího callbacku fragmentu, zejména `onViewCreated`.
-
-Při komunikaci je důležité zvolit správného vlastníka. Dva fragmenty se sdíleným ViewModelem Activity musí získat **stejnou instanci**, nikoli každý svůj vlastní ViewModel. Jednorázový výsledek výběru barvy zase nevyžaduje trvale sdílený objekt. Přímé držení reference na jiný fragment vytváří vazbu na konkrétní instanci, která po obnově už nemusí existovat.
-
-## Jeden scénář se seznamem a detailem
-
-Activity nejprve vloží fragment seznamu. Po kliknutí na položku nahradí obsah detailem a transakci uloží na back stack. Fragment seznamu může zůstat zachovaný, jeho původní View však zanikne. Při návratu se vytvoří nový strom a znovu se nastaví listenery i pozorování dat. Data seznamu mohou mezitím zůstat v příslušném ViewModelu.
-
-Proto mají být **argumenty vstupem do fragmentu**, ne jediným uloženým výpočtem v jeho View. Detail dostane například `noteId` a podle něj načte aktuální data. Předání ID je menší a odolnější než předávání reference na objekt patřící jiné obrazovce. Při obnově procesu může systém fragment znovu sestavit právě z uložených argumentů.
-
-FragmentManager může být správce hostitelské Activity, nadřazeného fragmentu nebo vnořených fragmentů. Je důležité použít správnou úroveň: vnořený obsah může mít vlastní `childFragmentManager`, zatímco přechod mezi hlavními destinacemi řeší jejich společný správce či NavController. Vždy také platí, že callback doběhlý asynchronně musí respektovat, zda jeho cílové View ještě existuje.
-
-## Otázky k procvičení
-
-Jak může fragment stále existovat, když už neexistuje jeho View?
+Pro vnořené fragmenty slouží `childFragmentManager`. Vždy volím správného správce a před změnou UI po asynchronní práci respektuju životnost cílového View.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 5, str. 40, 43–51.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](08%20-%20Fragmenty.md#08-ui-fragmenty-pou%C5%BEit%C3%AD-asociace-s-activity)
 

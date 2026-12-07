@@ -2,81 +2,102 @@
 
 [← 28 - Retrofit](28%20-%20Retrofit.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [30 - SensorFramework events a manifest →](30%20-%20SensorFramework%20events%20a%20manifest.md)
 
-**Senzor převádí fyzikální jev na měření, se kterým pracuje aplikace.** Telefon tak může reagovat na pohyb, otočení nebo osvětlení. Pro správné použití nestačí jen získat čísla: musíme vědět, co znamenají, v jakých jsou jednotkách a vůči kterým osám platí.
-
 ## Obsah
 
-- [Rozdělení podle měřené veličiny](29%20-%20Senzory.md#rozd%C4%9Blen%C3%AD-podle-m%C4%9B%C5%99en%C3%A9-veli%C4%8Diny)
-- [Workflow od výběru po ukončení měření](29%20-%20Senzory.md#workflow-od-v%C3%BDb%C4%9Bru-po-ukon%C4%8Den%C3%AD-m%C4%9B%C5%99en%C3%AD)
-- [Význam měřených hodnot](29%20-%20Senzory.md#v%C3%BDznam-m%C4%9B%C5%99en%C3%BDch-hodnot)
-- [Souřadný systém zařízení a displeje](29%20-%20Senzory.md#sou%C5%99adn%C3%BD-syst%C3%A9m-za%C5%99%C3%ADzen%C3%AD-a-displeje)
+- [Senzor](29%20-%20Senzory.md#senzor)
+- [Rozdělení podle veličiny](29%20-%20Senzory.md#rozd%C4%9Blen%C3%AD-podle-veli%C4%8Diny)
+- [Hardware, virtuální senzor, sensor fusion](29%20-%20Senzory.md#hardware-virtu%C3%A1ln%C3%AD-senzor-sensor-fusion)
+- [Workflow měření](29%20-%20Senzory.md#workflow-m%C4%9B%C5%99en%C3%AD)
+- [Akcelerometr a gravitace](29%20-%20Senzory.md#akcelerometr-a-gravitace)
+- [Další jednotky](29%20-%20Senzory.md#dal%C5%A1%C3%AD-jednotky)
+- [Souřadný systém zařízení](29%20-%20Senzory.md#sou%C5%99adn%C3%BD-syst%C3%A9m-za%C5%99%C3%ADzen%C3%AD)
 - [Světová soustava a orientace](29%20-%20Senzory.md#sv%C4%9Btov%C3%A1-soustava-a-orientace)
-- [Otázky k procvičení](29%20-%20Senzory.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](29%20-%20Senzory.md#zdroje)
 
-## Rozdělení podle měřené veličiny
+## Senzor
 
-| Skupina | Příklady | Co měří nebo odhadují |
-| --- | --- | --- |
-| Pohybové | Akcelerometr, gyroskop, gravitace, lineární zrychlení, rotation vector | Zrychlení, úhlovou rychlost a orientaci. |
-| Prostředí | Světlo, tlak, okolní teplota, relativní vlhkost | Vlastnosti okolního prostředí. |
-| Polohové a orientační | Magnetometr a odhad orientace z kombinovaných měření | Magnetické pole a natočení zařízení. |
+**Převádí fyzikální jev na naměřené hodnoty.** Telefon díky tomu reaguje na pohyb, natočení nebo okolní světlo.
 
-Senzor přiblížení může hlásit vzdálenost nebo jen stav blízko/daleko. Zeměpisnou polohu získáváme přes **Location API**, například fused provider; GPS není běžný senzor obsluhovaný listenerem SensorManageru. Ne každé zařízení má všechny typy, proto je dostupnost součást návrhu funkce.
+U každé hodnoty musím vědět: **co měří, v jaké jednotce a vůči jakým osám**. Stejné číslo má u světla a akcelerometru jiný význam.
 
-**Hardwarový senzor** má fyzický měřicí prvek. **Virtuální senzor** vrací odvozenou veličinu. **Sensor fusion** spojuje několik vstupů: například gyroskop rychle reaguje na rotaci, ale integrací se hromadí drift; další senzory pomohou odhad dlouhodobě korigovat. Výsledek proto nemusí odpovídat samostatnému čipu stejného jména.
+## Rozdělení podle veličiny
 
-## Workflow od výběru po ukončení měření
+- **Pohybové** - akcelerometr, gyroskop, gravitace, lineární zrychlení, rotation vector.
+- **Prostředí** - světlo, tlak, okolní teplota, vlhkost.
+- **Polohové a orientační** - magnetometr a odhad orientace z kombinovaných měření.
+- **Přiblížení** - vzdálenost nebo jen stav blízko/daleko.
 
-1. Určíme potřebnou veličinu a přijatelné jednotky, přesnost a četnost.
-2. Získáme **SensorManager**, zjistíme dostupné senzory a zvolíme vhodný **Sensor**.
-3. Ošetříme chybějící hardware nebo připravíme náhradu se správným zpracováním.
-4. Přihlásíme listener, který přijímá **SensorEvent**.
-5. Zkontrolujeme typ měření, interpretujeme hodnoty, případně je filtrujeme a převedeme souřadnice.
-6. Výsledek zobrazíme či uložíme a po skončení potřeby měření listener odhlásíme.
+Zeměpisná poloha přes GPS nebo fused provider používá **Location API**. Není to běžný odběr přes SensorManager listener. Ne každý telefon má všechny senzory.
+
+## Hardware, virtuální senzor, sensor fusion
+
+- **Hardwarový senzor** - fyzický měřicí prvek.
+- **Virtuální senzor** - vypočtená veličina, například odhad pohybu bez gravitace.
+- **Sensor fusion** - spojení více měření pro lepší odhad.
+
+Příklad: gyroskop rychle zachytí rotaci, ale při integraci se hromadí chyba (drift). Další senzory pomohou odhad dlouhodobě korigovat. Virtuální senzor proto nemusí znamenat samostatný čip.
+
+## Workflow měření
+
+1. Vybrat veličinu, potřebnou přesnost a četnost.
+2. Získat SensorManager a najít vhodný Sensor.
+3. Ošetřit chybějící senzor.
+4. Registrovat listener pro SensorEvent.
+5. Zpracovat správné hodnoty, jednotky a souřadnice.
+6. Když měření není potřeba, listener odregistrovat.
 
 ```text
 Fyzikální jev → senzor / sensor hub → HAL → systémová služba
-             → SensorManager → callback aplikace → zpracování
+→ SensorManager → callback aplikace → zpracování
 ```
 
-HAL sjednocuje přístup k různému hardwaru, ne jeho přesnost a přítomnost. Náhrada gravitačního senzoru akcelerometrem například není jen změna konstanty: akcelerometr zahrnuje i zrychlení pohybu, které je potřeba oddělit.
+HAL sjednocuje přístup k různému hardwaru, nezaručuje stejnou přesnost ani přítomnost senzoru. API a manifest podrobně řeší otázka 30.
 
-U měření vázaného na interakci lze registraci párovat v `onResume` a `onPause`. Frekvenci volíme nejnižší, která účelu stačí; vyšší četnost zatěžuje zpracování i baterii. Konkrétní třídy, události a manifest podrobně rozebírá samostatný okruh 30.
+## Akcelerometr a gravitace
 
-## Význam měřených hodnot
+- **Akcelerometr** - m/s², včetně gravitační složky.
+- Telefon v klidu displejem nahoru: přibližně **z = +9,81 m/s²**.
+- Ve volném pádu se velikost měření blíží nule.
+- **TYPE_GRAVITY** - odhad gravitační složky.
+- **TYPE_LINEAR_ACCELERATION** - odhad zrychlení pohybu bez gravitace.
 
-Akcelerometr udává **m/s² včetně gravitační složky**. Telefon položený displejem nahoru má v klidu přibližně `z = +9,81 m/s²`, nikoli samé nuly. Ve volném pádu se velikost měření blíží nule. `TYPE_LINEAR_ACCELERATION` odhaduje pohyb bez gravitace, `TYPE_GRAVITY` gravitační složku.
+Akcelerometr proto nejde bez změny zpracování zaměnit za gravitační senzor.
 
-Gyroskop vrací **rad/s**, tedy rychlost otáčení, nikoli přímo úhel. Integrace `úhel += rychlost × Δt` odhaduje natočení, ale hromadí chybu. Magnetometr používá **µT**, osvětlení se měří v **luxech** a tlak v **hPa**. Odhad výšky z tlaku ovlivňuje počasí; stejné číslo proto nelze interpretovat bez znalosti druhu senzoru.
+Jednoduchý low-pass filtr odhaduje pomalou gravitační složku: `g = α·g + (1−α)·a`. Rozdíl `a−g` odhaduje pohyb. Větší vyhlazení obvykle znamená pomalejší reakci.
 
-Jednoduchý low-pass filtr může odhadovat pomalou gravitační složku: `g = α·g + (1−α)·a`. Rozdíl `a−g` pak odhaduje pohyb. Vyšší vyhlazení obvykle znamená pomalejší reakci. Filtr i práh například pro detekci zatřesení je potřeba volit podle účelu a ověřit na zařízení.
+## Další jednotky
 
-## Souřadný systém zařízení a displeje
+- **Gyroskop** - rad/s, rychlost otáčení. Úhel lze odhadovat `úhel += rychlost × Δt`, ale roste chyba.
+- **Magnetometr** - µT.
+- **Světlo** - lux.
+- **Tlak** - hPa. Odhad výšky ovlivňuje i počasí.
 
-Android používá pravotočivou soustavu ve **výchozí orientaci zařízení**:
+## Souřadný systém zařízení
 
-- **X** směřuje doprava podél displeje.
-- **Y** směřuje nahoru podél displeje.
-- **Z** směřuje z displeje ven k pozorovateli.
+Pravotočivá soustava ve výchozí orientaci:
 
-Výchozí orientace nemusí být vždy portrait; některá zařízení mají přirozenou orientaci na šířku. **Osy zůstávají spojené s tělem zařízení a nepřehodí se automaticky při rotaci UI.** V landscape proto například fyzická osa X nemusí znamenat vodorovný směr aktuální obrazovky. Pro ovládání podle obrazu použijeme vztah k rotaci displeje a případně `remapCoordinateSystem`.
+- **X doprava** podél displeje.
+- **Y nahoru** podél displeje.
+- **Z ven z displeje** k pozorovateli.
+
+Výchozí orientace nemusí být portrait. **Osy drží k tělu zařízení; otočení UI do landscape je samo nepřehodí.** Pro ovládání podle obrazu zohledním rotaci displeje a případně použiju `remapCoordinateSystem`.
 
 ## Světová soustava a orientace
 
-Ve světové soustavě používané pro odpovídající rotační převody míří **X na východ, Y k magnetickému severu a Z vzhůru**. Rotační matice popisuje vztah soustavy zařízení a světa. Z gravitace a magnetického pole ji lze získat přes `getRotationMatrix`, z rotation vectoru přes `getRotationMatrixFromVector`.
+Pro odpovídající převody: **X východ, Y magnetický sever, Z vzhůru**.
 
-`getOrientation` odvodí **azimut, pitch a roll** v radiánech. Pro zobrazení ve stupních je převedeme; u azimutu lze výsledek normalizovat do rozsahu 0–360°. Při kompasu navíc rozlišujeme magnetický a zeměpisný sever. Magnetické rušení či špatná kalibrace mohou výsledek znehodnotit, přestože se data technicky doručují.
+- **Rotační matice** - vztah soustavy zařízení a světa.
+- **`getRotationMatrix`** - z gravitace a magnetického pole.
+- **`getRotationMatrixFromVector`** - z rotation vectoru.
+- **`getOrientation`** - azimut, pitch a roll v radiánech; pro stupně je převedu.
 
-## Otázky k procvičení
+**Azimut** určuje směr osy Y vůči magnetickému severu, **pitch** náklon kolem X a **roll** náklon kolem Y. Například azimut 0 znamená sever, π/2 východ.
 
-Jak se liší fyzický senzor, virtuální senzor a sensor fusion? Popiš celý workflow měření. Proč telefon v klidu nemá nulové zrychlení a proč otočení UI samo nepřemapuje osy? Jak vznikne rotační matice a co z ní získáme?
+Kompas musí počítat s rozdílem magnetického a zeměpisného severu. Rušení a špatná kalibrace mohou znehodnotit orientaci i při správně doručovaných datech.
 
 ## Zdroje
 
 Hlavní zdroj: PDF 11, str. 4–12, 14–18, 21–22, 25–33, 37–39, 42.
-
-Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
 [↑ Na začátek](29%20-%20Senzory.md#29-senzory-rozd%C4%9Blen%C3%AD-workflow-sou%C5%99adn%C3%BD-syst%C3%A9m)
 

@@ -1,6 +1,6 @@
 # Příprava ke zkoušce NTI/PAA
 
-**35 okruhů, 35 samostatných souborů.** Každý z 35 zkouškových okruhů má vlastní soubor s výkladem, příklady, vysvětlením souvislostí a otázkami k procvičení. Pořadí odpovídá zadání. Název okruhu otevře jeho samostatnou odpověď; uvnitř je obsah s odkazy na jednotlivé části.
+**35 otázek, 35 samostatných souborů.** Výpisky používají krátké definice, přehledné body a konkrétní příklady. U pojmu je rovnou vysvětlené, co znamená, k čemu slouží a jak se používá. Pořadí odpovídá zadání; každá otázka má vlastní obsah s odkazy.
 
 **Předtermín: otázky 1–30.** Otázky 31–35 podle aktualizovaného zadání na předtermínu nebudou.
 
@@ -46,7 +46,7 @@
 
 ## Zdroje a rozsah
 
-Příprava vychází primárně ze všech 13 dodaných přednáškových PDF. Nově dodané senzory, widgety a autentizace včetně AccountManageru a biometrie jsou zpracované podle prezentací 11–13. Výklad vysvětluje pojmy, vztahy a praktické postupy tak, aby šel číst samostatně při přípravě ke zkoušce.
+Hlavním zdrojem je 13 dodaných přednáškových PDF. Výpisky zachovávají odborné pojmy, postupy, životní cykly a ukázky kódu. Senzory vycházejí z PDF 11, widgety z PDF 12, autentizace a biometrie z PDF 13.
 
 U každého okruhu jsou konkrétní fyzické strany PDF číslované od 1. Dokumentace je doplňkem pro upřesnění API a opravu nepřesností; ukázky nejsou kompletní projekty a vynechávají zejména importy a závislosti.
 
@@ -69,3 +69,7 @@ Originální prezentace a všech 13 TXT přepisů zůstávají lokálně, mimo r
 ## Obsidian a procházení
 
 Repozitář může sloužit jako Obsidian vault. Tato kopie používá relativní Markdown odkazy pro GitHub i Obsidian. Lokální kopie vedle PDF používá wiki odkazy; obsah odpovědí a členění jsou stejné. Každý soubor má nahoře i dole předchozí okruh, rozcestník a další okruh, uvnitř vlastní obsah.
+
+## Původní verze
+
+Dosavadní příprava před přepracováním stylu zůstává ve větvi [archiv/puvodni-vypisky](https://github.com/VojtechGero/PAA_ai/tree/archiv/puvodni-vypisky). Tato větev uchovává stav po aktualizaci zadání a rozdělení senzorů na otázky 29 a 30.
