@@ -1,18 +1,20 @@
-# 34. Autentizace, biometrické ověření, varianty a implementace
+# 35. Autentizace, biometrické ověření, varianty a implementace
 
-[← 33 - Autentizace s externími systémy](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md)
+[← 34 - Autentizace s externími systémy](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md)
+
+**Předtermín:** Tento okruh je podle aktuálního zadání vynechaný (otázky 31–35).
 
 **Biometrie ověřuje uživatele podle fyzických znaků**, například otisku prstu nebo obličeje. V aplikaci typicky umožní znovu otevřít chráněný obsah či použít klíč. Není to automaticky přihlášení k serverovému účtu: lokální rozpoznání a serverová autentizace jsou dvě navazující, ale samostatné věci.
 
 ## Obsah
 
-- [Co vidí aplikace a jaké jsou varianty](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#co-vid%C3%AD-aplikace-a-jak%C3%A9-jsou-varianty)
-- [Kontrola dostupnosti před zobrazením dialogu](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#kontrola-dostupnosti-p%C5%99ed-zobrazen%C3%ADm-dialogu)
-- [BiometricPrompt a callbacky](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#biometricprompt-a-callbacky)
-- [CryptoObject a klíč v Keystore](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#cryptoobject-a-kl%C3%AD%C4%8D-v-keystore)
-- [První aktivace a následné odemknutí](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#prvn%C3%AD-aktivace-a-n%C3%A1sledn%C3%A9-odemknut%C3%AD)
-- [Otázky k procvičení](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
-- [Zdroje](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#zdroje)
+- [Co vidí aplikace a jaké jsou varianty](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#co-vid%C3%AD-aplikace-a-jak%C3%A9-jsou-varianty)
+- [Kontrola dostupnosti před zobrazením dialogu](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#kontrola-dostupnosti-p%C5%99ed-zobrazen%C3%ADm-dialogu)
+- [BiometricPrompt a callbacky](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#biometricprompt-a-callbacky)
+- [CryptoObject a klíč v Keystore](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#cryptoobject-a-kl%C3%AD%C4%8D-v-keystore)
+- [První aktivace a následné odemknutí](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#prvn%C3%AD-aktivace-a-n%C3%A1sledn%C3%A9-odemknut%C3%AD)
+- [Otázky k procvičení](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Zdroje](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#zdroje)
 
 ## Co vidí aplikace a jaké jsou varianty
 
@@ -86,6 +88,6 @@ Hlavní zdroj: PDF 13, str. 10–11, 39–47. Upřesnění kompatibility promptu
 
 Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
-[↑ Na začátek](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#34-autentizace-biometrick%C3%A9-ov%C4%9B%C5%99en%C3%AD-varianty-a-implementace)
+[↑ Na začátek](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#35-autentizace-biometrick%C3%A9-ov%C4%9B%C5%99en%C3%AD-varianty-a-implementace)
 
-[← 33 - Autentizace s externími systémy](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md)
+[← 34 - Autentizace s externími systémy](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md)

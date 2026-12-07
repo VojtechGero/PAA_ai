@@ -1,18 +1,20 @@
-# 30. Widgety, význam, základní rozdělení
+# 31. Widgety, význam, základní rozdělení
 
-[← 29 - Senzory](29%20-%20Senzory.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [31 - Implementace widgetu →](31%20-%20Implementace%20widgetu.md)
+[← 30 - SensorFramework events a manifest](30%20-%20SensorFramework%20events%20a%20manifest.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [32 - Implementace widgetu →](32%20-%20Implementace%20widgetu.md)
+
+**Předtermín:** Tento okruh je podle aktuálního zadání vynechaný (otázky 31–35).
 
 **App widget je část aplikace zobrazovaná mimo její běžnou obrazovku**, nejčastěji v launcheru na domovské ploše. Umožňuje rychle přečíst údaj nebo vyvolat akci: zkontrolovat počasí, odškrtnout úkol či pozastavit přehrávání. Plná aplikace nemusí být v popředí, aby uživatel viděl poslední dodaný obsah.
 
 ## Obsah
 
-- [Čtyři základní druhy](30%20-%20Widgety%20a%20jejich%20druhy.md#%C4%8Dty%C5%99i-z%C3%A1kladn%C3%AD-druhy)
-- [Kdo widget vytváří a kdo ho zobrazuje](30%20-%20Widgety%20a%20jejich%20druhy.md#kdo-widget-vytv%C3%A1%C5%99%C3%AD-a-kdo-ho-zobrazuje)
-- [RemoteViews a omezená sada prvků](30%20-%20Widgety%20a%20jejich%20druhy.md#remoteviews-a-omezen%C3%A1-sada-prvk%C5%AF)
-- [Instance, velikost a životnost zobrazených dat](30%20-%20Widgety%20a%20jejich%20druhy.md#instance-velikost-a-%C5%BEivotnost-zobrazen%C3%BDch-dat)
-- [Glance a zásady použitelných widgetů](30%20-%20Widgety%20a%20jejich%20druhy.md#glance-a-z%C3%A1sady-pou%C5%BEiteln%C3%BDch-widget%C5%AF)
-- [Otázky k procvičení](30%20-%20Widgety%20a%20jejich%20druhy.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
-- [Zdroje](30%20-%20Widgety%20a%20jejich%20druhy.md#zdroje)
+- [Čtyři základní druhy](31%20-%20Widgety%20a%20jejich%20druhy.md#%C4%8Dty%C5%99i-z%C3%A1kladn%C3%AD-druhy)
+- [Kdo widget vytváří a kdo ho zobrazuje](31%20-%20Widgety%20a%20jejich%20druhy.md#kdo-widget-vytv%C3%A1%C5%99%C3%AD-a-kdo-ho-zobrazuje)
+- [RemoteViews a omezená sada prvků](31%20-%20Widgety%20a%20jejich%20druhy.md#remoteviews-a-omezen%C3%A1-sada-prvk%C5%AF)
+- [Instance, velikost a životnost zobrazených dat](31%20-%20Widgety%20a%20jejich%20druhy.md#instance-velikost-a-%C5%BEivotnost-zobrazen%C3%BDch-dat)
+- [Glance a zásady použitelných widgetů](31%20-%20Widgety%20a%20jejich%20druhy.md#glance-a-z%C3%A1sady-pou%C5%BEiteln%C3%BDch-widget%C5%AF)
+- [Otázky k procvičení](31%20-%20Widgety%20a%20jejich%20druhy.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Zdroje](31%20-%20Widgety%20a%20jejich%20druhy.md#zdroje)
 
 ## Čtyři základní druhy
 
@@ -70,6 +72,6 @@ Hlavní zdroj: PDF 12, str. 4–7, 10–16, 26, 30–43.
 
 Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
-[↑ Na začátek](30%20-%20Widgety%20a%20jejich%20druhy.md#30-widgety-v%C3%BDznam-z%C3%A1kladn%C3%AD-rozd%C4%9Blen%C3%AD)
+[↑ Na začátek](31%20-%20Widgety%20a%20jejich%20druhy.md#31-widgety-v%C3%BDznam-z%C3%A1kladn%C3%AD-rozd%C4%9Blen%C3%AD)
 
-[← 29 - Senzory](29%20-%20Senzory.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [31 - Implementace widgetu →](31%20-%20Implementace%20widgetu.md)
+[← 30 - SensorFramework events a manifest](30%20-%20SensorFramework%20events%20a%20manifest.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [32 - Implementace widgetu →](32%20-%20Implementace%20widgetu.md)

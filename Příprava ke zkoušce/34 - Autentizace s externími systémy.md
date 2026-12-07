@@ -1,18 +1,20 @@
-# 33. Autentizace, spolupráce s externími systémy
+# 34. Autentizace, spolupráce s externími systémy
 
-[← 32 - Autentizace a AccountManager](32%20-%20Autentizace%20a%20AccountManager.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [34 - Biometrické ověření →](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md)
+[← 33 - Autentizace a AccountManager](33%20-%20Autentizace%20a%20AccountManager.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [35 - Biometrické ověření →](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md)
+
+**Předtermín:** Tento okruh je podle aktuálního zadání vynechaný (otázky 31–35).
 
 Externí přihlášení znamená, že ověření identity nebo delegované přístupy zajišťuje poskytovatel mimo samotnou mobilní aplikaci. Může to být firemní identity server, Google, Microsoft nebo vlastní služba. Cílem je získat **ověřitelný výsledek a přístup s odpovídajícím rozsahem**, nikoli jen zobrazit jméno účtu na obrazovce.
 
 ## Obsah
 
-- [Role v OAuth a rozdíl proti OIDC](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#role-v-oauth-a-rozd%C3%ADl-proti-oidc)
-- [Authorization Code Flow s PKCE](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#authorization-code-flow-s-pkce)
-- [Co musí být ověřené](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#co-mus%C3%AD-b%C3%BDt-ov%C4%9B%C5%99en%C3%A9)
-- [Obnova tokenu a přístup k API](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#obnova-tokenu-a-p%C5%99%C3%ADstup-k-api)
-- [Credential Manager, cloud a vlastní řešení](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#credential-manager-cloud-a-vlastn%C3%AD-%C5%99e%C5%A1en%C3%AD)
-- [Otázky k procvičení](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
-- [Zdroje](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#zdroje)
+- [Role v OAuth a rozdíl proti OIDC](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#role-v-oauth-a-rozd%C3%ADl-proti-oidc)
+- [Authorization Code Flow s PKCE](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#authorization-code-flow-s-pkce)
+- [Co musí být ověřené](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#co-mus%C3%AD-b%C3%BDt-ov%C4%9B%C5%99en%C3%A9)
+- [Obnova tokenu a přístup k API](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#obnova-tokenu-a-p%C5%99%C3%ADstup-k-api)
+- [Credential Manager, cloud a vlastní řešení](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#credential-manager-cloud-a-vlastn%C3%AD-%C5%99e%C5%A1en%C3%AD)
+- [Otázky k procvičení](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Zdroje](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#zdroje)
 
 ## Role v OAuth a rozdíl proti OIDC
 
@@ -71,6 +73,6 @@ Hlavní zdroj: PDF 13, str. 7–12, 25–37; podpůrně PDF 10, str. 28–29, 48
 
 Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
-[↑ Na začátek](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#33-autentizace-spolupr%C3%A1ce-s-extern%C3%ADmi-syst%C3%A9my)
+[↑ Na začátek](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#34-autentizace-spolupr%C3%A1ce-s-extern%C3%ADmi-syst%C3%A9my)
 
-[← 32 - Autentizace a AccountManager](32%20-%20Autentizace%20a%20AccountManager.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [34 - Biometrické ověření →](34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md)
+[← 33 - Autentizace a AccountManager](33%20-%20Autentizace%20a%20AccountManager.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [35 - Biometrické ověření →](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md)

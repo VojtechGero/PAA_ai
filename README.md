@@ -1,6 +1,8 @@
 # Příprava ke zkoušce NTI/PAA
 
-**34 okruhů, 34 samostatných souborů.** Každý z 34 zkouškových okruhů má vlastní soubor s výkladem, příklady, vysvětlením souvislostí a otázkami k procvičení. Pořadí odpovídá zadání. Název okruhu otevře jeho samostatnou odpověď; uvnitř je obsah s odkazy na jednotlivé části.
+**35 okruhů, 35 samostatných souborů.** Každý z 35 zkouškových okruhů má vlastní soubor s výkladem, příklady, vysvětlením souvislostí a otázkami k procvičení. Pořadí odpovídá zadání. Název okruhu otevře jeho samostatnou odpověď; uvnitř je obsah s odkazy na jednotlivé části.
+
+**Předtermín: otázky 1–30.** Otázky 31–35 podle aktualizovaného zadání na předtermínu nebudou.
 
 **[Otevřít rozcestník](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/00%20-%20Rozcestn%C3%ADk.md)**
 
@@ -34,12 +36,13 @@
 | 26 | [Asynchronní zpracování, Job, životní cyklus, ošetření výjimek](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md) |
 | 27 | [Výměna dat, doporučené formáty, REST a další technologie](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md) |
 | 28 | [Výměna dat, Retrofit](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/28%20-%20Retrofit.md) |
-| 29 | [Senzory, rozdělení, základní operace](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/29%20-%20Senzory.md) |
-| 30 | [Widgety, význam, základní rozdělení](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/30%20-%20Widgety%20a%20jejich%20druhy.md) |
-| 31 | [Widgety, kroky potřebné pro implementaci](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/31%20-%20Implementace%20widgetu.md) |
-| 32 | [Autentizace, základní pojmy, AccountManager](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/32%20-%20Autentizace%20a%20AccountManager.md) |
-| 33 | [Autentizace, spolupráce s externími systémy](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) |
-| 34 | [Autentizace, biometrické ověření, varianty a implementace](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/34%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md) |
+| 29 | [Senzory, rozdělení, workflow, souřadný systém](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/29%20-%20Senzory.md) |
+| 30 | [Senzory, SensorFramework, events, manifest](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/30%20-%20SensorFramework%20events%20a%20manifest.md) |
+| 31 | [Widgety, význam, základní rozdělení](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/31%20-%20Widgety%20a%20jejich%20druhy.md) — mimo předtermín |
+| 32 | [Widgety, kroky potřebné pro implementaci](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/32%20-%20Implementace%20widgetu.md) — mimo předtermín |
+| 33 | [Autentizace, základní pojmy, AccountManager](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/33%20-%20Autentizace%20a%20AccountManager.md) — mimo předtermín |
+| 34 | [Autentizace, spolupráce s externími systémy](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) — mimo předtermín |
+| 35 | [Autentizace, biometrické ověření, varianty a implementace](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md) — mimo předtermín |
 
 ## Zdroje a rozsah
 

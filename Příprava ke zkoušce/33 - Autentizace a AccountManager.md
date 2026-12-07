@@ -1,18 +1,20 @@
-# 32. Autentizace, základní pojmy, AccountManager
+# 33. Autentizace, základní pojmy, AccountManager
 
-[← 31 - Implementace widgetu](31%20-%20Implementace%20widgetu.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [33 - Autentizace s externími systémy →](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md)
+[← 32 - Implementace widgetu](32%20-%20Implementace%20widgetu.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [34 - Autentizace s externími systémy →](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md)
+
+**Předtermín:** Tento okruh je podle aktuálního zadání vynechaný (otázky 31–35).
 
 **Identifikace** sděluje, za koho se uživatel vydává. **Autentizace** ověřuje, že tvrzení o identitě je oprávněné. **Autorizace** rozhoduje, co daná identita smí provést. Uživatel může být úspěšně přihlášený, ale nemusí mít právo smazat cizí dokument. Tyto tři kroky proto nejsou zaměnitelné.
 
 ## Obsah
 
-- [Faktory a způsoby ověření](32%20-%20Autentizace%20a%20AccountManager.md#faktory-a-zp%C5%AFsoby-ov%C4%9B%C5%99en%C3%AD)
-- [Úloha AccountManageru](32%20-%20Autentizace%20a%20AccountManager.md#%C3%BAloha-accountmanageru)
-- [Autentikátor a průchod získání tokenu](32%20-%20Autentizace%20a%20AccountManager.md#autentik%C3%A1tor-a-pr%C5%AFchod-z%C3%ADsk%C3%A1n%C3%AD-tokenu)
-- [Vlastní typ účtu v aplikaci](32%20-%20Autentizace%20a%20AccountManager.md#vlastn%C3%AD-typ-%C3%BA%C4%8Dtu-v-aplikaci)
-- [Bezpečné uložení a rozdíl proti Credential Manageru](32%20-%20Autentizace%20a%20AccountManager.md#bezpe%C4%8Dn%C3%A9-ulo%C5%BEen%C3%AD-a-rozd%C3%ADl-proti-credential-manageru)
-- [Otázky k procvičení](32%20-%20Autentizace%20a%20AccountManager.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
-- [Zdroje](32%20-%20Autentizace%20a%20AccountManager.md#zdroje)
+- [Faktory a způsoby ověření](33%20-%20Autentizace%20a%20AccountManager.md#faktory-a-zp%C5%AFsoby-ov%C4%9B%C5%99en%C3%AD)
+- [Úloha AccountManageru](33%20-%20Autentizace%20a%20AccountManager.md#%C3%BAloha-accountmanageru)
+- [Autentikátor a průchod získání tokenu](33%20-%20Autentizace%20a%20AccountManager.md#autentik%C3%A1tor-a-pr%C5%AFchod-z%C3%ADsk%C3%A1n%C3%AD-tokenu)
+- [Vlastní typ účtu v aplikaci](33%20-%20Autentizace%20a%20AccountManager.md#vlastn%C3%AD-typ-%C3%BA%C4%8Dtu-v-aplikaci)
+- [Bezpečné uložení a rozdíl proti Credential Manageru](33%20-%20Autentizace%20a%20AccountManager.md#bezpe%C4%8Dn%C3%A9-ulo%C5%BEen%C3%AD-a-rozd%C3%ADl-proti-credential-manageru)
+- [Otázky k procvičení](33%20-%20Autentizace%20a%20AccountManager.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Zdroje](33%20-%20Autentizace%20a%20AccountManager.md#zdroje)
 
 ## Faktory a způsoby ověření
 
@@ -75,6 +77,6 @@ Hlavní zdroj: PDF 13, str. 4–23, 34. Doplňující upřesnění Keystore: odk
 
 Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
-[↑ Na začátek](32%20-%20Autentizace%20a%20AccountManager.md#32-autentizace-z%C3%A1kladn%C3%AD-pojmy-accountmanager)
+[↑ Na začátek](33%20-%20Autentizace%20a%20AccountManager.md#33-autentizace-z%C3%A1kladn%C3%AD-pojmy-accountmanager)
 
-[← 31 - Implementace widgetu](31%20-%20Implementace%20widgetu.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [33 - Autentizace s externími systémy →](33%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md)
+[← 32 - Implementace widgetu](32%20-%20Implementace%20widgetu.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [34 - Autentizace s externími systémy →](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md)

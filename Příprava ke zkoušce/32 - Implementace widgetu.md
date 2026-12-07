@@ -1,20 +1,22 @@
-# 31. Widgety, kroky potřebné pro implementaci
+# 32. Widgety, kroky potřebné pro implementaci
 
-[← 30 - Widgety a jejich druhy](30%20-%20Widgety%20a%20jejich%20druhy.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [32 - Autentizace a AccountManager →](32%20-%20Autentizace%20a%20AccountManager.md)
+[← 31 - Widgety a jejich druhy](31%20-%20Widgety%20a%20jejich%20druhy.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [33 - Autentizace a AccountManager →](33%20-%20Autentizace%20a%20AccountManager.md)
+
+**Předtermín:** Tento okruh je podle aktuálního zadání vynechaný (otázky 31–35).
 
 Implementace klasického app widgetu propojuje **layout, metadata, receiver, aktualizaci a akce**. Nestačí vytvořit XML vzhled: systém musí znát provider, host musí dostat použitelný obsah a každá instance potřebuje správné údaje i chování.
 
 ## Obsah
 
-- [1. Připravit vzhled podporovaný RemoteViews](31%20-%20Implementace%20widgetu.md#1-p%C5%99ipravit-vzhled-podporovan%C3%BD-remoteviews)
-- [2. Definovat AppWidgetProviderInfo](31%20-%20Implementace%20widgetu.md#2-definovat-appwidgetproviderinfo)
-- [3. Implementovat provider a aktualizaci všech požadovaných ID](31%20-%20Implementace%20widgetu.md#3-implementovat-provider-a-aktualizaci-v%C5%A1ech-po%C5%BEadovan%C3%BDch-id)
-- [4. Propojit provider a metadata v manifestu](31%20-%20Implementace%20widgetu.md#4-propojit-provider-a-metadata-v-manifestu)
-- [5. Zpracovat životní cyklus a konfiguraci](31%20-%20Implementace%20widgetu.md#5-zpracovat-%C5%BEivotn%C3%AD-cyklus-a-konfiguraci)
-- [6. Naplánovat obnovu a vyřešit interakce](31%20-%20Implementace%20widgetu.md#6-napl%C3%A1novat-obnovu-a-vy%C5%99e%C5%A1it-interakce)
-- [Glance a ověření výsledku](31%20-%20Implementace%20widgetu.md#glance-a-ov%C4%9B%C5%99en%C3%AD-v%C3%BDsledku)
-- [Otázky k procvičení](31%20-%20Implementace%20widgetu.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
-- [Zdroje](31%20-%20Implementace%20widgetu.md#zdroje)
+- [1. Připravit vzhled podporovaný RemoteViews](32%20-%20Implementace%20widgetu.md#1-p%C5%99ipravit-vzhled-podporovan%C3%BD-remoteviews)
+- [2. Definovat AppWidgetProviderInfo](32%20-%20Implementace%20widgetu.md#2-definovat-appwidgetproviderinfo)
+- [3. Implementovat provider a aktualizaci všech požadovaných ID](32%20-%20Implementace%20widgetu.md#3-implementovat-provider-a-aktualizaci-v%C5%A1ech-po%C5%BEadovan%C3%BDch-id)
+- [4. Propojit provider a metadata v manifestu](32%20-%20Implementace%20widgetu.md#4-propojit-provider-a-metadata-v-manifestu)
+- [5. Zpracovat životní cyklus a konfiguraci](32%20-%20Implementace%20widgetu.md#5-zpracovat-%C5%BEivotn%C3%AD-cyklus-a-konfiguraci)
+- [6. Naplánovat obnovu a vyřešit interakce](32%20-%20Implementace%20widgetu.md#6-napl%C3%A1novat-obnovu-a-vy%C5%99e%C5%A1it-interakce)
+- [Glance a ověření výsledku](32%20-%20Implementace%20widgetu.md#glance-a-ov%C4%9B%C5%99en%C3%AD-v%C3%BDsledku)
+- [Otázky k procvičení](32%20-%20Implementace%20widgetu.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
+- [Zdroje](32%20-%20Implementace%20widgetu.md#zdroje)
 
 ## 1. Připravit vzhled podporovaný RemoteViews
 
@@ -109,6 +111,6 @@ Hlavní zdroj: PDF 12, str. 9–28, 30–44. Upřesnění exportu receiveru: odk
 
 Čísla stran označují fyzické strany PDF od 1. Ukázky vynechávají importy, závislosti a části okolního projektu.
 
-[↑ Na začátek](31%20-%20Implementace%20widgetu.md#31-widgety-kroky-pot%C5%99ebn%C3%A9-pro-implementaci)
+[↑ Na začátek](32%20-%20Implementace%20widgetu.md#32-widgety-kroky-pot%C5%99ebn%C3%A9-pro-implementaci)
 
-[← 30 - Widgety a jejich druhy](30%20-%20Widgety%20a%20jejich%20druhy.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [32 - Autentizace a AccountManager →](32%20-%20Autentizace%20a%20AccountManager.md)
+[← 31 - Widgety a jejich druhy](31%20-%20Widgety%20a%20jejich%20druhy.md) · [Rozcestník](00%20-%20Rozcestn%C3%ADk.md) · [33 - Autentizace a AccountManager →](33%20-%20Autentizace%20a%20AccountManager.md)
