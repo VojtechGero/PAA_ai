@@ -10,6 +10,7 @@
 - [UriMatcher](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md#urimatcher)
 - [Co UriMatcher nekontroluje](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md#co-urimatcher-nekontroluje)
 - [Kontrakt a MIME typy](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md#kontrakt-a-mime-typy)
+- [Otázky k procvičení](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md#zdroje)
 
 ## Provider a Resolver
@@ -92,6 +93,11 @@ Kód NOTES může vést na dotaz celé kolekce. NOTE_ID přidá podmínku pro ko
 - `vnd.android.cursor.item/...` - jedna položka.
 
 MIME popisuje obsah, matcher rozpoznává cestu a oprávnění chrání přístup. Jsou to tři samostatné věci; samotné `content://` neznamená veřejná data.
+
+## Otázky k procvičení
+
+1. Co dělá ContentProvider, co ContentResolver a co označují části content URI?
+2. Co UriMatcher pozná z cesty notes/7 a co už musí ověřit provider nebo databáze?
 
 ## Zdroje
 

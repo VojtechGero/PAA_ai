@@ -11,6 +11,7 @@
 - [Vztahy a převody typů](14%20-%20Room.md#vztahy-a-p%C5%99evody-typ%C5%AF)
 - [Verze a migrace](14%20-%20Room.md#verze-a-migrace)
 - [Entity, DTO, UI model](14%20-%20Room.md#entity-dto-ui-model)
+- [Otázky k procvičení](14%20-%20Room.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](14%20-%20Room.md#zdroje)
 
 ## Room
@@ -93,6 +94,11 @@ Například nový povinný sloupec musí dostat hodnotu i u starých řádků. D
 - **UI model** - data vhodná pro zobrazení, například formátovaný text.
 
 Mohou být oddělené. Změna názvu na serveru pak nemusí rovnou měnit databázové schéma a všechny obrazovky.
+
+## Otázky k procvičení
+
+1. Jak spolu souvisejí Entity, DAO a Database v Room?
+2. Jak se liší jednorázová suspend DAO metoda od dotazu vracejícího Flow a jak se změna dat dostane do UI?
 
 ## Zdroje
 

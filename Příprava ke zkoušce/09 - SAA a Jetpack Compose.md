@@ -11,6 +11,7 @@
 - [State hoisting](09%20-%20SAA%20a%20Jetpack%20Compose.md#state-hoisting)
 - [Layouty a Modifier](09%20-%20SAA%20a%20Jetpack%20Compose.md#layouty-a-modifier)
 - [Efekty a propojení s ostatním UI](09%20-%20SAA%20a%20Jetpack%20Compose.md#efekty-a-propojen%C3%AD-s-ostatn%C3%ADm-ui)
+- [Otázky k procvičení](09%20-%20SAA%20a%20Jetpack%20Compose.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](09%20-%20SAA%20a%20Jetpack%20Compose.md#zdroje)
 
 ## SAA - Single Activity Application
@@ -90,6 +91,11 @@ Pořadí Modifierů ovlivňuje výsledek. `padding` před `background` vytvoří
 - **ComposeView** vloží Compose do View UI; **AndroidView** vloží klasické View do Compose.
 
 Activity může pokračovat, i když její konkrétní destinace zanikne. Stav a práci proto vážu na správného vlastníka.
+
+## Otázky k procvičení
+
+1. Co spouští recomposition a proč nepatří síťový požadavek přímo do těla composable?
+2. Co znamená state hoisting a jak bys navrhl čítač, jehož hodnotu řídí rodič?
 
 ## Zdroje
 

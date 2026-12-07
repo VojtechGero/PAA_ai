@@ -15,6 +15,7 @@
 - [CryptoObject a Keystore](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#cryptoobject-a-keystore)
 - [První aktivace a další odemknutí](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#prvn%C3%AD-aktivace-a-dal%C5%A1%C3%AD-odemknut%C3%AD)
 - [Zneplatněný klíč a náhradní cesta](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#zneplatn%C4%9Bn%C3%BD-kl%C3%AD%C4%8D-a-n%C3%A1hradn%C3%AD-cesta)
+- [Otázky k procvičení](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md#zdroje)
 
 ## Biometrické ověření
@@ -111,6 +112,11 @@ Změna booleanu `authenticated` tím sama nestačí k použití chráněného kl
 Změna biometrické registrace může podle nastavení klíč zneplatnit. **KeyPermanentlyInvalidatedException** znamená problém s platností klíče, ne jen špatně přiložený prst.
 
 Je potřeba nové oprávněné přihlášení a obnovení lokální konfigurace. Náhradní cesta musí znovu ověřit účet; nemá obejít ochranu chráněných dat. Počítám také se ztrátou lokálních dat, chybějícím hardwarem a zrušením uživatelem.
+
+## Otázky k procvičení
+
+1. Jak se liší nerozpoznaný pokus, ukončující chyba a úspěch v callbackách BiometricPrompt?
+2. Co přidává CryptoObject s klíčem v Keystore oproti pouhému booleanu a co uděláš po trvalém zneplatnění klíče?
 
 ## Zdroje
 

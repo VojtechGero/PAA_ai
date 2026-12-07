@@ -11,6 +11,7 @@
 - [Storage Access Framework - SAF](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#storage-access-framework---saf)
 - [Sdílení přes FileProvider](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#sd%C3%ADlen%C3%AD-p%C5%99es-fileprovider)
 - [Bezpečný zápis](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#bezpe%C4%8Dn%C3%BD-z%C3%A1pis)
+- [Otázky k procvičení](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md#zdroje)
 
 ## Soubory
@@ -83,6 +84,11 @@ Přepsání důležitého souboru může při chybě skončit polovinou obsahu. 
 3. Teprve pak nahradit původní soubor.
 
 Pomoci může AtomicFile. Kontroluju i dokončení nahrazení; samotný pokus o přejmenování nepotvrzuje úspěch.
+
+## Otázky k procvičení
+
+1. Kam uložíš obnovitelný náhled a kam export, který má uživateli zůstat po odinstalaci?
+2. Proč nemusí fungovat File(uri.path) u dokumentu vybraného přes SAF a jak ho správně přečteš?
 
 ## Zdroje
 

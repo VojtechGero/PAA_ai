@@ -11,6 +11,7 @@
 - [Ošetření výjimek](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#o%C5%A1et%C5%99en%C3%AD-v%C3%BDjimek)
 - [Async a CoroutineExceptionHandler](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#async-a-coroutineexceptionhandler)
 - [Timeout](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#timeout)
+- [Otázky k procvičení](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md#zdroje)
 
 ## Job
@@ -87,6 +88,11 @@ viewModelScope.launch {
 - Timeout je kooperativní. Nenahrazuje automaticky timeout starého blokujícího síťového API.
 
 Při nahrazení starého hledání novým může být potřeba `cancelAndJoin`: novou práci spustím až po konci předchozí, včetně jejího úklidu.
+
+## Otázky k procvičení
+
+1. Proč cancel ještě neznamená dokončený úklid a kdy použiješ cancelAndJoin?
+2. Kam umístíš try/catch v korutině a proč nesmíš spolknout CancellationException?
 
 ## Zdroje
 

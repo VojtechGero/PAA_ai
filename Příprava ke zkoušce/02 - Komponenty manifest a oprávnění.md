@@ -10,6 +10,7 @@
 - [Intent filtry a exported](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#intent-filtry-a-exported)
 - [Oprávnění](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#opr%C3%A1vn%C4%9Bn%C3%AD)
 - [Application a Context](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#application-a-context)
+- [Otázky k procvičení](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#zdroje)
 
 ## Základní komponenty
@@ -82,6 +83,11 @@ Postup: ověřit souhlas → požádat při použití funkce → ošetřit odmí
 - Hodnoty v něm nejsou trvale uložená data.
 - **Context** umožňuje přístup k resources a systémovým službám.
 - Pro dlouhodobý objekt, například databázi, se hodí `applicationContext`. Reference na starou Activity by ji mohla zbytečně držet v paměti.
+
+## Otázky k procvičení
+
+1. K čemu slouží Activity, Service, BroadcastReceiver a ContentProvider?
+2. Jaký je rozdíl mezi deklarací uses-feature a uses-permission? Stačí pro použití kamery zápis do manifestu?
 
 ## Zdroje
 

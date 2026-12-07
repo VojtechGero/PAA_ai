@@ -15,6 +15,7 @@
 - [6. Konfigurační Activity](32%20-%20Implementace%20widgetu.md#6-konfigura%C4%8Dn%C3%AD-activity)
 - [7. Obnova a interakce](32%20-%20Implementace%20widgetu.md#7-obnova-a-interakce)
 - [Glance a kontrola](32%20-%20Implementace%20widgetu.md#glance-a-kontrola)
+- [Otázky k procvičení](32%20-%20Implementace%20widgetu.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](32%20-%20Implementace%20widgetu.md#zdroje)
 
 ## Co je potřeba propojit
@@ -132,6 +133,11 @@ U kolekcí klasický přístup používá **RemoteViewsService / RemoteViewsFact
 GlanceAppWidget popisuje obsah, GlanceAppWidgetReceiver přijímá události. Po změně dat volám update nebo updateAll.
 
 Ověřím dvě různě nastavené instance, resize, smazání a návrat po zániku procesu. Diagnostika: Logcat a `adb shell dumpsys appwidget`. Chybu načtení hledám v podporovaných třídách layoutu, resources, manifestu a metadatech.
+
+## Otázky k procvičení
+
+1. Které soubory a deklarace musíš propojit, aby systém nabídl a zobrazil widget?
+2. Kdo provede první aktualizaci po povinné konfiguraci a jak oddělíš nastavení dvou instancí widgetu?
 
 ## Zdroje
 

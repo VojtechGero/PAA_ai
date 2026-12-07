@@ -11,6 +11,7 @@
 - [Použití s komponentami](10%20-%20Intenty.md#pou%C5%BEit%C3%AD-s-komponentami)
 - [Výsledek z Activity](10%20-%20Intenty.md#v%C3%BDsledek-z-activity)
 - [Předávání dat jiné aplikaci](10%20-%20Intenty.md#p%C5%99ed%C3%A1v%C3%A1n%C3%AD-dat-jin%C3%A9-aplikaci)
+- [Otázky k procvičení](10%20-%20Intenty.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](10%20-%20Intenty.md#zdroje)
 
 ## Intent
@@ -84,6 +85,11 @@ Kontrakt určuje vstup a výstup. Kontrakt pro výběr dokumentu může vrátit 
 U sdíleného souboru předám vhodné `content://` URI a potřebný dočasný přístup. Cizí aplikace nemá automatický přístup k našemu soukromému souboru.
 
 Vstupní Intent od jiné aplikace musím kontrolovat - přítomnost extra sama nezaručuje správný typ, platné ID ani oprávnění provést akci. U navigačních flags také rozlišuju vytvoření nové Activity a návrat k už existující instanci.
+
+## Otázky k procvičení
+
+1. Kdy použiješ explicitní a kdy implicitní Intent a co když systém nenajde příjemce?
+2. Jak předáš ID do DetailActivity a jak získáš výsledek její činnosti přes Activity Result API?
 
 ## Zdroje
 

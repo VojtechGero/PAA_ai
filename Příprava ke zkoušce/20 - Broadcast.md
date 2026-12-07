@@ -11,6 +11,7 @@
 - [Běžný a ordered broadcast](20%20-%20Broadcast.md#b%C4%9B%C5%BEn%C3%BD-a-ordered-broadcast)
 - [Událost vs aktuální stav](20%20-%20Broadcast.md#ud%C3%A1lost-vs-aktu%C3%A1ln%C3%AD-stav)
 - [Omezení a volba mechanismu](20%20-%20Broadcast.md#omezen%C3%AD-a-volba-mechanismu)
+- [Otázky k procvičení](20%20-%20Broadcast.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](20%20-%20Broadcast.md#zdroje)
 
 ## Broadcast
@@ -86,6 +87,11 @@ Například pro současné připojení k síti použiju odpovídající API a sl
 - **Odložitelná plánovaná práce** - WorkManager.
 
 Receiver má krátce reagovat nebo práci předat dál.
+
+## Otázky k procvičení
+
+1. Jak se liší manifestová a dynamická registrace receiveru z hlediska životnosti a spuštění procesu?
+2. Proč receiver zaregistrovaný později nemusí znát aktuální stav zařízení a jak tento stav zjistíš?
 
 ## Zdroje
 

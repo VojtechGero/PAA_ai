@@ -11,6 +11,7 @@
 - [Deklarace a ochrana přístupu](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#deklarace-a-ochrana-p%C5%99%C3%ADstupu)
 - [Oznámení změny](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#ozn%C3%A1men%C3%AD-zm%C4%9Bny)
 - [Souběžné požadavky](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#soub%C4%9B%C5%BEn%C3%A9-po%C5%BEadavky)
+- [Otázky k procvičení](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md#zdroje)
 
 ## Provider jako rozhraní ke zdroji
@@ -90,6 +91,11 @@ Příklad: jiná aplikace přidá kontakt → provider oznámí změnu → naše
 ## Souběžné požadavky
 
 Provider může obsluhovat více klientů současně. Datové operace a transakce proto řeším u zdroje, nikoli jen v jedné obrazovce. U více souvisejících změn musí návrh zabránit tomu, aby klient viděl neúplný výsledek.
+
+## Otázky k procvičení
+
+1. Co znamenají projection, selection a selectionArgs při query a jaký výsledek klient dostane?
+2. Jak se klient dozví o zápisu jiného klienta a proč po notifyChange potřebuje znovu načíst data?
 
 ## Zdroje
 

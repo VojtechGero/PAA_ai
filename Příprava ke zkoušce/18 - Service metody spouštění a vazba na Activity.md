@@ -11,6 +11,7 @@
 - [Připojení Activity](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#p%C5%99ipojen%C3%AD-activity)
 - [onUnbind a onRebind](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#onunbind-a-onrebind)
 - [Binder a předání výsledků](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#binder-a-p%C5%99ed%C3%A1n%C3%AD-v%C3%BDsledk%C5%AF)
+- [Otázky k procvičení](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md#zdroje)
 
 ## Spuštění a ukončení
@@ -81,6 +82,11 @@ Started služba může pokračovat bez klienta. Naopak odpojení posledního kli
 - Pracovní scope služby zruším při řádném ukončení.
 
 Samostatně řeším start práce, připojení klienta, odběr výsledků a podmínku ukončení.
+
+## Otázky k procvičení
+
+1. Jak se liší návratová hodnota onStartCommand, jeho flags a startId?
+2. Proč po bindService nemůžeš službu hned používat a který callback oznámí připravené spojení?
 
 ## Zdroje
 

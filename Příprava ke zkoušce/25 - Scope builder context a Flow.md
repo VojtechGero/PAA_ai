@@ -12,6 +12,7 @@
 - [Operátory](25%20-%20Scope%20builder%20context%20a%20Flow.md#oper%C3%A1tory)
 - [Sběr v Android UI](25%20-%20Scope%20builder%20context%20a%20Flow.md#sb%C4%9Br-v-android-ui)
 - [callbackFlow](25%20-%20Scope%20builder%20context%20a%20Flow.md#callbackflow)
+- [Otázky k procvičení](25%20-%20Scope%20builder%20context%20a%20Flow.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](25%20-%20Scope%20builder%20context%20a%20Flow.md#zdroje)
 
 ## CoroutineScope
@@ -96,6 +97,11 @@ Převod callbackového API, například senzoru nebo receiveru:
 3. V `awaitClose` listener odregistrovat.
 
 Životnost sběru tak řídí i skutečný odběr hardwaru a spotřebu baterie.
+
+## Otázky k procvičení
+
+1. Co určuje scope, builder a context při spuštění korutiny a co vrací launch a async?
+2. Kdy se spustí studené Flow a jak se jeho nový odběr liší od připojení ke StateFlow?
 
 ## Zdroje
 

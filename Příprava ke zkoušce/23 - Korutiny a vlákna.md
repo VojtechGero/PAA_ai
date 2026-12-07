@@ -11,6 +11,7 @@
 - [Souběžné nezávislé operace](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#soub%C4%9B%C5%BEn%C3%A9-nez%C3%A1visl%C3%A9-operace)
 - [Životnost a rušení](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#%C5%BEivotnost-a-ru%C5%A1en%C3%AD)
 - [Co korutiny automaticky neřeší](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#co-korutiny-automaticky-ne%C5%99e%C5%A1%C3%AD)
+- [Otázky k procvičení](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](23%20-%20Korutiny%20a%20vl%C3%A1kna.md#zdroje)
 
 ## Vlákno
@@ -93,6 +94,11 @@ Korutiny patří do scope odpovídajícího práci. Například `viewModelScope`
 - Vlastník musí určit, co má pokračovat po odchodu z obrazovky.
 
 Pro sdílený stav lze použít Mutex, atomické operace nebo jediného vlastníka změn. Nízká režie korutin nenahrazuje správné řízení dat.
+
+## Otázky k procvičení
+
+1. Proč tisíc čekajících korutin nemusí potřebovat tisíc vláken?
+2. Jak pomocí async a await spustíš dvě nezávislá načtení souběžně a jak bys je omylem provedl postupně?
 
 ## Zdroje
 

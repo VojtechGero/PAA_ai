@@ -11,6 +11,7 @@
 - [Omezení SharedPreferences](11%20-%20Persistence%20a%20SharedPreferences.md#omezen%C3%AD-sharedpreferences)
 - [DataStore](11%20-%20Persistence%20a%20SharedPreferences.md#datastore)
 - [Co trvalé uložení nezajistí](11%20-%20Persistence%20a%20SharedPreferences.md#co-trval%C3%A9-ulo%C5%BEen%C3%AD-nezajist%C3%AD)
+- [Otázky k procvičení](11%20-%20Persistence%20a%20SharedPreferences.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](11%20-%20Persistence%20a%20SharedPreferences.md#zdroje)
 
 ## Persistence
@@ -93,6 +94,11 @@ Při migraci ze SharedPreferences převedu hodnoty a používám jeden hlavní z
 - Nenahrazuje databázi pro složité vztahy.
 
 Praktická kombinace: motiv v DataStore, poznámky v Room, fotografie v souborech. Repository může tyto zdroje skrýt za společné rozhraní pro UI.
+
+## Otázky k procvičení
+
+1. Jak se liší apply a commit z hlediska paměti, zápisu na disk a návratové hodnoty?
+2. Kam uložíš motiv aplikace, tisíce poznámek a fotografii a proč se pro ně nehodí stejné úložiště?
 
 ## Zdroje
 

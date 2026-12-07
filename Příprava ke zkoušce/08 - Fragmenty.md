@@ -10,6 +10,7 @@
 - [Fragment a jeho View mají jinou životnost](08%20-%20Fragmenty.md#fragment-a-jeho-view-maj%C3%AD-jinou-%C5%BEivotnost)
 - [Argumenty a komunikace](08%20-%20Fragmenty.md#argumenty-a-komunikace)
 - [Příklad seznam → detail → zpět](08%20-%20Fragmenty.md#p%C5%99%C3%ADklad-seznam--detail--zp%C4%9Bt)
+- [Otázky k procvičení](08%20-%20Fragmenty.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](08%20-%20Fragmenty.md#zdroje)
 
 ## Fragment
@@ -78,6 +79,11 @@ override fun onDestroyView() {
 5. Zpět vrátí transakci; seznam vytvoří nové View a znovu připojí odběr dat.
 
 Pro vnořené fragmenty slouží `childFragmentManager`. Vždy volím správného správce a před změnou UI po asynchronní práci respektuju životnost cílového View.
+
+## Otázky k procvičení
+
+1. Jak může fragment existovat po onDestroyView a proč v této metodě uvolňuješ binding?
+2. Proč při vložení počátečního fragmentu kontroluješ savedInstanceState a jak mu předáš ID položky pro obnovu?
 
 ## Zdroje
 

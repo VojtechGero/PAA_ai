@@ -11,6 +11,7 @@
 - [PendingIntent](19%20-%20Notifikace%20a%20PendingIntent.md#pendingintent)
 - [Identita PendingIntentu](19%20-%20Notifikace%20a%20PendingIntent.md#identita-pendingintentu)
 - [Průběh a podoba obsahu](19%20-%20Notifikace%20a%20PendingIntent.md#pr%C5%AFb%C4%9Bh-a-podoba-obsahu)
+- [Otázky k procvičení](19%20-%20Notifikace%20a%20PendingIntent.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](19%20-%20Notifikace%20a%20PendingIntent.md#zdroje)
 
 ## Notifikace
@@ -92,6 +93,11 @@ Příklad chyby: dvě notifikace pro různé poznámky mají stejný token, liš
 - Kliknutí na obsah a akční tlačítko mohou mít různé PendingIntenty.
 
 Uživatel může notifikaci odstranit. Důležitá data proto uchovávám i v aplikaci, ne pouze v upozornění.
+
+## Otázky k procvičení
+
+1. Proč na Androidu od API 26 nemusí zvýšení priority notifikace změnit zvuk nebo vyrušení?
+2. Dvě notifikace mají různá ID, ale otevírají stejnou poznámku. Jakou roli může mít identita PendingIntentu a jak ji odlišíš?
 
 ## Zdroje
 

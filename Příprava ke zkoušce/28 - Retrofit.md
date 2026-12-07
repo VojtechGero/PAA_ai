@@ -11,6 +11,7 @@
 - [Volání z aplikace](28%20-%20Retrofit.md#vol%C3%A1n%C3%AD-z-aplikace)
 - [Ošetření odpovědi](28%20-%20Retrofit.md#o%C5%A1et%C5%99en%C3%AD-odpov%C4%9Bdi)
 - [Konvertor a interceptor](28%20-%20Retrofit.md#konvertor-a-interceptor)
+- [Otázky k procvičení](28%20-%20Retrofit.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](28%20-%20Retrofit.md#zdroje)
 
 ## Retrofit
@@ -96,6 +97,11 @@ Repository převede DTO na model aplikace a výsledek na stav načítání, úsp
 Konvertor musí odpovídat formátu a DTO; použít lze například Gson, Moshi nebo kotlinx.serialization. Při více konvertorech záleží i na pořadí registrace.
 
 **Interceptor** může přidat Authorization hlavičku a pokračuje přes `chain.proceed`. Při logování nesmím nechtěně vypisovat tokeny a osobní údaje. DTO nemusí být stejné jako databázová Entity ani UI model.
+
+## Otázky k procvičení
+
+1. Jaké role mají Retrofit, OkHttp a konvertor a jak se argumenty Path a Query promítnou do požadavku?
+2. Jak se liší ošetření neúspěšného HTTP statusu při návratu T a Response<T> a čím se liší chyba přenosu od chyby konverze?
 
 ## Zdroje
 

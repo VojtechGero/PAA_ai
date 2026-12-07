@@ -11,6 +11,7 @@
 - [Callbacky View](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#callbacky-view)
 - [Stav obrazovky](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#stav-obrazovky)
 - [Přístupnost a ovládání](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#p%C5%99%C3%ADstupnost-a-ovl%C3%A1d%C3%A1n%C3%AD)
+- [Otázky k procvičení](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md#zdroje)
 
 ## Princip klasického UI
@@ -97,6 +98,11 @@ Pomáhá metoda `render(state)`, která nastaví všechny související prvky. N
 - Dekorativní obrázek může mít `contentDescription = null`.
 - Layout musí zvládnout větší písmo a delší překlady.
 - Po akci musí uživatel poznat, že aplikace reaguje.
+
+## Otázky k procvičení
+
+1. Co se děje ve fázích measure, layout a draw a kdy použiješ requestLayout nebo invalidate?
+2. Proč dlouhé čtení souboru v listeneru tlačítka zamrazí obrazovku a kam tuto práci přesuneš?
 
 ## Zdroje
 

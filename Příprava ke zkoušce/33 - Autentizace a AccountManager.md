@@ -14,6 +14,7 @@
 - [Authenticator a získání tokenu](33%20-%20Autentizace%20a%20AccountManager.md#authenticator-a-z%C3%ADsk%C3%A1n%C3%AD-tokenu)
 - [Vlastní typ účtu](33%20-%20Autentizace%20a%20AccountManager.md#vlastn%C3%AD-typ-%C3%BA%C4%8Dtu)
 - [Keystore a Credential Manager](33%20-%20Autentizace%20a%20AccountManager.md#keystore-a-credential-manager)
+- [Otázky k procvičení](33%20-%20Autentizace%20a%20AccountManager.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](33%20-%20Autentizace%20a%20AccountManager.md#zdroje)
 
 ## Identifikace, autentizace, autorizace
@@ -100,6 +101,11 @@ Po ověření lze podle oprávnění použít `addAccountExplicitly` a `setAuthT
 Hardwarová ochrana závisí na zařízení a parametrech klíče. Viz [Keystore](https://developer.android.com/privacy-and-security/keystore).
 
 **Credential Manager** sjednocuje předání hesel, passkeys a federovaných přihlašovacích údajů aplikaci. **AccountManager** integruje systémové účty a jejich autentikátory. Volím podle toho, jakou integraci potřebuji.
+
+## Otázky k procvičení
+
+1. Jak se liší identifikace, autentizace a autorizace na příkladu práce s dokumentem?
+2. Jak spolupracují AccountManager a Authenticator při získání tokenu a proč existující Account nezaručuje platné přihlášení?
 
 ## Zdroje
 

@@ -12,6 +12,7 @@
 - [Další jednotky](29%20-%20Senzory.md#dal%C5%A1%C3%AD-jednotky)
 - [Souřadný systém zařízení](29%20-%20Senzory.md#sou%C5%99adn%C3%BD-syst%C3%A9m-za%C5%99%C3%ADzen%C3%AD)
 - [Světová soustava a orientace](29%20-%20Senzory.md#sv%C4%9Btov%C3%A1-soustava-a-orientace)
+- [Otázky k procvičení](29%20-%20Senzory.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](29%20-%20Senzory.md#zdroje)
 
 ## Senzor
@@ -94,6 +95,11 @@ Pro odpovídající převody: **X východ, Y magnetický sever, Z vzhůru**.
 **Azimut** určuje směr osy Y vůči magnetickému severu, **pitch** náklon kolem X a **roll** náklon kolem Y. Například azimut 0 znamená sever, π/2 východ.
 
 Kompas musí počítat s rozdílem magnetického a zeměpisného severu. Rušení a špatná kalibrace mohou znehodnotit orientaci i při správně doručovaných datech.
+
+## Otázky k procvičení
+
+1. Proč telefon v klidu nemá nulové zrychlení z akcelerometru a čím se liší od lineárního zrychlení?
+2. Jak míří osy zařízení a co musíš řešit při zobrazení kompasu po otočení UI do landscape?
 
 ## Zdroje
 

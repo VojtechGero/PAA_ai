@@ -11,6 +11,7 @@
 - [Stav recyklovaného řádku](07%20-%20ListView%20Adapter%20a%20ViewHolder.md#stav-recyklovan%C3%A9ho-%C5%99%C3%A1dku)
 - [Změna dat a identita](07%20-%20ListView%20Adapter%20a%20ViewHolder.md#zm%C4%9Bna-dat-a-identita)
 - [RecyclerView](07%20-%20ListView%20Adapter%20a%20ViewHolder.md#recyclerview)
+- [Otázky k procvičení](07%20-%20ListView%20Adapter%20a%20ViewHolder.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](07%20-%20ListView%20Adapter%20a%20ViewHolder.md#zdroje)
 
 ## ListView
@@ -92,6 +93,11 @@ Stejný princip s ViewHolderem přímo v API:
 - **ListAdapter + DiffUtil** - porovnání starého a nového seznamu, aktualizace změněných položek.
 
 DiffUtil rozlišuje shodnou identitu (ID) a shodný obsah. Do `submitList` předám nový seznam. Při čtení aktuální pozice počítám i s `NO_POSITION`, kdy řádek platnou pozici nemá.
+
+## Otázky k procvičení
+
+1. Jakou práci šetří convertView a jakou ViewHolder?
+2. Proč může recyklovaný řádek ukazovat zaškrtnutí jiného úkolu a jak tomu zabráníš?
 
 ## Zdroje
 

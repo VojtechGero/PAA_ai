@@ -10,6 +10,7 @@
 - [Procesy a zabezpečení](01%20-%20Platforma%20Android.md#procesy-a-zabezpe%C4%8Den%C3%AD)
 - [Nástroje pro vývoj](01%20-%20Platforma%20Android.md#n%C3%A1stroje-pro-v%C3%BDvoj)
 - [Sestavení a distribuce](01%20-%20Platforma%20Android.md#sestaven%C3%AD-a-distribuce)
+- [Otázky k procvičení](01%20-%20Platforma%20Android.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](01%20-%20Platforma%20Android.md#zdroje)
 
 ## Android
@@ -73,6 +74,11 @@ Chybu v programu hledám debuggerem a logy. Pomalou aplikaci zkoumám profilerem
 - **Digitální podpis** - ověření původu a návaznosti aktualizací.
 
 Při testování počítám se slabším hardwarem, výpadkem sítě a omezenou baterií. Nový kód dostane uživatel až aktualizací aplikace, takže server musí počítat i se staršími klienty.
+
+## Otázky k procvičení
+
+1. Co určuje minSdk, compileSdk a targetSdk?
+2. Aplikace má compileSdk 34 a běží na API 24. Proč nemůže bez kontroly použít každou funkci z API 34?
 
 ## Zdroje
 

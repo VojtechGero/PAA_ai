@@ -10,6 +10,7 @@
 - [Rotace a změna konfigurace](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#rotace-a-zm%C4%9Bna-konfigurace)
 - [Uložení a obnova stavu](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#ulo%C5%BEen%C3%AD-a-obnova-stavu)
 - [Ukončení procesu](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#ukon%C4%8Den%C3%AD-procesu)
+- [Otázky k procvičení](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md#zdroje)
 
 ## Activity
@@ -79,6 +80,11 @@ Android může proces na pozadí ukončit kvůli paměti. Nemusí přitom zavola
 - Důležitá data ukládám průběžně. Spoléhat až na `onDestroy` je pozdě.
 
 Příklad s poznámkou: text uložím do databáze, ID poznámky do obnovitelného stavu, data pro aktuální obrazovku drží ViewModel a tlačítka se vytvoří znovu s UI.
+
+## Otázky k procvičení
+
+1. Co se stane s Activity, ViewModelem a neuloženými daty při rotaci a co při ukončení procesu?
+2. Které callbacky použiješ pro zahájení a ukončení sledování potřebného jen po dobu viditelnosti Activity?
 
 ## Zdroje
 

@@ -11,6 +11,7 @@
 - [Čas na onReceive](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#%C4%8Das-na-onreceive)
 - [goAsync](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#goasync)
 - [Napojení na Flow nebo Compose](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#napojen%C3%AD-na-flow-nebo-compose)
+- [Otázky k procvičení](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md#zdroje)
 
 ## BroadcastReceiver
@@ -88,6 +89,11 @@ Příklad: receiver přijme „obnov data“, ověří parametry a naplánuje pr
 - **DisposableEffect** v Compose - registrace a úklid v `onDispose`.
 
 Vždy je jasné, kdo registraci vlastní a kdy končí. Převod na Flow nemění omezený čas samotného `onReceive`.
+
+## Otázky k procvičení
+
+1. Kdo musí mít oprávnění předané do sendBroadcast a kdo oprávnění vyžadované receiverem?
+2. Co umožňuje goAsync, proč musí skončit finish a proč se nehodí pro dlouhé stahování?
 
 ## Zdroje
 

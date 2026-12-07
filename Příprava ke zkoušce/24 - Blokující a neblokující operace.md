@@ -12,6 +12,7 @@
 - [Dispatchery](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md#dispatchery)
 - [Čekání na jinou úlohu](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md#%C4%8Dek%C3%A1n%C3%AD-na-jinou-%C3%BAlohu)
 - [Zrušení blokující operace](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md#zru%C5%A1en%C3%AD-blokuj%C3%ADc%C3%AD-operace)
+- [Otázky k procvičení](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md#zdroje)
 
 ## Blokující operace
@@ -89,6 +90,11 @@ Spustit práci na pozadí a hned na main threadu blokujícím způsobem čekat n
 ## Zrušení blokující operace
 
 Zrušení Jobu nemusí automaticky fyzicky přerušit staré blokující API. Knihovna může potřebovat vlastní `cancel` nebo timeout. Je nutné propojit možnosti daného API s životností korutiny.
+
+## Otázky k procvičení
+
+1. Jak se liší Thread.sleep a delay z pohledu obsazení vlákna?
+2. Proč suspend samo nezaručí neblokující funkci a co přesně změní withContext(Dispatchers.IO) kolem čtení souboru?
 
 ## Zdroje
 

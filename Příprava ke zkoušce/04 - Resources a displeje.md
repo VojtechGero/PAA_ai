@@ -11,6 +11,7 @@
 - [Rozlišení, hustota, jednotky](04%20-%20Resources%20a%20displeje.md#rozli%C5%A1en%C3%AD-hustota-jednotky)
 - [Styl, téma a grafika](04%20-%20Resources%20a%20displeje.md#styl-t%C3%A9ma-a-grafika)
 - [Příklad lokalizace](04%20-%20Resources%20a%20displeje.md#p%C5%99%C3%ADklad-lokalizace)
+- [Otázky k procvičení](04%20-%20Resources%20a%20displeje.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](04%20-%20Resources%20a%20displeje.md#zdroje)
 
 ## Resources
@@ -82,6 +83,11 @@ Hustota a velikost okna jsou různé věci. Malý telefon s jemným displejem ne
 V `values/strings.xml` je `save = Save`, ve `values-cs/strings.xml` je stejné `save = Uložit`. Tlačítko má `android:text="@string/save"`.
 
 Android vybere jazyk. V Kotlinu nemusím psát podmínku pro češtinu. Pořád ale počítám s tím, že překlad může být delší a uživatel může zvětšit písmo.
+
+## Otázky k procvičení
+
+1. Proč se rozměry UI zadávají v dp a text v sp místo pevných pixelů?
+2. Jak Android vybere český text nebo layout na šířku, když kód používá stále stejné ID prostředku?
 
 ## Zdroje
 

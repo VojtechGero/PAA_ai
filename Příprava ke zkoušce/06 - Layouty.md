@@ -10,6 +10,7 @@
 - [Váhy a zarovnání](06%20-%20Layouty.md#v%C3%A1hy-a-zarovn%C3%A1n%C3%AD)
 - [ConstraintLayout](06%20-%20Layouty.md#constraintlayout)
 - [Resources a opakované části](06%20-%20Layouty.md#resources-a-opakovan%C3%A9-%C4%8D%C3%A1sti)
+- [Otázky k procvičení](06%20-%20Layouty.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](06%20-%20Layouty.md#zdroje)
 
 ## Layout
@@ -75,6 +76,11 @@ Příklad: tři tlačítka ve vodorovném LinearLayoutu, šířka `0dp`, váhy *
 **ScrollView** má jedno přímé obsahové dítě; tím může být layout celého formuláře. Velký seznam položek řeším komponentou s recyklací.
 
 Při ladění používám Layout Inspector: ukáže skutečný strom a rozměry za běhu. Náhled v editoru nemusí odhalit problém s dlouhým textem nebo větším písmem.
+
+## Otázky k procvičení
+
+1. Co znamená 0dp v ConstraintLayoutu a co v LinearLayoutu s váhou?
+2. Jak se liší padding a margin a jak rozdělíš šířku tří tlačítek v poměru 1 : 2 : 1?
 
 ## Zdroje
 

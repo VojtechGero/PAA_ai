@@ -12,6 +12,7 @@
 - [Kooperativní pozastavení](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md#kooperativn%C3%AD-pozastaven%C3%AD)
 - [Závislosti a sdílená data](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md#z%C3%A1vislosti-a-sd%C3%ADlen%C3%A1-data)
 - [Výsledek ve správné obrazovce](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md#v%C3%BDsledek-ve-spr%C3%A1vn%C3%A9-obrazovce)
+- [Otázky k procvičení](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md#zdroje)
 
 ## Asynchronní zpracování
@@ -79,6 +80,11 @@ Přesun mimo UI sám nezajistí správné pořadí zápisů. Sdílená data moho
 Starý požadavek nesmí po dokončení přepsat už otevřený nový detail. Pomáhá zrušení předchozí práce, ID požadavku a jasný vlastník stavu.
 
 Thread, Handler, Executor nebo korutiny řeší různé části spuštění. I při použití pozadí může `Future.get()` na main threadu UI zablokovat - záleží také na způsobu čekání na výsledek.
+
+## Otázky k procvičení
+
+1. Jaký je rozdíl mezi asynchronním zpracováním, souběžností a paralelismem?
+2. Co znamená preempce vláken a jak se liší od kooperativního pozastavení korutiny?
 
 ## Zdroje
 

@@ -11,6 +11,7 @@
 - [Listener a životní cyklus](30%20-%20SensorFramework%20events%20a%20manifest.md#listener-a-%C5%BEivotn%C3%AD-cyklus)
 - [Frekvence a batching](30%20-%20SensorFramework%20events%20a%20manifest.md#frekvence-a-batching)
 - [Manifest a oprávnění](30%20-%20SensorFramework%20events%20a%20manifest.md#manifest-a-opr%C3%A1vn%C4%9Bn%C3%AD)
+- [Otázky k procvičení](30%20-%20SensorFramework%20events%20a%20manifest.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](30%20-%20SensorFramework%20events%20a%20manifest.md#zdroje)
 
 ## Sensor Framework
@@ -117,6 +118,11 @@ Deklarace jsou pod manifestem:
 - Světlo běžně nepotřebuje samostatný runtime dialog. Odběr na pozadí ale má systémová omezení.
 
 **Step counter** hlásí kumulativní kroky od restartu při aktivovaném senzoru. Pro počet v intervalu si pamatuju výchozí hodnotu a zohledním restart zařízení.
+
+## Otázky k procvičení
+
+1. Jak se liší SensorManager, Sensor, SensorEvent a SensorEventListener?
+2. Proč před pozdějším zpracováním kopíruješ values a odregistruješ nepotřebný listener?
 
 ## Zdroje
 

@@ -15,6 +15,7 @@
 - [Ověření výsledku](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#ov%C4%9B%C5%99en%C3%AD-v%C3%BDsledku)
 - [Použití a obnova tokenů](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#pou%C5%BEit%C3%AD-a-obnova-token%C5%AF)
 - [Odhlášení a další řešení](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#odhl%C3%A1%C5%A1en%C3%AD-a-dal%C5%A1%C3%AD-%C5%99e%C5%A1en%C3%AD)
+- [Otázky k procvičení](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md#zdroje)
 
 ## Externí přihlášení
@@ -100,6 +101,11 @@ Odhlášení může zahrnovat smazání lokálního stavu, zneplatnění tokenů
 Credential Manager sjednocuje hesla, passkeys a podporované federované přihlášení. Firebase Authentication, spravované služby nebo vlastní IdP typu Keycloak řeší různé provozní potřeby.
 
 Vlastní `/login` znamená také vlastní správu hesel, obnovy, MFA a oprávnění. Přenos používá HTTPS s funkční kontrolou certifikátů.
+
+## Otázky k procvičení
+
+1. K čemu slouží access token, refresh token a ID token a komu je každý určen?
+2. Popiš Authorization Code Flow s PKCE: jakou roli mají verifier, challenge, state a redirect?
 
 ## Zdroje
 

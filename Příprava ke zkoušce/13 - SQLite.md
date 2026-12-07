@@ -11,6 +11,7 @@
 - [Transakce a ACID](13%20-%20SQLite.md#transakce-a-acid)
 - [Migrace](13%20-%20SQLite.md#migrace)
 - [Klady a zápory](13%20-%20SQLite.md#klady-a-z%C3%A1pory)
+- [Otázky k procvičení](13%20-%20SQLite.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](13%20-%20SQLite.md#zdroje)
 
 ## SQLite
@@ -90,6 +91,11 @@ Smazání a vytvoření prázdné databáze znamená ztrátu dat. Migraci ověř
 **Klady:** práce offline, transakce, vztahy, SQL dotazy, efektivní filtrování.
 
 **Zápory přímého API:** ruční SQL, převod Cursoru na objekty, migrace a chyby zjištěné až za běhu. Část práce zjednodušuje Room. SQLite sama neřeší synchronizaci mezi zařízeními.
+
+## Otázky k procvičení
+
+1. Kdy potřebuješ transakci a co by se mohlo stát při převodu částky bez ní?
+2. Co je migrace databáze a proč smazání staré databáze obvykle není vhodné řešení změny schématu?
 
 ## Zdroje
 

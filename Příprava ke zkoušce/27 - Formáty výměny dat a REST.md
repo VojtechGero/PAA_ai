@@ -12,6 +12,7 @@
 - [Stavové kódy](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#stavov%C3%A9-k%C3%B3dy)
 - [Cache a větší kolekce](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#cache-a-v%C4%9Bt%C5%A1%C3%AD-kolekce)
 - [Další technologie](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#dal%C5%A1%C3%AD-technologie)
+- [Otázky k procvičení](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md#zdroje)
 
 ## Výměna dat
@@ -87,6 +88,11 @@ Velký seznam rozdělím stránkováním. U změn schématu řeším povinná a 
 - **WebSocket** - otevřené obousměrné spojení pro průběžnou komunikaci.
 
 Volba závisí na protistraně a účelu. Jeden REST prostředek může mít JSON i XML reprezentaci.
+
+## Otázky k procvičení
+
+1. Proč REST není totéž co JSON a co znamená bezstavový požadavek?
+2. Co znamená idempotence a proč mohou opakovaná volání DELETE vrátit různé odpovědi?
 
 ## Zdroje
 

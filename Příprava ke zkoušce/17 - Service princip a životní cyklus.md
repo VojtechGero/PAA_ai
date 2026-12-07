@@ -12,6 +12,7 @@
 - [Manifest](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md#manifest)
 - [Příklad přehrávače](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md#p%C5%99%C3%ADklad-p%C5%99ehr%C3%A1va%C4%8De)
 - [Kdy použít jiný mechanismus](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md#kdy-pou%C5%BE%C3%ADt-jin%C3%BD-mechanismus)
+- [Otázky k procvičení](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md#zdroje)
 
 ## Service
@@ -98,6 +99,11 @@ Deklarace pouze umožní systému službu vytvořit. Sama nespustí přehráván
 - **Průběžná uživatelsky patrná činnost** - odpovídající foreground služba.
 
 Odděleně rozhoduju, jak dlouho práce žije, jak ji uživatel uvidí a na jakém vlákně se vykoná.
+
+## Otázky k procvičení
+
+1. Proč síťová operace přímo v callbacku Service může zablokovat UI?
+2. Přehrávač používá službu současně jako started a bound. Co se stane po odpojení poslední Activity a jak přehrávání ukončíš?
 
 ## Zdroje
 

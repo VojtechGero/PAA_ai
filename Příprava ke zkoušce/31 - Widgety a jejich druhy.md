@@ -14,6 +14,7 @@
 - [Velikost a aktualizace](31%20-%20Widgety%20a%20jejich%20druhy.md#velikost-a-aktualizace)
 - [Jetpack Glance](31%20-%20Widgety%20a%20jejich%20druhy.md#jetpack-glance)
 - [Návrh použitelného widgetu](31%20-%20Widgety%20a%20jejich%20druhy.md#n%C3%A1vrh-pou%C5%BEiteln%C3%A9ho-widgetu)
+- [Otázky k procvičení](31%20-%20Widgety%20a%20jejich%20druhy.md#ot%C3%A1zky-k-procvi%C4%8Den%C3%AD)
 - [Zdroje](31%20-%20Widgety%20a%20jejich%20druhy.md#zdroje)
 
 ## App widget
@@ -91,6 +92,11 @@ Widget dál hostuje launcher a platí pro něj systémová omezení. Nejde o bě
 - Aktualizovat podle potřeby, ne nepřetržitě budit aplikaci.
 - Počítat s tím, že obsah plochy uvidí i jiní lidé.
 - Uživatel může připnutí odmítnout; aplikace si widget nepřidá svévolně.
+
+## Otázky k procvičení
+
+1. Jaké jsou čtyři základní druhy app widgetů a jaký příklad bys ke každému uvedl?
+2. Kdo widget skutečně vykresluje a proč jeho TextView nemůžeš měnit přímo přes findViewById ve své Activity?
 
 ## Zdroje
 
