@@ -96,7 +96,18 @@ Widget dál hostuje launcher a platí pro něj systémová omezení. Nejde o bě
 ## Otázky k procvičení
 
 1. Jaké jsou čtyři základní druhy app widgetů a jaký příklad bys ke každému uvedl?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Informační widget ukazuje například počasí. Ovládací nabízí například play/pause. Kolekční zobrazuje více položek, například seznam úkolů. Hybridní kombinuje více účelů, například název skladby a tlačítka přehrávače. Kategorie popisují použití, ne čtyři povinné třídy API.</p>
+   </details>
+
 2. Kdo widget skutečně vykresluje a proč jeho TextView nemůžeš měnit přímo přes findViewById ve své Activity?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Widget zobrazuje hostitel, nejčastěji launcher. Naše aplikace mu přes systém předává popis UI a změn v RemoteViews. Nemá obyčejnou referenci na jeho živý TextView, proto připraví nové RemoteViews a předá aktualizaci přes AppWidgetManager.</p>
+   </details>
 
 ## Zdroje
 

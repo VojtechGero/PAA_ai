@@ -98,7 +98,18 @@ Pro sdílený stav lze použít Mutex, atomické operace nebo jediného vlastní
 ## Otázky k procvičení
 
 1. Proč tisíc čekajících korutin nemusí potřebovat tisíc vláken?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Pozastavená korutina si uchová potřebný stav a pokračování, ale nemusí držet jedno celé zablokované vlákno. Během čekání se stejné vlákno může věnovat jiným korutinám. Náročný výpočet ale stále potřebuje skutečný čas procesoru a pro paralelismus i vhodná vlákna a jádra.</p>
+   </details>
+
 2. Jak pomocí async a await spustíš dvě nezávislá načtení souběžně a jak bys je omylem provedl postupně?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Nejprve vytvořím obě úlohy přes async a až potom čekám na jejich výsledky: <code>val a = async { loadA() }; val b = async { loadB() }; use(a.await(), b.await())</code>. Kdybych první async hned následoval await a teprve potom vytvořil druhý, načítání by proběhla postupně.</p>
+   </details>
 
 ## Zdroje
 

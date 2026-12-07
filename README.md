@@ -1,6 +1,6 @@
 # Příprava ke zkoušce NTI/PAA
 
-**35 otázek, 35 samostatných souborů.** Výpisky používají krátké definice, přehledné body a konkrétní příklady. U pojmu je rovnou vysvětlené, co znamená, k čemu slouží a jak se používá. Pořadí odpovídá zadání; každá otázka má vlastní obsah s odkazy a na konci dvě otázky k procvičení.
+**35 otázek, 35 samostatných souborů.** Výpisky používají krátké definice, přehledné body a konkrétní příklady. U pojmu je rovnou vysvětlené, co znamená, k čemu slouží a jak se používá. Pořadí odpovídá zadání; každá otázka má vlastní obsah s odkazy a na konci dvě otázky k procvičení. Pod každou je skrytá odpověď, kterou otevřeš kliknutím na „Zobrazit odpověď“.
 
 **Předtermín: otázky 1–30.** Otázky 31–35 podle aktualizovaného zadání na předtermínu nebudou.
 

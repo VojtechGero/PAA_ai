@@ -95,7 +95,18 @@ Provider může obsluhovat více klientů současně. Datové operace a transakc
 ## Otázky k procvičení
 
 1. Co znamenají projection, selection a selectionArgs při query a jaký výsledek klient dostane?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Projection vybírá vracené sloupce, selection určuje podmínku a selectionArgs obsahuje její parametrické hodnoty. Provider je přeloží na operaci nad svým zdrojem. Query vrací Cursor, který klient projde a po použití uzavře.</p>
+   </details>
+
 2. Jak se klient dozví o zápisu jiného klienta a proč po notifyChange potřebuje znovu načíst data?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Klient sleduje příslušné URI přes ContentObserver. Provider po zápisu zavolá <code>notifyChange</code>, čímž oznámí možnou změnu dat. Oznámení obvykle neobsahuje nový seznam, proto klient znovu provede query a zobrazí aktuální výsledek.</p>
+   </details>
 
 ## Zdroje
 

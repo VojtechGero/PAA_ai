@@ -97,7 +97,18 @@ MIME popisuje obsah, matcher rozpoznává cestu a oprávnění chrání přístu
 ## Otázky k procvičení
 
 1. Co dělá ContentProvider, co ContentResolver a co označují části content URI?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>ContentProvider vystavuje data, ContentResolver je klientské rozhraní pro jejich čtení a změny. V <code>content://cz.example.notes/notes/7</code> je <code>content</code> schéma, <code>cz.example.notes</code> authority provideru, <code>notes</code> cesta ke kolekci a <code>7</code> ID položky. URI obecně není souborová cesta.</p>
+   </details>
+
 2. Co UriMatcher pozná z cesty notes/7 a co už musí ověřit provider nebo databáze?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>UriMatcher rozpozná, že <code>notes/7</code> odpovídá vzoru <code>notes/#</code>, a vrátí příslušný kód. Neověří existenci poznámky 7 ani oprávnění klienta. Provider musí zkontrolovat přístup a dotaz do datového zdroje zjistí, zda záznam existuje.</p>
+   </details>
 
 ## Zdroje
 

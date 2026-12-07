@@ -93,7 +93,18 @@ Vždy je jasné, kdo registraci vlastní a kdy končí. Převod na Flow nemění
 ## Otázky k procvičení
 
 1. Kdo musí mít oprávnění předané do sendBroadcast a kdo oprávnění vyžadované receiverem?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Oprávnění předané do <code>sendBroadcast(intent, permission)</code> musí mít příjemce. Oprávnění vyžadované receiverem musí mít odesílatel. První varianta omezuje, kdo zprávu dostane, druhá, kdo může chráněný receiver oslovit.</p>
+   </details>
+
 2. Co umožňuje goAsync, proč musí skončit finish a proč se nehodí pro dlouhé stahování?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>goAsync()</code> dovolí dokončit krátkou práci po návratu z onReceive a vrátí PendingResult. Ten musím ukončit přes <code>finish()</code>, i při chybě například ve finally. Časový limit receiveru zůstává, takže dlouhé stahování předám například WorkManageru.</p>
+   </details>
 
 ## Zdroje
 

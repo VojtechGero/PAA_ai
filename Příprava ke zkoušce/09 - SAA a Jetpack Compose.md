@@ -95,7 +95,18 @@ Activity může pokračovat, i když její konkrétní destinace zanikne. Stav a
 ## Otázky k procvičení
 
 1. Co spouští recomposition a proč nepatří síťový požadavek přímo do těla composable?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Recomposition může vyvolat změna sledovaného stavu. Dotčené části popisu UI se znovu vyhodnotí. Požadavek spuštěný přímo v těle composable by se tak mohl opakovat bez nové akce uživatele; práci řídím například přes ViewModel nebo odpovídající efekt.</p>
+   </details>
+
 2. Co znamená state hoisting a jak bys navrhl čítač, jehož hodnotu řídí rodič?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>State hoisting přesune stav do rodiče nebo ViewModelu. Čítač dostane například <code>count</code> a callback <code>onIncrement</code>: sám zobrazí hodnotu a oznámí kliknutí. Rodič rozhodne o změně, uložení a sdílení hodnoty.</p>
+   </details>
 
 ## Zdroje
 

@@ -87,7 +87,18 @@ Postup: ověřit souhlas → požádat při použití funkce → ošetřit odmí
 ## Otázky k procvičení
 
 1. K čemu slouží Activity, Service, BroadcastReceiver a ContentProvider?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Activity zajišťuje interakci s uživatelem. Service obsluhuje probíhající činnost nebo klienty bez vlastního UI. BroadcastReceiver krátce reaguje na oznámenou událost. ContentProvider poskytuje data přes systémové rozhraní a URI.</p>
+   </details>
+
 2. Jaký je rozdíl mezi deklarací uses-feature a uses-permission? Stačí pro použití kamery zápis do manifestu?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>uses-feature</code> popisuje potřebnou schopnost zařízení, například přítomnost kamery. <code>uses-permission</code> žádá oprávnění k použití chráněné funkce. U kamery je kromě manifestu potřeba příslušný runtime souhlas; dostupný hardware sám souhlas neznamená.</p>
+   </details>
 
 ## Zdroje
 

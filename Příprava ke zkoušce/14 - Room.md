@@ -98,7 +98,18 @@ Mohou být oddělené. Změna názvu na serveru pak nemusí rovnou měnit datab�
 ## Otázky k procvičení
 
 1. Jak spolu souvisejí Entity, DAO a Database v Room?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Entity popisuje tabulku a její sloupce, DAO definuje operace nad daty a Database deklaruje entity, verzi a poskytuje DAO. Room z těchto deklarací generuje přístupový kód nad SQLite. Návrh klíčů, vztahů a migrací zůstává na vývojáři.</p>
+   </details>
+
 2. Jak se liší jednorázová suspend DAO metoda od dotazu vracejícího Flow a jak se změna dat dostane do UI?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Suspend metoda vrátí jeden výsledek daného volání. Flow umožní průběžně odebírat výsledky: po změně sledované tabulky Room znovu vyhodnotí dotaz a vydá nový výsledek. ViewModel ho převezme a UI zobrazí aktualizovaný stav.</p>
+   </details>
 
 ## Zdroje
 

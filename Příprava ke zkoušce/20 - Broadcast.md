@@ -91,7 +91,18 @@ Receiver má krátce reagovat nebo práci předat dál.
 ## Otázky k procvičení
 
 1. Jak se liší manifestová a dynamická registrace receiveru z hlediska životnosti a spuštění procesu?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Manifestový receiver zná systém i bez běžící Activity a pro povolenou událost může spustit jeho proces; platí přitom systémová omezení doručování. Dynamický receiver existuje jen po dobu registrace v běžícím procesu. Po odregistrování nebo zániku procesu už nové zprávy nepřijímá.</p>
+   </details>
+
 2. Proč receiver zaregistrovaný později nemusí znát aktuální stav zařízení a jak tento stav zjistíš?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Broadcast oznamuje událost, ale nemusí uchovávat historii ani dodat poslední stav pozdě připojenému receiveru. Aktuální stav zjistím příslušným systémovým API a dál sleduju jeho změny. Pro síť lze použít ConnectivityManager a NetworkCallback.</p>
+   </details>
 
 ## Zdroje
 

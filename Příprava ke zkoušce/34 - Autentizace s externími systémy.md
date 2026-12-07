@@ -105,7 +105,18 @@ Vlastní `/login` znamená také vlastní správu hesel, obnovy, MFA a oprávně
 ## Otázky k procvičení
 
 1. K čemu slouží access token, refresh token a ID token a komu je každý určen?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Access token slouží pro přístup k chráněnému API a předkládá se resource serveru. Refresh token slouží k získání nového access tokenu u token endpointu. ID token sděluje výsledek OIDC přihlášení odpovídajícímu klientovi. Liší se účelem i příjemcem a nelze je libovolně zaměňovat.</p>
+   </details>
+
 2. Popiš Authorization Code Flow s PKCE: jakou roli mají verifier, challenge, state a redirect?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Klient vytvoří tajný jednorázový verifier a odvozenou challenge pošle v autorizačním požadavku. Poskytovatel vrátí kód přes registrovaný redirect a klient ověří state, který propojuje odpověď s požadavkem. Kód potom vymění spolu s verifierem; server ověří vztah k challenge. Samotný zachycený kód tak nemá stačit k získání tokenů.</p>
+   </details>
 
 ## Zdroje
 

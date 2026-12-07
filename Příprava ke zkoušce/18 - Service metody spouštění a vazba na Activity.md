@@ -86,7 +86,18 @@ Samostatně řeším start práce, připojení klienta, odběr výsledků a podm
 ## Otázky k procvičení
 
 1. Jak se liší návratová hodnota onStartCommand, jeho flags a startId?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Návratová konstanta, například <code>START_STICKY</code>, určuje pravidla pokusu o obnovu služby. Flags popisují okolnosti doručení, například znovudoručení. StartId identifikuje konkrétní startovací požadavek a lze ho využít v <code>stopSelf(startId)</code>, aby dokončení starší práce nezastavilo novější požadavek.</p>
+   </details>
+
 2. Proč po bindService nemůžeš službu hned používat a který callback oznámí připravené spojení?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Připojení je asynchronní, takže po návratu z <code>bindService</code> ještě nemusím mít dostupný Binder. Na připravené spojení upozorní <code>ServiceConnection.onServiceConnected</code>. Do té doby klient například nepovolí tlačítka ovládající službu; vazbu později ukončí přes <code>unbindService</code>.</p>
+   </details>
 
 ## Zdroje
 

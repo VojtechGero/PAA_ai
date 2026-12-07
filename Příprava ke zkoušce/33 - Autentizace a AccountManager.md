@@ -105,7 +105,18 @@ Hardwarová ochrana závisí na zařízení a parametrech klíče. Viz [Keystore
 ## Otázky k procvičení
 
 1. Jak se liší identifikace, autentizace a autorizace na příkladu práce s dokumentem?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Identifikace je tvrzení, za koho se vydávám, například uživatelské jméno. Autentizace ověří toto tvrzení, například heslem. Autorizace rozhodne, zda daná identita smí provést konkrétní akci. Přihlášený uživatel tak může upravit vlastní dokument, ale nemusí mít právo upravit cizí.</p>
+   </details>
+
 2. Jak spolupracují AccountManager a Authenticator při získání tokenu a proč existující Account nezaručuje platné přihlášení?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Klient požádá AccountManager o token pro účet a účel. AccountManager může použít cache nebo oslovit Authenticator, který zná přihlášení a obnovu pro daný typ účtu. Položka Account může existovat i po vypršení či odmítnutí tokenu; může být potřeba obnova nebo nové přihlášení.</p>
+   </details>
 
 ## Zdroje
 

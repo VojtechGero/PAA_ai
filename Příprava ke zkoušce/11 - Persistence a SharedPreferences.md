@@ -98,7 +98,18 @@ Praktická kombinace: motiv v DataStore, poznámky v Room, fotografie v souborec
 ## Otázky k procvičení
 
 1. Jak se liší apply a commit z hlediska paměti, zápisu na disk a návratové hodnoty?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>apply()</code> změní paměťovou hodnotu ihned, zápis na disk provede asynchronně a nevrací potvrzení úspěšného zápisu. <code>commit()</code> zapisuje synchronně a vrací Boolean s výsledkem, takže může blokovat volající vlákno. U obou připravuju změny přes Editor.</p>
+   </details>
+
 2. Kam uložíš motiv aplikace, tisíce poznámek a fotografii a proč se pro ně nehodí stejné úložiště?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Motiv patří do SharedPreferences nebo DataStore, strukturované poznámky do SQLite/Room a fotografie do souboru. Nastavení potřebuje malé hodnoty, poznámky dotazy a vztahy a fotografie větší binární obsah. Jedno úložiště by pro všechny tyto požadavky nebylo vhodné.</p>
+   </details>
 
 ## Zdroje
 

@@ -116,7 +116,18 @@ Je potřeba nové oprávněné přihlášení a obnovení lokální konfigurace.
 ## Otázky k procvičení
 
 1. Jak se liší nerozpoznaný pokus, ukončující chyba a úspěch v callbackách BiometricPrompt?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>onAuthenticationFailed</code> znamená jeden nerozpoznaný pokus a dialog může pokračovat. <code>onAuthenticationError</code> oznamuje ukončující chybu nebo zrušení, například lockout. <code>onAuthenticationSucceeded</code> znamená úspěch. Zrušení není úspěšné ověření a nemá vést k násilnému znovuotevření dialogu.</p>
+   </details>
+
 2. Co přidává CryptoObject s klíčem v Keystore oproti pouhému booleanu a co uděláš po trvalém zneplatnění klíče?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>CryptoObject propojí systémové ověření s použitím konkrétní kryptografické operace a klíče vyžadujícího autentizaci. Pouhá změna booleanu tak neumožní dešifrovat chráněná data. Při trvale zneplatněném klíči obnovím lokální konfiguraci až po novém oprávněném přihlášení; náhradní cesta nesmí ochranu obejít.</p>
+   </details>
 
 ## Zdroje
 

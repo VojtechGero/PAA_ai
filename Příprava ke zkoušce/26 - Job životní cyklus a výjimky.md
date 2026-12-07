@@ -92,7 +92,18 @@ Při nahrazení starého hledání novým může být potřeba `cancelAndJoin`: 
 ## Otázky k procvičení
 
 1. Proč cancel ještě neznamená dokončený úklid a kdy použiješ cancelAndJoin?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Cancel požádá o zrušení, ale Job může teprve procházet stavem Cancelling a vykonávat finally nebo čekat na děti. <code>cancelAndJoin()</code> použiju, když další krok smí začít až po úplném skončení předchozí úlohy včetně úklidu. Kooperativní práce musí na zrušení reagovat.</p>
+   </details>
+
 2. Kam umístíš try/catch v korutině a proč nesmíš spolknout CancellationException?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Try/catch umístím dovnitř korutiny kolem skutečně vykonávané práce, například suspend volání repository. Pouhé obalení volání launch nezachytí chybu vzniklou později. CancellationException nechám pokračovat, aby se zrušení neproměnilo v běžnou chybu a už nepotřebná práce nepokračovala.</p>
+   </details>
 
 ## Zdroje
 

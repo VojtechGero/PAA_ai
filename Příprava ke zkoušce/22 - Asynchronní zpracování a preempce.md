@@ -84,7 +84,18 @@ Thread, Handler, Executor nebo korutiny řeší různé části spuštění. I p
 ## Otázky k procvičení
 
 1. Jaký je rozdíl mezi asynchronním zpracováním, souběžností a paralelismem?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Asynchronní zpracování znamená spuštění operace a převzetí výsledku později. Souběžnost znamená časové překrývání více úloh, které se mohou střídat na jediném jádře. Paralelismus znamená skutečné současné vykonávání, například na více jádrech. Asynchronní API samo paralelismus nezaručuje.</p>
+   </details>
+
 2. Co znamená preempce vláken a jak se liší od kooperativního pozastavení korutiny?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Při preempci plánovač OS odebere vláknu procesor, aniž by vlákno muselo dobrovolně předat řízení. Korutina při kooperativním pozastavení umožní přerušení svého postupu například u delay. Její vlákno dál podléhá plánování OS; dlouhá smyčka musí navíc sama spolupracovat se zrušením.</p>
+   </details>
 
 ## Zdroje
 

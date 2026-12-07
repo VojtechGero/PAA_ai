@@ -97,7 +97,18 @@ Uživatel může notifikaci odstranit. Důležitá data proto uchovávám i v ap
 ## Otázky k procvičení
 
 1. Proč na Androidu od API 26 nemusí zvýšení priority notifikace změnit zvuk nebo vyrušení?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Od API 26 způsob vyrušení určuje hlavně importance kanálu a jeho uživatelské nastavení. Priorita konkrétního builderu nepřepíše nízkou importance ani vypnutý zvuk. Aplikace musí mít správný kanál a potřebné oprávnění, ale konečné nastavení může upravit uživatel.</p>
+   </details>
+
 2. Dvě notifikace mají různá ID, ale otevírají stejnou poznámku. Jakou roli může mít identita PendingIntentu a jak ji odlišíš?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>ID notifikace určuje zobrazené upozornění, ale identita PendingIntentu určuje akci kliknutí. Různá extras sama obecně nevytvoří jiný token, takže aktualizace může oběma akcím přepsat noteId. PendingIntenty odliším například request kódem nebo datovým URI.</p>
+   </details>
 
 ## Zdroje
 

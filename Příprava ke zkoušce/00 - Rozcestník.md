@@ -1,6 +1,6 @@
 # Příprava ke zkoušce NTI/PAA
 
-Každá z 35 otázek má vlastní soubor. Uvnitř najdeš pojmy, krátká vysvětlení, postupy a příklady. Na konci jsou dvě otázky k procvičení. Nadpisy a obsah pomáhají najít konkrétní část. Pořadí odpovídá zadání.
+Každá z 35 otázek má vlastní soubor. Uvnitř najdeš pojmy, krátká vysvětlení, postupy a příklady. Na konci jsou dvě otázky k procvičení se skrytými odpověďmi - klikni na „Zobrazit odpověď“. Nadpisy a obsah pomáhají najít konkrétní část. Pořadí odpovídá zadání.
 
 **Předtermín: otázky 1–30.** Otázky 31–35 podle aktualizovaného zadání na předtermínu nebudou.
 

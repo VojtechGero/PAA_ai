@@ -101,7 +101,18 @@ Převod callbackového API, například senzoru nebo receiveru:
 ## Otázky k procvičení
 
 1. Co určuje scope, builder a context při spuštění korutiny a co vrací launch a async?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Scope určuje vlastníka a životnost korutin. Builder je vytváří: launch vrací Job, async vrací Deferred s výsledkem dostupným přes await. Context je sada vlastností, například Job a dispatcher; dispatcher určuje, kde se kód vykonává.</p>
+   </details>
+
 2. Kdy se spustí studené Flow a jak se jeho nový odběr liší od připojení ke StateFlow?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Producent běžného studeného Flow se spustí při collect a každý nový sběr ho může spustit znovu, včetně skutečné práce uvnitř. StateFlow je horký proud s aktuální hodnotou, kterou dostane nový odběratel. Přihlášení k němu tedy není automaticky nové vytvoření studeného producenta.</p>
+   </details>
 
 ## Zdroje
 

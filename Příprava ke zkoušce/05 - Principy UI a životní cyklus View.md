@@ -102,7 +102,18 @@ Pomáhá metoda `render(state)`, která nastaví všechny související prvky. N
 ## Otázky k procvičení
 
 1. Co se děje ve fázích measure, layout a draw a kdy použiješ requestLayout nebo invalidate?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Measure určí rozměry, layout polohu a draw prvky vykreslí. <code>requestLayout()</code> použiju, pokud je potřeba nové měření a rozmístění, například po změně rozměrů. <code>invalidate()</code> žádá překreslení, například při změně kreslené barvy.</p>
+   </details>
+
 2. Proč dlouhé čtení souboru v listeneru tlačítka zamrazí obrazovku a kam tuto práci přesuneš?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Listener běžně běží na hlavním vlákně, které současně obsluhuje dotyky a kreslení. Blokující čtení ho obsadí. Čtení přesunu například na <code>Dispatchers.IO</code>; UI potom aktualizuju na hlavním vlákně.</p>
+   </details>
 
 ## Zdroje
 

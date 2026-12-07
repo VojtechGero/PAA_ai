@@ -78,7 +78,18 @@ Při testování počítám se slabším hardwarem, výpadkem sítě a omezenou 
 ## Otázky k procvičení
 
 1. Co určuje minSdk, compileSdk a targetSdk?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>minSdk</code> určuje nejnižší API, na kterém lze aplikaci instalovat. <code>compileSdk</code> určuje API známé při překladu. <code>targetSdk</code> říká, pro jaká pravidla chování je aplikace připravená; neurčuje nejvyšší povolenou verzi systému.</p>
+   </details>
+
 2. Aplikace má compileSdk 34 a běží na API 24. Proč nemůže bez kontroly použít každou funkci z API 34?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Překladač zná API 34, ale telefon s API 24 novější systémové funkce nemusí obsahovat. Před jejich použitím je nutná kontrola verze nebo kompatibilní řešení. Vyšší <code>compileSdk</code> samo nové funkce do starého systému nedoplní.</p>
+   </details>
 
 ## Zdroje
 

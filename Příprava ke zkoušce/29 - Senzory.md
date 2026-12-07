@@ -99,7 +99,18 @@ Kompas musí počítat s rozdílem magnetického a zeměpisného severu. Rušen�
 ## Otázky k procvičení
 
 1. Proč telefon v klidu nemá nulové zrychlení z akcelerometru a čím se liší od lineárního zrychlení?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Akcelerometr zahrnuje gravitační složku. V klidu displejem nahoru proto typicky naměří přibližně <code>z = +9,81 m/s²</code>. Lineární zrychlení odhaduje pohyb bez gravitace, takže v klidu má být přibližně nulové. Ve volném pádu se naopak velikost měření akcelerometru blíží nule.</p>
+   </details>
+
 2. Jak míří osy zařízení a co musíš řešit při zobrazení kompasu po otočení UI do landscape?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Ve výchozí orientaci míří X doprava, Y nahoru a Z ven z displeje. Osy zůstávají spojené s tělem zařízení a otočení UI je samo nepřehodí. Pro kompas zohledním rotaci displeje a podle potřeby přemapuju souřadnice přes <code>remapCoordinateSystem</code>.</p>
+   </details>
 
 ## Zdroje
 

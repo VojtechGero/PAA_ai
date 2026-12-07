@@ -92,7 +92,18 @@ Volba závisí na protistraně a účelu. Jeden REST prostředek může mít JSO
 ## Otázky k procvičení
 
 1. Proč REST není totéž co JSON a co znamená bezstavový požadavek?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>JSON je formát zápisu dat, REST architektonický styl s prostředky, URI a významem operací. REST může použít JSON i jinou reprezentaci. Bezstavový požadavek obsahuje potřebný kontext a nemá záviset na zapamatovaném předchozím požadavku; server přesto může mít databázi.</p>
+   </details>
+
 2. Co znamená idempotence a proč mohou opakovaná volání DELETE vrátit různé odpovědi?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Idempotence znamená stejný zamýšlený efekt při opakování stejné operace. Po prvním DELETE je prostředek odstraněný a po druhém zůstává odstraněný, i když server podruhé vrátí například 404. Shodný cílový stav nevyžaduje shodný status nebo tělo odpovědi.</p>
+   </details>
 
 ## Zdroje
 

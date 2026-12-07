@@ -97,7 +97,18 @@ DiffUtil rozlišuje shodnou identitu (ID) a shodný obsah. Do `submitList` před
 ## Otázky k procvičení
 
 1. Jakou práci šetří convertView a jakou ViewHolder?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>convertView</code> umožní použít už vytvořený řádek a šetří novou inflaci layoutu. ViewHolder uchovává reference na prvky uvnitř řádku, takže je nemusím znovu hledat přes <code>findViewById</code>. Při každém použití ale pořád musím přiřadit aktuální data.</p>
+   </details>
+
 2. Proč může recyklovaný řádek ukazovat zaškrtnutí jiného úkolu a jak tomu zabráníš?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Řádek byl předtím použit pro jinou položku a může si nést její starý stav. Checkbox vždy nastavím podle aktuální položky na <code>true</code> i <code>false</code>, stejně jako text a další vlastnosti. Listener musí pracovat se správnou aktuální položkou nebo jejím stabilním ID.</p>
+   </details>
 
 ## Zdroje
 

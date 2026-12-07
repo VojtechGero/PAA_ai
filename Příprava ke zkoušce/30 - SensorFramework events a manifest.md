@@ -122,7 +122,18 @@ Deklarace jsou pod manifestem:
 ## Otázky k procvičení
 
 1. Jak se liší SensorManager, Sensor, SensorEvent a SensorEventListener?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>SensorManager vyhledává senzory a spravuje odběr. Sensor popisuje konkrétní zdroj měření a jeho vlastnosti. SensorEvent obsahuje jedno měření, jeho hodnoty, čas a přesnost. SensorEventListener přijímá nové hodnoty a změny přesnosti v callbackách.</p>
+   </details>
+
 2. Proč před pozdějším zpracováním kopíruješ values a odregistruješ nepotřebný listener?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Systém může pole values znovu použít, proto pro pozdější asynchronní zpracování vytvořím kopii, například clone. Registrace drží aktivní odběr; když už měření nepotřebuji, odregistruju listener, aby se zbytečně nezpracovávala data a nespotřebovávala baterie.</p>
+   </details>
 
 ## Zdroje
 

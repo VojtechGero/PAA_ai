@@ -95,7 +95,18 @@ Smazání a vytvoření prázdné databáze znamená ztrátu dat. Migraci ověř
 ## Otázky k procvičení
 
 1. Kdy potřebuješ transakci a co by se mohlo stát při převodu částky bez ní?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Transakci potřebuji, když má několik změn platit jako celek. U převodu musí společně proběhnout odečtení i přičtení. Pokud by jedna část selhala bez transakce, data by mohla zůstat v neúplném stavu; transakce umožní celek potvrdit nebo vrátit zpět.</p>
+   </details>
+
 2. Co je migrace databáze a proč smazání staré databáze obvykle není vhodné řešení změny schématu?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Migrace převádí staré schéma na nové při zachování dat, například přidá sloupec a doplní hodnoty starým řádkům. Smazání databáze odstraní uživatelská data místo jejich převodu. Migraci proto ověřím i nad databází ze starší verze.</p>
+   </details>
 
 ## Zdroje
 

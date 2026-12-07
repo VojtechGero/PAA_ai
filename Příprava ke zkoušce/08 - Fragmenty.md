@@ -83,7 +83,18 @@ Pro vnořené fragmenty slouží `childFragmentManager`. Vždy volím správnéh
 ## Otázky k procvičení
 
 1. Jak může fragment existovat po onDestroyView a proč v této metodě uvolňuješ binding?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Objekt fragmentu a jeho View mají oddělené životní cykly. Fragment může zůstat například na back stacku, přestože jeho UI už zaniklo. Binding odkazuje na toto konkrétní UI, proto ho v <code>onDestroyView</code> uvolním a při příštím vytvoření View připravím nový.</p>
+   </details>
+
 2. Proč při vložení počátečního fragmentu kontroluješ savedInstanceState a jak mu předáš ID položky pro obnovu?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Po změně konfigurace fragmenty obnovuje FragmentManager. Počáteční fragment proto přidávám jen při <code>savedInstanceState == null</code>, abych nevytvořil další kopii. ID položky předám přes arguments/Bundle; systém ho může obnovit a detail podle něj znovu načte data.</p>
+   </details>
 
 ## Zdroje
 

@@ -89,7 +89,18 @@ Vstupní Intent od jiné aplikace musím kontrolovat - přítomnost extra sama n
 ## Otázky k procvičení
 
 1. Kdy použiješ explicitní a kdy implicitní Intent a co když systém nenajde příjemce?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Explicitní Intent použiju, když znám konkrétní komponentu, například vlastní DetailActivity. Implicitní Intent popisuje akci a data a systém vybere příjemce podle filtrů, například pro otevření webu. Pokud vhodná Activity neexistuje, ošetřím <code>ActivityNotFoundException</code>.</p>
+   </details>
+
 2. Jak předáš ID do DetailActivity a jak získáš výsledek její činnosti přes Activity Result API?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>ID vložím přes <code>putExtra</code> a cílová Activity ho přečte pod stejným klíčem a typem. Pro výsledek si předem zaregistruju ActivityResultLauncher s kontraktem a callbackem a spustím ho. Cíl může vrátit data přes <code>setResult</code> a <code>finish</code>; callback ošetří i zrušení.</p>
+   </details>
 
 ## Zdroje
 

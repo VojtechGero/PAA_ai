@@ -87,7 +87,18 @@ Android vybere jazyk. V Kotlinu nemusím psát podmínku pro češtinu. Pořád 
 ## Otázky k procvičení
 
 1. Proč se rozměry UI zadávají v dp a text v sp místo pevných pixelů?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>dp</code> zohledňuje hustotu displeje, takže prvek má na různých zařízeních přibližně srovnatelnou fyzickou velikost. <code>sp</code> u textu navíc respektuje uživatelovo nastavení velikosti písma. Pevný počet pixelů by na jemnějším displeji vytvořil menší prvek.</p>
+   </details>
+
 2. Jak Android vybere český text nebo layout na šířku, když kód používá stále stejné ID prostředku?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Varianty mají stejné ID, ale jsou ve složkách s kvalifikátory, například <code>values-cs</code> nebo <code>layout-land</code>. Android podle aktuální konfigurace vybere vhodnou variantu. Základní složka bez kvalifikátoru poskytuje výchozí hodnotu pro ostatní konfigurace.</p>
+   </details>
 
 ## Zdroje
 

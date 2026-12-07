@@ -103,7 +103,18 @@ Odděleně rozhoduju, jak dlouho práce žije, jak ji uživatel uvidí a na jak�
 ## Otázky k procvičení
 
 1. Proč síťová operace přímo v callbacku Service může zablokovat UI?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Callbacky Service běžně běží na hlavním vlákně jejího procesu. Service sama nevytváří pracovní vlákno, takže blokující síťový kód může zastavit i UI stejného procesu. Blokující práci přesunu na vhodné pracovní vlákno nebo dispatcher a řídím její životnost.</p>
+   </details>
+
 2. Přehrávač používá službu současně jako started a bound. Co se stane po odpojení poslední Activity a jak přehrávání ukončíš?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Odpojení poslední Activity ukončí vazbu, ale started činnost služby může pokračovat a hudba hraje dál. Při zastavení přehrávání ukončím started část přes <code>stopSelf()</code> nebo <code>stopService()</code>. Pokud nejsou ani další připojení klienti, služba může zaniknout.</p>
+   </details>
 
 ## Zdroje
 

@@ -84,7 +84,18 @@ Příklad s poznámkou: text uložím do databáze, ID poznámky do obnovitelné
 ## Otázky k procvičení
 
 1. Co se stane s Activity, ViewModelem a neuloženými daty při rotaci a co při ukončení procesu?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Při běžné rotaci zanikne původní Activity a její View, ale ViewModel zůstane. Nová Activity obnoví malý uložený stav a vytvoří UI znovu. Při ukončení procesu zanikne i ViewModel a všechny hodnoty jen v RAM; po návratu je potřeba nová instance a obnova z uloženého stavu a persistentních dat.</p>
+   </details>
+
 2. Které callbacky použiješ pro zahájení a ukončení sledování potřebného jen po dobu viditelnosti Activity?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Pro práci potřebnou po dobu viditelnosti tvoří pár <code>onStart</code> a <code>onStop</code>: v prvním sledování zahájím, v druhém ukončím. <code>onResume</code> a <code>onPause</code> používám pro činnost vázanou na interaktivní popředí. Na samotné <code>onDestroy</code> nespoléhám.</p>
+   </details>
 
 ## Zdroje
 

@@ -80,7 +80,18 @@ Při ladění používám Layout Inspector: ukáže skutečný strom a rozměry 
 ## Otázky k procvičení
 
 1. Co znamená 0dp v ConstraintLayoutu a co v LinearLayoutu s váhou?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>V ConstraintLayoutu <code>0dp</code> obvykle znamená rozměr podle constraints, například vyplnění šířky mezi bočními vazbami. V LinearLayoutu s váhou umožní rozdělit příslušný rozměr podle vah. Bez odpovídajících vazeb nebo vah nemusí být prvek viditelný.</p>
+   </details>
+
 2. Jak se liší padding a margin a jak rozdělíš šířku tří tlačítek v poměru 1 : 2 : 1?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Padding je odstup obsahu uvnitř prvku, margin mezera vně prvku. Ve vodorovném LinearLayoutu nastavím tlačítkům šířku <code>0dp</code> a váhy 1, 2 a 1. Místo určené k rozdělení tak dostanou v poměru 25 %, 50 % a 25 %.</p>
+   </details>
 
 ## Zdroje
 

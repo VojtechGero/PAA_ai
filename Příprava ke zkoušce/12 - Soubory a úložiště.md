@@ -88,7 +88,18 @@ Pomoci může AtomicFile. Kontroluju i dokončení nahrazení; samotný pokus o 
 ## Otázky k procvičení
 
 1. Kam uložíš obnovitelný náhled a kam export, který má uživateli zůstat po odinstalaci?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Obnovitelný náhled patří do cache, například <code>cacheDir</code>; jeho smazání nesmí způsobit ztrátu originálu. Export pro uživatele uložím například přes SAF do jím vybraného místa. App-specific adresář není vhodný, pokud má export zůstat i po odinstalaci.</p>
+   </details>
+
 2. Proč nemusí fungovat File(uri.path) u dokumentu vybraného přes SAF a jak ho správně přečteš?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>URI může označovat obsah provideru, například cloudový dokument, nikoli místní souborovou cestu. Použiju <code>ContentResolver.openInputStream(uri)</code> a po čtení stream uzavřu, například přes <code>use</code>. Pro dlouhodobý přístup z OpenDocument lze za podporovaných podmínek převzít persistovatelné oprávnění.</p>
+   </details>
 
 ## Zdroje
 

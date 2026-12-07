@@ -94,7 +94,18 @@ Zrušení Jobu nemusí automaticky fyzicky přerušit staré blokující API. Kn
 ## Otázky k procvičení
 
 1. Jak se liší Thread.sleep a delay z pohledu obsazení vlákna?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p><code>Thread.sleep</code> po celou dobu blokuje volající vlákno. <code>delay</code> pozastaví korutinu a umožní vláknu obsluhovat jinou práci. Další řádek čekající korutiny se provede až po pokračování, ale původní vlákno mezitím nemusí stát.</p>
+   </details>
+
 2. Proč suspend samo nezaručí neblokující funkci a co přesně změní withContext(Dispatchers.IO) kolem čtení souboru?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Suspend pouze dovoluje pozastavení; implementace může stále volat blokující funkci. <code>withContext(Dispatchers.IO)</code> přesune blokující čtení na vhodné pracovní vlákno, takže nezablokuje main thread. Samotné čtení zůstává blokující na tomto pracovním vlákně.</p>
+   </details>
 
 ## Zdroje
 

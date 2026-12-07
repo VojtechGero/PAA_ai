@@ -101,7 +101,18 @@ Konvertor musí odpovídat formátu a DTO; použít lze například Gson, Moshi 
 ## Otázky k procvičení
 
 1. Jaké role mají Retrofit, OkHttp a konvertor a jak se argumenty Path a Query promítnou do požadavku?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Retrofit převádí anotované metody na HTTP požadavky, OkHttp zajišťuje přenos a konvertor převádí tělo mezi formátem a objekty. Path dosazuje segment cesty, například <code>notes/7</code>; Query tvoří parametry za otazníkem, například <code>notes?page=2</code>.</p>
+   </details>
+
 2. Jak se liší ošetření neúspěšného HTTP statusu při návratu T a Response<T> a čím se liší chyba přenosu od chyby konverze?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Při návratu přímo T neúspěšný HTTP status typicky vyvolá HttpException. U Response&lt;T&gt; sám kontroluju status a nullable body. IOException znamená problém přenosu; chyba konverze znamená, že odpověď dorazila, ale její obsah neodpovídá očekávanému formátu nebo modelu.</p>
+   </details>
 
 ## Zdroje
 

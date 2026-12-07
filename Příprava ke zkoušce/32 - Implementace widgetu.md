@@ -137,7 +137,18 @@ Ověřím dvě různě nastavené instance, resize, smazání a návrat po záni
 ## Otázky k procvičení
 
 1. Které soubory a deklarace musíš propojit, aby systém nabídl a zobrazil widget?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>Potřebuji layout v res/layout, metadata AppWidgetProviderInfo v res/xml a implementaci AppWidgetProvideru. V manifestu deklaruju receiver s akcí APPWIDGET_UPDATE a meta-data odkazem na XML konfiguraci. Provider připraví RemoteViews a přes AppWidgetManager je předá jednotlivým ID widgetu.</p>
+   </details>
+
 2. Kdo provede první aktualizaci po povinné konfiguraci a jak oddělíš nastavení dvou instancí widgetu?
+
+   <details>
+   <summary>Zobrazit odpověď</summary>
+   <p>První aktualizaci po běžné povinné počáteční konfiguraci provede konfigurační Activity sama. Uloží volby, aktualizuje widget a vrátí RESULT_OK s appWidgetId. Nastavení každé instance ukládám podle jejího ID; při odstranění instance její nastavení uklidím.</p>
+   </details>
 
 ## Zdroje
 
