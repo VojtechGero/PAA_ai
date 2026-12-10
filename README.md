@@ -6,7 +6,7 @@
 
 **[Otevřít rozcestník](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/00%20-%20Rozcestn%C3%ADk.md)**
 
-**[Stručné shrnutí všech 35 otázek](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/00%20-%20Stru%C4%8Dn%C3%A9%20shrnut%C3%AD.md)** - u každé 3–4 body pro rychlé opakování.
+**[Stručné shrnutí všech 35 otázek](P%C5%99%C3%ADprava%20ke%20zkou%C5%A1ce/00%20-%20Stru%C4%8Dn%C3%A9%20shrnut%C3%AD.md)** - krátké výpisky s jednoduchým vysvětlením a body ke každé otázce.
 
 | Číslo | Okruh |
 | --- | --- |

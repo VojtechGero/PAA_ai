@@ -1,227 +1,570 @@
-# Stručné shrnutí ke zkoušce
-
 [← Rozcestník](00%20-%20Rozcestn%C3%ADk.md)
 
-**Předtermín: otázky 1–30.** Otázky 31–35 jsou mimo předtermín.
+**Předtermín: otázky 1–30.** Otázky 31–35 jsou mimo předtermín. Nadpis otevře podrobný výklad se zdroji.
 
-Nadpis otevře podrobný výklad včetně zdrojových stran přednáškových PDF.
+# 01. [Platforma Android, verze, architektura, nástroje pro vývoj](01%20-%20Platforma%20Android.md)
 
-## 01. [Platforma Android, verze, architektura, nástroje pro vývoj](01%20-%20Platforma%20Android.md)
+Android je systém na linuxovém jádře. Jeho otevřený základ je AOSP, Google služby jsou další vrstva.
 
-- `minSdk` = minimum pro instalaci; `compileSdk` = API známé překladači; `targetSdk` = pravidla chování. Nové API se na starý telefon samo nedoplní.
-- Vrstvy: Linux → HAL → nativní knihovny + ART → framework → aplikace. HAL sjednocuje přístup k různému hardwaru.
-- Zygote urychluje vznik procesů, vlastní UID odděluje aplikace. Gradle sestavuje, ADB komunikuje se zařízením; APK se instaluje, AAB slouží k distribuci.
+Verze:
 
-## 02. [Základní komponenty aplikace, manifest, oprávnění](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md)
+- `compileSdk` – verze API, proti které kompiluju.
+- `targetSdk` – chování systému, se kterým aplikace počítá, třeba u oprávnění.
+- `minSdk` – nejstarší podporované API. Na starším telefonu musím hlídat dostupnost novějších metod.
 
-- Activity = UI; Service = činnost bez UI; receiver = krátká reakce; provider = data přes URI. Komponenta není samostatné vlákno.
-- Intent filtr pomáhá vybrat příjemce; `exported` určuje dostupnost zvenčí. Filtr sám nechrání přístup.
-- `uses-feature` = schopnost zařízení; `uses-permission` = právo ji použít. U nebezpečných oprávnění je potřeba i runtime souhlas; uživatel ho může odebrat.
+Architektura:
 
-## 03. [Aktivita, životní cyklus, důležité metody k překrytí](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md)
+Linux → HAL (abstrakce hardwaru) → nativní knihovny + ART → framework → aplikace.
 
-- Otevření: `onCreate → onStart → onResume`; skrytí: `onPause → onStop`; návrat stejné instance ze Stopped: `onRestart → onStart → onResume`.
-- ViewModel přežije běžnou rotaci, nikoli ukončení procesu. Malý stav obnovuje Bundle / SavedStateHandle, skutečná data databáze nebo soubor.
-- `onDestroy` nemusí přijít. Ukládat až v něm je pozdě; odběr pro viditelnou Activity páruju v `onStart` / `onStop`.
+Nástroje a balíčky:
 
-## 04. [Android resources, modifikátory, jednotky a displeje](04%20-%20Resources%20a%20displeje.md)
+- Android Studio – vývoj, ladění, logy.
+- Gradle – sestavení a závislosti.
+- ADB – spojení počítače s mobilem.
+- APK se instaluje, AAB je bundle pro vytvoření vhodných APK.
 
-- `R.string.name` je ID, `getString(...)` vrátí text. Stejné ID může mít varianty v `values-cs`, `layout-land`, `values-night` nebo `layout-sw600dp`.
-- Rozměry v dp, text v sp; `px = dp × dpi / 160`. Sp navíc respektuje velikost písma nastavenou uživatelem.
-- Vždy potřebuju výchozí varianty resources. Hustota displeje není velikost okna; jemný displej sám neznamená tabletový layout.
+# 02. [Základní komponenty aplikace, manifest, oprávnění](02%20-%20Komponenty%20manifest%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md)
 
-## 05. [UI, principy vývoje, základní komponenty a jejich životní cyklus](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md)
+Komponenta je část aplikace, kterou umí Android vytvořit a spustit.
 
-- `measure` určí rozměry, `layout` polohu, `draw` kreslí. `requestLayout` žádá nové měření a rozmístění, `invalidate` překreslení.
-- UI a listenery běžně obsluhuje main thread. Blokující disk/síť na něm zastaví dotyky; po inflaci navíc ještě nemusí být známé konečné rozměry View.
-- Dotykový cíl běžně alespoň 48 × 48 dp. Významová ikona potřebuje popis pro TalkBack; UI musí ukázat načítání i chybu.
+- Activity – UI a interakce.
+- Service – bez vlastního UI, třeba přehrávání hudby.
+- BroadcastReceiver – krátká reakce na událost.
+- ContentProvider – zpřístupní data přes URI.
 
-## 06. [UI layouty, vazba na resources, typy layoutů](06%20-%20Layouty.md)
+## AndroidManifest.xml
 
-- LinearLayout skládá řadu/sloupec, FrameLayout vrství, ConstraintLayout používá vazby. Hluboké zanoření může prodražit měření.
-- `0dp` v ConstraintLayoutu = rozměr podle constraints; v LinearLayoutu s váhou = rozdělení místa. Váhy 1 : 2 : 1 rozdělí přidělované místo na 25 : 50 : 25 %.
-- Padding je uvnitř, margin vně. `gravity` zarovnává obsah, `layout_gravity` samotné dítě u podporujícího rodiče. `INVISIBLE` místo nechá, `GONE` ho uvolní.
-- ConstraintLayout potřebuje vodorovné i svislé určení polohy. Guideline je pomocná linie, barrier se posune podle jiných prvků. ScrollView má jedno přímé obsahové dítě.
+Obsahuje deklarace komponent a požadavky aplikace. Receiver můžu registrovat také za běhu.
 
-## 07. [UI, ListView, Adapter, ViewHolder](07%20-%20ListView%20Adapter%20a%20ViewHolder.md)
+- `uses-permission` – jaké oprávnění chci. U nebezpečných oprávnění potřebuju také souhlas za běhu.
+- `intent-filter` – na jaké požadavky komponenta reaguje, třeba otevření PDF.
+- `uses-feature` – požadovaný hardware; může být i nepovinný.
+- `exported` – zda komponentu mohou oslovit jiné aplikace.
 
-- `convertView` šetří novou inflaci řádku, ViewHolder opakované hledání jeho prvků. Data všech položek zůstávají, recyklují se UI objekty.
-- Při naplnění nastavit všechny vlastnosti, včetně `false`, skrytí a listenerů. Jinak řádek ukáže stav předchozí položky.
-- Pozice není identita: po seřazení může označovat jiný záznam. Používat stabilní ID; u RecyclerView DiffUtil rozlišuje identitu a obsah.
+# 03. [Aktivita, životní cyklus, důležité metody k překrytí](03%20-%20Activity%20a%20%C5%BEivotn%C3%AD%20cyklus.md)
 
-## 08. [UI fragmenty, použití, asociace s Activity](08%20-%20Fragmenty.md)
+Activity obsahuje UI a může hostovat více obrazovek.
 
-- Fragment může přežít vlastní View. Binding uvolnit v `onDestroyView`, odběr měnící UI navázat na `viewLifecycleOwner`.
-- Argumenty předávat přes Bundle, ideálně malé ID. Vlastní povinné parametry konstruktoru komplikují obnovu.
-- FragmentManager po rotaci obnovuje fragmenty; počáteční přidat jen při `savedInstanceState == null`. `addToBackStack` ukládá vratnou transakci, `commit` ji pouze naplánuje.
+- První otevření: create → start → resume.
+- Částečné překrytí: pause, potom zase resume.
+- Úplné skrytí: pause → stop.
+- Návrat ze stop: restart → start → resume.
 
-## 09. [UI, SAA, Jetpack Compose](09%20-%20SAA%20a%20Jetpack%20Compose.md)
+Stopped neznamená zničená. Celý název callbacku má předponu `on`, například `onCreate`.
 
-- SAA může mít mnoho obrazovek v jedné Activity. NavHost zobrazuje destinaci, NavController řídí přechody a back stack.
-- Compose vyhodnocuje UI podle stavu. `remember` uchová hodnotu při recomposition, `rememberSaveable` pomůže obnovit malý stav; trvalá data patří do úložiště.
-- State hoisting: hodnota dolů, callback události nahoru. Tělo composable se může opakovat; síť/zápis řídit přes ViewModel nebo efekt, například `LaunchedEffect`.
+## Rotace a stav
 
-## 10. [Intenty, typy, použití s komponentami aplikace](10%20-%20Intenty.md)
+Při běžné rotaci se Activity zničí a vytvoří znovu. ViewModel to přežije, běžné proměnné Activity ne.
 
-- Explicitní Intent jmenuje komponentu, implicitní nechá systém hledat podle akce a dat. Chybějící Activity ošetřit přes `ActivityNotFoundException`; služby oslovovat explicitně.
-- Extras jsou malé hodnoty a nevybírají příjemce. Pro větší obsah předat ID/URI; cizí aplikace může potřebovat dočasný URI grant.
-- Activity Result API vrací výsledek později do callbacku; cíl používá `setResult` a `finish`. ContentProvider se oslovuje ContentResolverem, ne startem přes Intent.
+- SavedStateHandle / Bundle – malé údaje pro obnovu obrazovky.
+- Databáze / soubor – data, která mají zůstat dlouhodobě.
+- Při ukončení procesu zanikne i ViewModel. `onDestroy` nemusí přijít.
 
-## 11. [Persistentní ukládání dat, obecný přehled, SharedPreferences](11%20-%20Persistence%20a%20SharedPreferences.md)
+# 04. [Android resources, modifikátory, jednotky a displeje](04%20-%20Resources%20a%20displeje.md)
 
-- `apply` ihned změní paměť a zapisuje na disk asynchronně, bez potvrzení úspěchu. `commit` čeká na zápis a vrací Boolean.
-- Preferences pro drobné nastavení, Room pro strukturované záznamy, soubory pro dokumenty/média. Cache musí jít obnovit.
-- DataStore nabízí Flow a transakční aktualizace. Současné „přečti 5, zapiš 6“ v preferences může ztratit změnu; `MODE_PRIVATE` ani běžný DataStore automaticky nešifrují.
+Resources jsou texty, obrázky, layouty a další hodnoty oddělené od kódu.
 
-## 12. [Persistentní ukládání dat, práce se soubory, typy úložišť](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md)
+- `layout` – rozvržení UI, `drawable` – obrázky a tvary, `values` – texty, barvy, rozměry.
+- `R.string.name` je ID. Text získám přes `getString(...)`.
 
-- `filesDir` je soukromý, cache může systém smazat. App-specific soubory běžně zmizí s odinstalací; externí úložiště nemusí být SD karta ani veřejný prostor.
-- SAF vrací URI, ne nutně cestu k souboru: číst přes ContentResolver, ne `File(uri.path)`. MediaStore slouží pro sdílená média.
-- Vlastní přílohu sdílet přes FileProvider a dočasný grant. Stream uzavírat přes `use`; důležitý přepis připravit dočasně a dokončení ověřit, případně použít AtomicFile.
+Varianty mají stejné ID, systém si vybere podle konfigurace:
 
-## 13. [Persistentní ukládání dat, SQLite, klady a zápory](13%20-%20SQLite.md)
+- `values-cs` – čeština, `layout-land` – na šířku, `values-night` – tmavý režim.
+- Výchozí varianta musí fungovat i bez odpovídajícího kvalifikátoru.
 
-- Cursor začíná před prvním řádkem: nejdřív posun, potom čtení; nakonec zavřít. Hodnoty do SQL přes parametry `?`, u update/delete hlídat WHERE.
-- Transakce = vše, nebo nic; ACID = atomicita, konzistence, izolace, trvalost. Index urychluje určité dotazy, ale prodražuje zápisy.
-- SQLiteOpenHelper řeší vznik a verzi schématu. Migrace převádí stará data; smazání databáze je ztráta dat. SQLite sama nesynchronizuje zařízení.
+Jednotky:
 
-## 14. [Persistentní ukládání dat, framework Room](14%20-%20Room.md)
+- dp na rozměry, sp na text. Sp respektuje i velikost písma uživatele.
+- Přepočet: px = dp × dpi / 160.
 
-- Entity popisuje tabulku, DAO operace, Database entity/verzi/přístup k DAO. Room generuje obsluhu a kontroluje podporované SQL při překladu.
-- Suspend dotaz vrátí jeden výsledek; Flow po změně sledovaných tabulek dodá nový výsledek. Instanci databáze sdílet.
-- `@Relation` skládá objekty, cizí klíč hlídá integritu. Změna schématu potřebuje migraci; typově správný dotaz pořád může pracovat se špatným ID.
+# 05. [UI, principy vývoje, základní komponenty a jejich životní cyklus](05%20-%20Principy%20UI%20a%20%C5%BEivotn%C3%AD%20cyklus%20View.md)
 
-## 15. [Content Provider / Resolver, UriMatcher](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md)
+UI je strom. View je jeden prvek, ViewGroup obsahuje další prvky. Inflace převede XML na skutečné objekty.
 
-- Provider vystavuje data, Resolver je klient. `content://authority/cesta/7`: authority určuje provider, cesta kolekci, číslo položku; nejde nutně o soubor.
-- UriMatcher: `#` = číselný segment, `*` = textový; vrací kód větve nebo `NO_MATCH`.
-- Rozpoznané URI nezaručuje existující řádek ani oprávnění. MIME `vnd.android.cursor.dir/...` označuje kolekci, `vnd.android.cursor.item/...` položku; kontrakt sdílí URI a názvy sloupců.
+Vykreslení:
 
-## 16. [Content Provider / Resolver, integrace s datovými zdroji](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md)
+- Measure – zjistí rozměry.
+- Layout – rozmístí prvky.
+- Draw – vykreslí je.
+- `requestLayout` při změně rozměrů, `invalidate` při potřebě překreslení.
 
-- Query vrací Cursor; projection vybírá sloupce, selection podmínku, selectionArgs hodnoty. Insert vrací URI nové položky, update/delete počet změněných řádků.
-- `notifyChange` upozorní ContentObserver na změnu. Nepřenese automaticky nový seznam, klient znovu načte data.
-- Kontroly přístupu patří k provideru, ne jen do Activity. Query může blokovat i přes IPC; mimo UI, Cursor zavřít a počítat se souběžnými klienty.
+UI obsluhuje hlavní vlákno. Dlouhé čtení souboru nebo síť na něm zablokují i dotyky.
 
-## 17. [Service, rozdíl oproti ostatním komponentám, životní cyklus, manifest](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md)
+Dotykový cíl běžně alespoň 48 × 48 dp. Významová ikona potřebuje popis pro čtečku obrazovky.
 
-- Service standardně sdílí proces a main thread aplikace. Sama nevytvoří pracovní vlákno ani frontu úloh.
-- Started služba může pokračovat bez Activity; čistě bound běžně končí po posledním klientovi. Kombinovaná služba má obě podmínky životnosti.
-- Foreground režim vyžaduje uživatelsky patrnou činnost a notifikaci, nezaručuje věčný běh. Odložitelnou práci s podmínkami řeší WorkManager.
+# 06. [UI layouty, vazba na resources, typy layoutů](06%20-%20Layouty.md)
 
-## 18. [Service, metody, spouštění, návratové hodnoty, flags, vazba na Activity](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md)
+Layout určuje rozmístění prvků. XML je v `res/layout`.
 
-- `onCreate` jednou pro instanci, `onStartCommand` pro každý start. `startForegroundService` musí následovat včasné `startForeground` s notifikací.
-- `START_NOT_STICKY` = běžně neobnovovat; `START_STICKY` = pokus o obnovu, Intent může být null; `START_REDELIVER_INTENT` = pokus o obnovu a znovudoručení.
-- Flags popisují doručení, startId požadavek; `stopSelf(startId)` chrání před zastavením novější práce. Opakovaná operace nesmí nechtěně vytvářet duplicity.
-- Po bind čekat na `onServiceConnected`. `BIND_AUTO_CREATE` nenahrazuje started požadavek; lokální Binder sám nezmění volání na asynchronní. Bind párovat s unbind.
+- LinearLayout – řada nebo sloupec.
+- FrameLayout – prvky nad sebou.
+- RelativeLayout – poloha vůči jiným prvkům.
+- ConstraintLayout – vazby mezi hranami prvků.
+- GridLayout / TableLayout – mřížka / řádky tabulky.
 
-## 19. [Notifikace, vytvoření, PendingIntent, priority](19%20-%20Notifikace%20a%20PendingIntent.md)
+Rozměry:
 
-- Od API 26 rozhoduje hlavně importance kanálu a volba uživatele; vyšší priorita builderu ji neobejde. Od API 33 řešit potřebný souhlas POST_NOTIFICATIONS.
-- Stejné ID notifikace aktualizuje obsah, jiné přidá upozornění. Identita PendingIntentu je samostatná: různá extras nestačí, odlišit request kódem nebo URI.
-- `FLAG_IMMUTABLE` omezuje úpravy příjemcem tokenu, `FLAG_UPDATE_CURRENT` dovolí tvůrci změnit extras. PendingIntent může systém provést i po zániku původního procesu.
+- `wrap_content` podle obsahu, `match_parent` podle rodiče.
+- `0dp` v ConstraintLayoutu znamená podle vazeb, v LinearLayoutu s váhou podle rozděleného místa.
+- Váhy 1 : 2 : 1 rozdělí přidělované místo na 25 : 50 : 25 %.
+- Padding je uvnitř, margin vně. `GONE` uvolní místo, `INVISIBLE` ho nechá.
 
-## 20. [Broadcast, vazba na manifest, princip činnosti](20%20-%20Broadcast.md)
+# 07. [UI, ListView, Adapter, ViewHolder](07%20-%20ListView%20Adapter%20a%20ViewHolder.md)
 
-- Manifestový receiver zná systém i bez Activity; dynamický žije jen během registrace a běhu procesu. Registraci párovat s odregistrací.
-- Od API 26 je u odpovídajícího targetu většina implicitních broadcastů v manifestu omezená; existují systémové výjimky.
-- `sendBroadcast` negarantuje pořadí, ordered varianta předává výsledek postupně. Broadcast není trvalá fronta ani automatická historie stavu pro pozdějšího příjemce.
+ListView si od adaptéru bere počet položek, data a podobu řádku.
 
-## 21. [BroadcastReceiver, předávání a zachycení dat, oprávnění](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md)
+- `getView` vytvoří nebo upraví řádek.
+- `convertView` je už vytvořený řádek k dalšímu použití.
+- ViewHolder si drží odkazy na prvky řádku, aby je pořád nehledal přes `findViewById`.
 
-- Permission v `sendBroadcast` musí mít příjemce; permission požadovanou receiverem odesílatel. Samotné jméno action neověřuje důvěryhodnost zprávy.
-- `onReceive` má rychle skončit. `goAsync` poskytne PendingResult a vyžaduje `finish` i při chybě; časový limit nezruší.
-- Dlouhou práci předat plánovači. Pouhé spuštění vlákna nezaručí život procesu; export a vstupní data kontrolovat podle požadované komunikace.
+Při scrollování může stejné View zobrazovat jiný úkol. Musím proto vždy nastavit celý stav, i nezaškrtnutý checkbox.
 
-## 22. [Asynchronní zpracování, princip, důvody, preempce](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md)
+Pozice není ID položky, po seřazení se změní. RecyclerView má ViewHolder přímo v API a LayoutManager řeší rozmístění.
 
-- Asynchronní = výsledek později; souběžné = časové překrytí úloh; paralelní = skutečné vykonávání současně. Asynchronní API samo nezaručí paralelismus.
-- Preempce: OS odebere vláknu procesor. Korutina pozastavení/rušení umožňuje kooperativně; její vlákno dál plánuje OS.
-- I/O-bound hlavně čeká, CPU-bound počítá. Blokující práce na Main způsobí trhání až ANR; starý požadavek nesmí po dokončení přepsat nový detail.
+# 08. [UI fragmenty, použití, asociace s Activity](08%20-%20Fragmenty.md)
 
-## 23. [Asynchronní zpracování, korutiny, srovnání s vlákny](23%20-%20Korutiny%20a%20vl%C3%A1kna.md)
+Fragment je část UI hostovaná v Activity. Spravuje ho FragmentManager.
 
-- Pozastavená korutina drží stav a pokračování, ne celé zablokované vlákno. Tisíc čekajících korutin proto nemusí znamenat tisíc vláken.
-- Pro souběh vytvořit obě `async` před prvním `await`. Zápis `async → await → async → await` provede operace postupně.
-- Korutiny samy nechrání sdílené proměnné a z blokující funkce neudělají neblokující. Scope řídí životnost; CPU smyčka musí reagovat na zrušení.
+- `add`, `replace`, `remove` – změny fragmentů.
+- `addToBackStack` – transakci lze vrátit tlačítkem Zpět.
+- Parametry dávám do arguments/Bundle, třeba ID poznámky.
 
-## 24. [Asynchronní zpracování, blokující a neblokující operace](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md)
+## Fragment a jeho View
 
-- `Thread.sleep` blokuje vlákno, `delay` pozastaví korutinu. Další řádek korutiny čeká, ale její původní vlákno může pracovat jinak.
-- `suspend` neurčuje vlákno a nezaručí pozastavení ani neblokující implementaci. Funkce může vrátit data hned z cache nebo chybně blokovat.
-- `withContext(IO)` přesune blokující I/O, pracovní vlákno ale pořád blokuje. Default pro CPU, Main pro UI; `runBlocking` nepatří do UI callbacku.
+Fragment může pořád existovat, i když jeho UI už zaniklo.
 
-## 25. [Asynchronní zpracování, scope, builder, context, Flow](25%20-%20Scope%20builder%20context%20a%20Flow.md)
+- Binding uvolním v `onDestroyView`.
+- Data pro UI pozoruju přes `viewLifecycleOwner`.
+- Po rotaci správce fragment obnoví. Počáteční přidávám jen při `savedInstanceState == null`, jinak by vznikla další kopie.
 
-- Scope = vlastník/životnost; context = Job, dispatcher a další prvky. `launch` vrací Job, `async` Deferred; `await` získá výsledek, `withContext` vrátí výsledek svého bloku.
-- Studené Flow spouští producenta při každém collect. StateFlow má aktuální hodnotu; SharedFlow sdílí podle replay/bufferu a není trvalé úložiště událostí.
-- `repeatOnLifecycle(STARTED)` ruší sběr při skrytí a obnovuje při návratu. Samotný lifecycleScope končí až se zánikem lifecycle.
-- `flowOn` mění kontext předchozí části, `catch` zachytí chyby před sebou. `callbackFlow` uklízí registraci v `awaitClose`.
+# 09. [UI, SAA, Jetpack Compose](09%20-%20SAA%20a%20Jetpack%20Compose.md)
 
-## 26. [Asynchronní zpracování, Job, životní cyklus, ošetření výjimek](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md)
+SAA znamená jednu hlavní Activity, ale klidně mnoho obrazovek uvnitř.
 
-- `cancel` jen požádá o zrušení; `cancelAndJoin` čeká i na úklid. Completing může čekat na děti, Cancelling na dokončení rušení.
-- Try/catch patří kolem práce uvnitř korutiny. CancellationException nepolykat; prostředky uklidit ve finally/use. Dlouhá smyčka kontroluje zrušení.
-- Rodič čeká na děti, běžná chyba může zrušit sourozence. Supervisor selhání oddělí, ale neošetří; ExceptionHandler neobnoví selhaný výpočet.
+- NavHost zobrazuje aktuální obrazovku.
+- NavController řídí přechody a návraty.
 
-## 27. [Výměna dat, doporučené formáty, REST a další technologie](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md)
+## Jetpack Compose
 
-- JSON je formát, REST návrh rozhraní. Bezstavový požadavek obsahuje potřebný kontext; server přesto může mít databázi.
-- Idempotence = stejný zamýšlený efekt opakování, ne nutně stejná odpověď. PUT/DELETE jsou idempotentní, POST obecně ne; opakování může vytvořit duplicitu.
-- 401 = neplatná/chybějící autentizace, 403 = odmítnutý přístup, 204 = úspěch bez těla. Content-Type popisuje tělo, Accept požadovanou odpověď.
-- ETag + If-None-Match mohou vrátit 304 a využít cache. U JSON rozlišovat chybějící pole, null, prázdný text a skutečné datové typy.
+UI píšu v Kotlinu jako funkce označené `@Composable`. Popisují, co zobrazit pro aktuální stav.
 
-## 28. [Výměna dat, Retrofit](28%20-%20Retrofit.md)
+- Recomposition – nové vyhodnocení UI po změně sledovaného stavu.
+- `remember` uchová hodnotu při recomposition.
+- `rememberSaveable` pomůže obnovit malý stav po znovuvytvoření.
+- State hoisting – stav má rodič, dítě dostane hodnotu a callback.
 
-- Retrofit sestaví HTTP požadavek, OkHttp přenáší, konvertor převádí tělo. DTO podle serveru nemusí být stejné jako Entity nebo UI model.
-- `@Path` doplňuje cestu, `@Query` parametry za otazníkem, `@Body` tělo. Base URL zakončit lomítkem; klienta sdílet.
-- Návrat T: neúspěšný status typicky HttpException. Response<T>: kontrolovat status i nullable body. IOException je přenos, chyba konverze neodpovídající obsah.
+Síť nevolám přímo v těle composable, mohlo by se opakovat. Použiju třeba ViewModel nebo LaunchedEffect.
 
-## 29. [Senzory, rozdělení, workflow, souřadný systém](29%20-%20Senzory.md)
+# 10. [Intenty, typy, použití s komponentami aplikace](10%20-%20Intenty.md)
 
-- Akcelerometr měří i gravitaci: v klidu displejem nahoru přibližně z = +9,81 m/s². Lineární zrychlení gravitaci odhadem odstraňuje; gyro vrací rad/s, ne úhel.
-- Osy ve výchozí orientaci: X doprava, Y nahoru, Z ven z displeje. Rotace UI je sama nepřemapuje; pro obrazovku může být potřeba remapCoordinateSystem.
-- Sensor fusion kombinuje vstupy a omezuje jejich chyby. Rotační matice propojí soustavy; světová má X východ, Y magnetický sever, Z vzhůru.
-- `getOrientation` vrací azimut/pitch/roll v radiánech. GPS používá Location API, nikoli běžný SensorManager listener; ne každý telefon má všechny senzory.
+Intent je zpráva s požadavkem na akci.
 
-## 30. [Senzory, SensorFramework, events, manifest](30%20-%20SensorFramework%20events%20a%20manifest.md)
+- Explicitní – řeknu přesnou komponentu, třeba DetailActivity.
+- Implicitní – řeknu akci a data, aplikaci vybere systém, třeba otevření webu.
+- Pokud vhodná Activity není, musím ošetřit `ActivityNotFoundException`.
 
-- SensorManager spravuje odběr, Sensor popisuje zdroj, SensorEvent je měření, listener přijímá callbacky. `getDefaultSensor` může vrátit null.
-- `values` se znovu používá: pro pozdější zpracování kopírovat. Timestamp je monotónní čas v ns; rozdíly převést na sekundy, nečíst jako kalendářní datum.
-- NORMAL/UI/GAME orientačně 200/60/20 ms; perioda je požadavek. Batching šetří probouzení za cenu zpoždění; nepotřebný listener odregistrovat.
-- `uses-feature` určuje hardware, `uses-permission` přístup. Krokoměr od API 29 potřebuje ACTIVITY_RECOGNITION; chybějící senzor žádné oprávnění nedoplní.
+Co předávám:
 
-## 31. [Widgety, význam, základní rozdělení](31%20-%20Widgety%20a%20jejich%20druhy.md) — mimo předtermín
+- Action říká co udělat, URI s čím, MIME typ jaký je obsah.
+- Extras jsou malé hodnoty pod klíči. Nevybírají příjemce.
+- Velká data raději přes URI nebo ID.
 
-- Informační = údaj, ovládací = akce, kolekční = seznam, hybridní = kombinace. Kategorie popisují účel a mohou se překrývat.
-- UI vykresluje hostitel, obvykle launcher. RemoteViews přenáší popis změn s omezenými prvky; nejde o vlastní živé View v Activity.
-- Každá instance má vlastní appWidgetId a nastavení. Widget ukazuje poslední dodaný obsah; změna databáze sama launcher neobnoví.
+Výsledek dostanu později přes Activity Result API. ContentProvider se používá přes ContentResolver, ne přes start Intentem.
 
-## 32. [Widgety, kroky potřebné pro implementaci](32%20-%20Implementace%20widgetu.md) — mimo předtermín
+# 11. [Persistentní ukládání dat, obecný přehled, SharedPreferences](11%20-%20Persistence%20a%20SharedPreferences.md)
 
-- Propojit layout v res/layout, metadata v res/xml, AppWidgetProvider a receiver s APPWIDGET_UPDATE + meta-data v manifestu. Aktualizaci předat přes AppWidgetManager.
-- Po povinné počáteční konfiguraci provede první update konfigurační Activity. Volby ukládat podle appWidgetId, ne do jedné globální hodnoty.
-- UpdatePeriodMillis: minimum 30 minut, nula vypne tuto periodickou obnovu. WorkManager: periodické minimum 15 minut; oba mechanismy mohou být odložené.
-- `onEnabled` = první instance, `onDisabled` = poslední odstraněna, `onDeleted` = konkrétní ID. Provider je receiver, dlouhá práce nepatří přímo do callbacku.
+Preferences jsou malé úložiště klíč–hodnota, třeba nastavení motivu.
 
-## 33. [Autentizace, základní pojmy, AccountManager](33%20-%20Autentizace%20a%20AccountManager.md) — mimo předtermín
+- Změny připravím přes Editor a `put...`.
+- `apply` změní paměť hned, na disk zapisuje asynchronně. Nevrací výsledek zápisu.
+- `commit` čeká na zápis a vrací Boolean. Může blokovat vlákno.
 
-- Identifikace = tvrzení identity; autentizace = ověření; autorizace = právo na konkrétní akci. Heslo + PIN jsou stejná kategorie faktoru.
-- JWT lze dekódovat bez ověření; důvěra vyžaduje podpis a claims. Běžný podpis obsah nešifruje, token nemusí být JWT.
-- AccountManager zprostředkuje cache/Authenticator pro typ účtu. Existující Account neznamená platný token; neplatný lze vyřadit přes invalidateAuthToken a obnovu omezit.
-- Keystore spravuje klíče, token lze ukládat jako šifrovaný obsah mimo něj. Credential Manager sjednocuje přihlašovací údaje, AccountManager systémové účty.
+Kam co uložit:
 
-## 34. [Autentizace, spolupráce s externími systémy](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) — mimo předtermín
+- Nastavení do preferences / DataStore.
+- Poznámky s dotazy a vztahy do Room.
+- Fotografie a dokumenty do souborů.
 
-- OAuth deleguje přístup, OIDC přidává identitu. Access token patří API, refresh token token endpointu, ID token odpovídajícímu OIDC klientovi.
-- PKCE: challenge poslat při autorizaci, verifier při výměně kódu. Zachycený kód sám nemá stačit; client secret zabudovaný v APK není tajný.
-- State páruje požadavek a odpověď, nonce váže ID token k přihlášení. Kontrolovat podpis, iss, aud a platnost; pouhé dekódování nestačí.
-- Souběžné 401 koordinovat, aby nespouštěly vlastní refresh každý zvlášť. Neúspěšnou obnovu ukončit novým přihlášením; lokální odhlášení samo neruší všechny serverové relace.
+DataStore nabízí Flow a transakční změny. `MODE_PRIVATE` ani běžný DataStore automaticky nešifrují.
 
-## 35. [Autentizace, biometrické ověření, varianty a implementace](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md) — mimo předtermín
+# 12. [Persistentní ukládání dat, práce se soubory, typy úložišť](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md)
 
-- Systém vrací výsledek ověření, ne biometrickou šablonu. Strong = Class 3, weak = Class 2; obličej sám neurčuje bezpečnostní třídu.
-- `canAuthenticate` ověří požadovanou kombinaci. Failed = nerozpoznaný pokus, error = ukončující chyba/zrušení; DEVICE_CREDENTIAL nekombinovat s vlastním negative button textem.
-- CryptoObject váže operaci klíčem na ověření; pouhý boolean chrání jen aplikační logiku. Lokální biometrie sama nepřihlásí uživatele k serveru.
-- Změna registrace může zneplatnit klíč. Po KeyPermanentlyInvalidatedException obnovit konfiguraci až po oprávněném přihlášení; šifrovaný obsah potřebuje i parametry jako IV.
+- `filesDir` – soukromé soubory aplikace.
+- `cacheDir` – dočasná data, systém je může smazat.
+- `getExternalFilesDir` – vlastní soubory na externím svazku; externí neznamená nutně SD kartu nebo veřejný soubor.
+
+Vlastní soubory aplikace běžně zmizí při odinstalaci. Export, který má uživateli zůstat, uložím třeba přes systémový výběr SAF.
+
+- SAF vrátí URI. Čtu přes ContentResolver, ne automaticky přes `File(uri.path)`.
+- MediaStore je pro sdílená média.
+- FileProvider zpřístupní naši přílohu jiné aplikaci s dočasným oprávněním.
+- Stream uzavřu přes `use`, blokující I/O přesunu mimo UI.
+
+# 13. [Persistentní ukládání dat, SQLite, klady a zápory](13%20-%20SQLite.md)
+
+SQLite je lokální relační databáze bez samostatného serveru.
+
+- SQLiteOpenHelper řeší vytvoření a verzi schématu.
+- Cursor obsahuje výsledek. Nejdřív posun na řádek, pak čtení, nakonec zavřít.
+- Hodnoty do SQL přes parametry `?`, ne slepovat uživatelský vstup do řetězce.
+- U update/delete pozor na WHERE, jinak můžu změnit všechny řádky.
+
+Transakce provede související operace celé, nebo je vrátí zpět. Migrace změní schéma a zachová stará data.
+
+Výhody: offline, dotazy, vztahy, transakce. Nevýhody přímého API: ruční SQL, Cursor a migrace.
+
+# 14. [Persistentní ukládání dat, framework Room](14%20-%20Room.md)
+
+Room je vrstva nad SQLite. Generuje přístupový kód a kontroluje podporované SQL při překladu.
+
+- Entity – tabulka a sloupce.
+- DAO – metody pro čtení a změny dat.
+- Database – entity, verze a přístup k DAO.
+
+Výsledky:
+
+- Suspend metoda vrátí jeden výsledek.
+- Flow dodává nový výsledek při změně sledovaných tabulek.
+
+Databázovou instanci sdílím. Změna schématu potřebuje migraci.
+
+`@Relation` sestaví související objekty, cizí klíč hlídá vazbu v databázi. To jsou dvě různé věci.
+
+# 15. [Content Provider / Resolver, UriMatcher](15%20-%20Content%20Provider%20Resolver%20a%20UriMatcher.md)
+
+Provider poskytuje data, Resolver je klientské rozhraní pro přístup k nim.
+
+URI `content://cz.example.notes/notes/7`:
+
+- `cz.example.notes` je authority provideru.
+- `notes` je kolekce, `7` konkrétní položka.
+
+## UriMatcher
+
+Pozná vzor URI a vrátí číselný kód pro větev obsluhy.
+
+- `notes/#` – číselný segment.
+- `*` – textový segment.
+- `NO_MATCH` – žádný podporovaný vzor.
+
+Rozpoznaná cesta neříká, jestli položka existuje nebo má klient oprávnění. To musí ověřit provider a datový zdroj.
+
+# 16. [Content Provider / Resolver, integrace s datovými zdroji](16%20-%20Content%20Provider%20a%20datov%C3%A9%20zdroje.md)
+
+Klient jde přes Resolver do Provideru. Uvnitř může být SQLite, Room nebo soubor.
+
+- Query vrací Cursor.
+- Projection – požadované sloupce.
+- Selection – podmínka, selectionArgs – její hodnoty.
+- Insert vrací URI nové položky, update/delete počet změněných řádků.
+
+## Změna dat
+
+Provider po zápisu zavolá `notifyChange`. ContentObserver upozorní klienta, aby data načetl znovu.
+
+Oznámení samo neposílá celý nový seznam. Dotaz může blokovat, takže ho nedělám na UI vlákně a Cursor po použití zavřu.
+
+# 17. [Service, rozdíl oproti ostatním komponentám, životní cyklus, manifest](17%20-%20Service%20princip%20a%20%C5%BEivotn%C3%AD%20cyklus.md)
+
+Service je komponenta bez vlastního UI, třeba přehrávač na pozadí. Sama nevytvoří pracovní vlákno, callbacky běžně běží na Main.
+
+Druhy použití:
+
+- Started – dostane start, může pokračovat bez Activity. Končí přes stopSelf/stopService.
+- Bound – klienti se připojí k rozhraní. Čistě bound služba běžně končí po posledním klientovi.
+- Foreground – uživatelsky patrná činnost s notifikací.
+
+Služba může být started i bound současně. Odchod obrazovky potom nemusí zastavit hudbu.
+
+Registruje se v manifestu jako `<service>`. Pro odložitelnou synchronizaci se často hodí WorkManager.
+
+# 18. [Service, metody, spouštění, návratové hodnoty, flags, vazba na Activity](18%20-%20Service%20metody%20spou%C5%A1t%C4%9Bn%C3%AD%20a%20vazba%20na%20Activity.md)
+
+- `onCreate` přijde při vzniku instance, `onStartCommand` pro každý startovací požadavek.
+- `startForegroundService` musí následovat včasné `startForeground` s notifikací.
+
+Návrat z onStartCommand:
+
+- `START_NOT_STICKY` – běžně neobnovovat bez dalších požadavků.
+- `START_STICKY` – pokus o obnovu, Intent může být null.
+- `START_REDELIVER_INTENT` – pokus o obnovu a znovudoručení.
+
+Flags popisují doručení, startId konkrétní požadavek.
+
+## Vazba na Activity
+
+Volám bindService a čekám na `onServiceConnected`. Teprve pak používám Binder. Nakonec unbindService.
+
+`BIND_AUTO_CREATE` může vytvořit bound službu, ale nenahrazuje její started požadavek.
+
+# 19. [Notifikace, vytvoření, PendingIntent, priority](19%20-%20Notifikace%20a%20PendingIntent.md)
+
+Notifikaci sestavím a předám přes `notify(id, notification)`. Stejné ID ji aktualizuje.
+
+- Od API 26 potřebuju kanál. Jeho importance a volba uživatele určují vyrušení.
+- Od API 33 řeším potřebný runtime souhlas POST_NOTIFICATIONS.
+- Vyšší priorita builderu neobejde vypnutý nebo tichý kanál.
+
+## PendingIntent
+
+Připravená akce, kterou může systém provést později, třeba otevřít detail po kliknutí.
+
+- `getActivity`, `getService`, `getBroadcast` podle cíle.
+- Různá extras nestačí pro různé tokeny. Rozliším request kódem nebo URI.
+- `FLAG_IMMUTABLE` omezuje úpravy jiným příjemcem tokenu.
+
+# 20. [Broadcast, vazba na manifest, princip činnosti](20%20-%20Broadcast.md)
+
+Broadcast oznamuje událost pomocí Intentu, systém ji doručí příjemcům.
+
+Registrace:
+
+- V manifestu – systém receiver zná i bez běžící Activity.
+- Za běhu – funguje jen během registrace a běhu procesu. Potom unregisterReceiver.
+- Od API 26 je u odpovídajícího targetu většina implicitních broadcastů v manifestu omezená; jsou výjimky.
+
+Doručování:
+
+- `sendBroadcast` bez garantovaného pořadí.
+- Ordered broadcast postupně, může předávat výsledek.
+
+Broadcast není historie. Receiver připojený později nemusí znát aktuální stav, ten zjistím příslušným systémovým API.
+
+# 21. [BroadcastReceiver, předávání a zachycení dat, oprávnění](21%20-%20BroadcastReceiver%20data%20a%20opr%C3%A1vn%C4%9Bn%C3%AD.md)
+
+Receiver přepíše `onReceive(context, intent)`. Zkontroluje action a přečte malé hodnoty z extras.
+
+Oprávnění:
+
+- Permission v sendBroadcast musí mít příjemce.
+- Permission požadovanou receiverem musí mít odesílatel.
+- Samotný známý název action neověřuje, kdo zprávu poslal.
+
+## Délka obsluhy
+
+OnReceive má rychle skončit. Dlouhé stahování předám třeba WorkManageru.
+
+`goAsync` dovolí dokončit krátkou práci později, ale musím zavolat `finish`, i při chybě. Systémový časový limit pořád platí.
+
+# 22. [Asynchronní zpracování, princip, důvody, preempce](22%20-%20Asynchronn%C3%AD%20zpracov%C3%A1n%C3%AD%20a%20preempce.md)
+
+Asynchronně znamená, že operaci zahájím a výsledek dostanu později. UI mezitím může reagovat.
+
+- Souběžnost – úlohy se časově překrývají, klidně na jednom jádře.
+- Paralelismus – opravdu se vykonávají současně.
+- I/O-bound hlavně čeká, CPU-bound počítá.
+
+## Preempce
+
+OS může vláknu odebrat procesor a pustit jiné. Korutina naopak pozastavení umožňuje kooperativně.
+
+Dlouhá práce na Main způsobí trhání až ANR. Přesun na pozadí sám nehlídá sdílená data ani to, že výsledek patří ještě otevřené obrazovce.
+
+# 23. [Asynchronní zpracování, korutiny, srovnání s vlákny](23%20-%20Korutiny%20a%20vl%C3%A1kna.md)
+
+Korutina běží na vlákně, ale při čekání ho může uvolnit. Mnoho čekajících korutin tak využije méně vláken.
+
+- Uloží si stav a místo pokračování.
+- Dispatcher určuje, kde se vykonává.
+- Suspend kód se pořád může číst postupně; sám nespustí jednotlivé řádky současně.
+
+Pro dvě nezávislá načtení:
+
+- Nejprve obě `async`, potom jejich `await`.
+- `async → await → async → await` by znamenalo postupné čekání.
+
+Korutiny samy nechrání společnou proměnnou. Dlouhá smyčka musí také kontrolovat zrušení.
+
+# 24. [Asynchronní zpracování, blokující a neblokující operace](24%20-%20Blokuj%C3%ADc%C3%AD%20a%20neblokuj%C3%ADc%C3%AD%20operace.md)
+
+- `Thread.sleep` blokuje celé volající vlákno.
+- `delay` pozastaví korutinu, vlákno může dělat něco jiného.
+- `suspend` dovoluje pozastavení, ale nezaručuje ho a sám nemění vlákno.
+
+## Kam dát práci
+
+- Main – změny UI.
+- IO – blokující disk nebo síť.
+- Default – náročný výpočet.
+
+`withContext(IO)` kolem čtení souboru chrání Main. Samotné čtení dál blokuje pracovní vlákno.
+
+`runBlocking` blokuje volající vlákno, proto nepatří do UI callbacku.
+
+# 25. [Asynchronní zpracování, scope, builder, context, Flow](25%20-%20Scope%20builder%20context%20a%20Flow.md)
+
+- Scope – kdo korutiny vlastní a kdy končí.
+- Builder – jak korutinu spustím. Launch vrací Job, async Deferred s výsledkem přes await.
+- Context – například Job a dispatcher.
+
+## Flow
+
+Proud hodnot v čase, třeba seznam poznámek při změnách databáze.
+
+- `emit` vydává hodnotu, `collect` ji odebírá.
+- Studené Flow začne při sběru. Nový collect může spustit práci znovu.
+- StateFlow má aktuální hodnotu, SharedFlow sdílí podle replay a bufferu.
+- `repeatOnLifecycle(STARTED)` ukončí sběr při skrytí a obnoví při návratu.
+
+`callbackFlow` může převést listener na proud; v `awaitClose` ho odregistruju.
+
+# 26. [Asynchronní zpracování, Job, životní cyklus, ošetření výjimek](26%20-%20Job%20%C5%BEivotn%C3%AD%20cyklus%20a%20v%C3%BDjimky.md)
+
+Job řídí život korutiny. Můžu zjistit stav, zrušit ji nebo počkat na konec.
+
+- Active → Completing → Completed.
+- Při rušení Cancelling → Cancelled.
+- `cancel` požádá o zrušení, `cancelAndJoin` počká i na dokončení úklidu.
+
+## Výjimky
+
+Try/catch musí být kolem práce uvnitř korutiny. Obalit jen samotné spuštění launch nestačí.
+
+- CancellationException nechám pokračovat.
+- Prostředky uklidím ve finally nebo use.
+- Selhání dítěte může zrušit sourozence. Supervisor je oddělí, ale chybu sám neošetří.
+
+# 27. [Výměna dat, doporučené formáty, REST a další technologie](27%20-%20Form%C3%A1ty%20v%C3%BDm%C4%9Bny%20dat%20a%20REST.md)
+
+JSON je formát dat. REST je způsob návrhu rozhraní s prostředky, třeba `/notes/7`.
+
+- GET čte, POST vytváří/spouští akci, PUT nahrazuje, PATCH částečně mění, DELETE maže.
+- Bezstavovost znamená potřebný kontext v požadavku. Server může mít databázi.
+- Idempotence – opakování má stejný zamýšlený efekt. PUT/DELETE ano, POST obecně ne.
+
+HTTP:
+
+- 401 – problém autentizace, 403 – odmítnutý přístup, 204 – úspěch bez těla.
+- Content-Type popisuje posílané tělo, Accept požadovaný formát odpovědi.
+
+Další možnosti: XML, SOAP, GraphQL, gRPC nebo obousměrný WebSocket podle účelu.
+
+# 28. [Výměna dat, Retrofit](28%20-%20Retrofit.md)
+
+Retrofit udělá HTTP klienta z anotovaného rozhraní. OkHttp řeší přenos, konvertor převod těla na objekty.
+
+- `@GET`, `@POST` – metoda.
+- `@Path` – část cesty, `@Query` – parametr za otazníkem.
+- `@Body` – tělo požadavku.
+- Base URL zakončit lomítkem, klienta sdílet.
+
+## Chyby
+
+- Přímý návrat T: neúspěšný HTTP status typicky vyvolá HttpException.
+- Response<T>: kontroluju status a nullable body sám.
+- IOException je chyba přenosu. Chyba konverze znamená, že doručená data nesedí na model.
+
+# 29. [Senzory, rozdělení, workflow, souřadný systém](29%20-%20Senzory.md)
+
+Senzory mohou být pohybové, prostředí nebo orientační. Virtuální senzor počítá hodnotu, sensor fusion kombinuje více vstupů.
+
+Postup: vybrat senzor → ověřit dostupnost → registrovat listener → zpracovat hodnoty → odregistrovat.
+
+- Akcelerometr měří i gravitaci. V klidu displejem nahoru přibližně z = +9,81 m/s².
+- Gyroskop vrací rychlost otáčení v rad/s, ne přímo úhel.
+
+## Osy
+
+X doprava, Y nahoru, Z ven z displeje, ve výchozí orientaci zařízení. Otočení UI je samo nepřehodí.
+
+Rotační matice pomůže převést orientaci. Azimut/pitch/roll z getOrientation jsou v radiánech.
+
+# 30. [Senzory, SensorFramework, events, manifest](30%20-%20SensorFramework%20events%20a%20manifest.md)
+
+- SensorManager – vyhledá senzory a spravuje odběr.
+- Sensor – popis konkrétního senzoru; getDefaultSensor může vrátit null.
+- SensorEvent – hodnoty, zdroj, přesnost a timestamp.
+- SensorEventListener – callbacky pro data a změnu přesnosti.
+
+## Odběr
+
+Values se znovu používá, pro pozdější zpracování udělám kopii. Timestamp je monotónní čas v ns.
+
+- NORMAL/UI/GAME přibližně 200/60/20 ms; skutečné intervaly nejsou zaručené.
+- Listener odregistruju, když už měření nepotřebuju.
+- Uses-feature určuje hardware, uses-permission přístup. Krokoměr od API 29 potřebuje ACTIVITY_RECOGNITION.
+
+# 31. [Widgety, význam, základní rozdělení](31%20-%20Widgety%20a%20jejich%20druhy.md) — mimo předtermín
+
+Widget je malá část aplikace na ploše. Zobrazuje ho hostitel, obvykle launcher.
+
+Druhy:
+
+- Informační – třeba počasí.
+- Ovládací – play/pause.
+- Kolekční – seznam úkolů.
+- Hybridní – kombinace údajů a akcí.
+
+Obsah předávám jako RemoteViews s omezenou sadou prvků. Nemůžu měnit launcherův TextView přímo z Activity.
+
+Každá instance má vlastní appWidgetId a nastavení. Widget ukazuje poslední předaný obsah, změna databáze ho sama neobnoví.
+
+# 32. [Widgety, kroky potřebné pro implementaci](32%20-%20Implementace%20widgetu.md) — mimo předtermín
+
+Pro widget potřebuju propojit:
+
+- Layout v res/layout.
+- Metadata AppWidgetProviderInfo v res/xml.
+- AppWidgetProvider.
+- Receiver v manifestu s APPWIDGET_UPDATE a odkazem na metadata.
+
+Provider vytvoří RemoteViews a předá je přes AppWidgetManager.
+
+## Aktualizace
+
+Po povinné počáteční konfiguraci udělá první update konfigurační Activity. Nastavení ukládám podle appWidgetId.
+
+- UpdatePeriodMillis má minimum 30 minut, nula vypne tuto periodickou obnovu.
+- Periodický WorkManager má minimum 15 minut. Ani jeden není přesný časovač.
+- Provider je receiver, dlouhá práce nepatří přímo do jeho callbacku.
+
+# 33. [Autentizace, základní pojmy, AccountManager](33%20-%20Autentizace%20a%20AccountManager.md) — mimo předtermín
+
+- Identifikace – říkám, kdo jsem.
+- Autentizace – ověřuju, že jsem to opravdu já.
+- Autorizace – rozhoduje, co smím udělat.
+
+Faktory: něco znám, něco mám, něčím jsem. Heslo a PIN jsou oba znalostní údaje.
+
+## AccountManager
+
+Systémová evidence účtů a zprostředkování tokenů. Account má jméno a typ.
+
+- Manager vrátí token z cache nebo osloví Authenticator, který zná postup přihlášení.
+- Existující účet nemusí mít platný token.
+- JWT lze dekódovat bez ověření. Důvěra vyžaduje kontrolu podpisu a claims.
+
+Keystore spravuje kryptografické klíče, ne obyčejné úložiště textových tokenů.
+
+# 34. [Autentizace, spolupráce s externími systémy](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) — mimo předtermín
+
+OAuth řeší delegovaný přístup. OIDC k němu přidává ověřenou identitu.
+
+- Access token – posílám chráněnému API.
+- Refresh token – vyměním za nový access token u token endpointu.
+- ID token – výsledek přihlášení pro OIDC klienta.
+
+## Code Flow s PKCE
+
+Vytvořím verifier a z něj challenge. Challenge pošlu při autorizaci, verifier až při výměně vráceného kódu.
+
+- State spojuje odpověď s požadavkem, nonce váže ID token k přihlášení.
+- Redirect musí odpovídat registrované konfiguraci.
+- Client secret uvnitř APK není spolehlivě tajný.
+- Souběžné obnovy po 401 je potřeba koordinovat.
+
+# 35. [Autentizace, biometrické ověření, varianty a implementace](35%20-%20Biometrick%C3%A9%20ov%C4%9B%C5%99en%C3%AD.md) — mimo předtermín
+
+Biometrie ověří uživatele lokálně. Aplikace dostane výsledek, ne uložený otisk nebo šablonu.
+
+- BIOMETRIC_STRONG je Class 3, BIOMETRIC_WEAK Class 2.
+- DEVICE_CREDENTIAL znamená PIN/heslo zámku zařízení.
+- `canAuthenticate` ověří dostupnost požadované kombinace.
+
+## BiometricPrompt
+
+Failed je nerozpoznaný pokus, error ukončující chyba nebo zrušení, succeeded úspěch.
+
+CryptoObject propojí ověření s použitím klíče v Keystore. Samotný boolean tuto ochranu dat nenahradí.
+
+Změna registrace může klíč zneplatnit. Pak je potřeba nové oprávněné přihlášení a obnova konfigurace. Biometrie sama nepřihlásí účet k serveru.
