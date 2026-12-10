@@ -185,7 +185,7 @@ Kam co uložit:
 - Poznámky s dotazy a vztahy do Room.
 - Fotografie a dokumenty do souborů.
 
-DataStore nabízí Flow a transakční změny. `MODE_PRIVATE` ani běžný DataStore automaticky nešifrují.
+DataStore nabízí Flow (proud hodnot v čase) a transakční změny. `MODE_PRIVATE` ani běžný DataStore automaticky nešifrují.
 
 # 12. [Persistentní ukládání dat, práce se soubory, typy úložišť](12%20-%20Soubory%20a%20%C3%BAlo%C5%BEi%C5%A1t%C4%9B.md)
 
@@ -193,9 +193,14 @@ DataStore nabízí Flow a transakční změny. `MODE_PRIVATE` ani běžný DataS
 - `cacheDir` – dočasná data, systém je může smazat.
 - `getExternalFilesDir` – vlastní soubory na externím svazku; externí neznamená nutně SD kartu nebo veřejný soubor.
 
-Vlastní soubory aplikace běžně zmizí při odinstalaci. Export, který má uživateli zůstat, uložím třeba přes systémový výběr SAF.
+Vlastní soubory aplikace běžně zmizí při odinstalaci. Export, který má uživateli zůstat, můžu uložit přes systémový výběr dokumentů.
 
-- SAF vrátí URI. Čtu přes ContentResolver, ne automaticky přes `File(uri.path)`.
+## SAF (Storage Access Framework)
+
+Systémové rozhraní Androidu pro výběr dokumentů a složek. Uživatel zvolí, co chce otevřít nebo kam uložit soubor, a aplikace dostane přístup k vybranému obsahu.
+
+- SAF vrátí URI – adresu vybraného obsahu. Může jít i o dokument v cloudu.
+- ContentResolver umí obsah tohoto URI otevřít. Čtu přes něj, ne automaticky přes `File(uri.path)`.
 - MediaStore je pro sdílená média.
 - FileProvider zpřístupní naši přílohu jiné aplikaci s dočasným oprávněním.
 - Stream uzavřu přes `use`, blokující I/O přesunu mimo UI.
@@ -358,7 +363,7 @@ Asynchronně znamená, že operaci zahájím a výsledek dostanu později. UI me
 
 OS může vláknu odebrat procesor a pustit jiné. Korutina naopak pozastavení umožňuje kooperativně.
 
-Dlouhá práce na Main způsobí trhání až ANR. Přesun na pozadí sám nehlídá sdílená data ani to, že výsledek patří ještě otevřené obrazovce.
+Dlouhá práce na hlavním vlákně způsobí trhání až ANR (Application Not Responding), kdy systém vyhodnotí aplikaci jako nereagující. Přesun na pozadí sám nehlídá sdílená data ani to, že výsledek patří ještě otevřené obrazovce.
 
 # 23. [Asynchronní zpracování, korutiny, srovnání s vlákny](23%20-%20Korutiny%20a%20vl%C3%A1kna.md)
 
@@ -538,7 +543,7 @@ Keystore spravuje kryptografické klíče, ne obyčejné úložiště textových
 
 # 34. [Autentizace, spolupráce s externími systémy](34%20-%20Autentizace%20s%20extern%C3%ADmi%20syst%C3%A9my.md) — mimo předtermín
 
-OAuth řeší delegovaný přístup. OIDC k němu přidává ověřenou identitu.
+OAuth řeší delegovaný přístup. OIDC (OpenID Connect) k němu přidává ověřenou identitu.
 
 - Access token – posílám chráněnému API.
 - Refresh token – vyměním za nový access token u token endpointu.
@@ -546,7 +551,9 @@ OAuth řeší delegovaný přístup. OIDC k němu přidává ověřenou identitu
 
 ## Code Flow s PKCE
 
-Vytvořím verifier a z něj challenge. Challenge pošlu při autorizaci, verifier až při výměně vráceného kódu.
+PKCE (Proof Key for Code Exchange) váže výměnu autorizačního kódu na původní aplikaci.
+
+Vytvořím náhodný tajný řetězec (verifier) a z něj odvozenou hodnotu (challenge). Challenge pošlu při autorizaci, verifier až při výměně vráceného kódu.
 
 - State spojuje odpověď s požadavkem, nonce váže ID token k přihlášení.
 - Redirect musí odpovídat registrované konfiguraci.
