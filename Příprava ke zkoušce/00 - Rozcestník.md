@@ -4,6 +4,8 @@ Každá z 35 otázek má vlastní soubor. Uvnitř najdeš pojmy, krátká vysvě
 
 **Předtermín: otázky 1–30.** Otázky 31–35 podle aktualizovaného zadání na předtermínu nebudou.
 
+**[Stručné shrnutí všech 35 otázek](00%20-%20Stru%C4%8Dn%C3%A9%20shrnut%C3%AD.md)** - u každé 3–4 body pro rychlé opakování.
+
 Pro nalezení konkrétního pojmu použij Ctrl+F v seznamu nebo hledání ve vaultu.
 
 | Číslo | Okruh a samostatný výklad |
